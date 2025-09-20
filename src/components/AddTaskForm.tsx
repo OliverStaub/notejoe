@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { databases, DATABASE_ID, COLLECTIONS } from '@/lib/appwrite';
+import { useTaskOperations, useTaskForm } from '@/hooks';
 import { DateTimePicker } from '@/components/DateTimePicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { X, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { TagDisplay } from '@/components/tags';
 import {
   Dialog,
   DialogContent,
@@ -23,43 +24,21 @@ interface AddTaskFormProps {
 
 export function AddTaskForm({ open, onOpenChange, onTaskAdded }: AddTaskFormProps) {
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    estimatedTime: '',
-    deadline: ''
-  });
-  const [currentTag, setCurrentTag] = useState('');
-  const [tagList, setTagList] = useState<string[]>([]);
-  const [estimatedTimeError, setEstimatedTimeError] = useState('');
-
-  const handleEstimatedTimeChange = (value: string) => {
-    setFormData(prev => ({ ...prev, estimatedTime: value }));
-    
-    // Real-time validation
-    if (value === '') {
-      setEstimatedTimeError('');
-    } else {
-      const timeNum = parseInt(value);
-      if (isNaN(timeNum) || timeNum < 5) {
-        setEstimatedTimeError('Minimum 5 minutes required');
-      } else {
-        setEstimatedTimeError('');
-      }
-    }
-  };
-
-  const addTag = () => {
-    const trimmedTag = currentTag.trim();
-    if (trimmedTag && !tagList.includes(trimmedTag)) {
-      setTagList([...tagList, trimmedTag]);
-      setCurrentTag('');
-    }
-  };
-
-  const removeTag = (tagToRemove: string) => {
-    setTagList(tagList.filter(tag => tag !== tagToRemove));
-  };
+  const { createTask } = useTaskOperations();
+  const {
+    formData,
+    currentTag,
+    tagList,
+    estimatedTimeError,
+    updateFormField,
+    handleEstimatedTimeChange,
+    setCurrentTag,
+    addTag,
+    removeTag,
+    resetForm,
+    validateForm,
+    getFormDataForSubmit
+  } = useTaskForm();
 
   const handleTagKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
@@ -71,50 +50,19 @@ export function AddTaskForm({ open, onOpenChange, onTaskAdded }: AddTaskFormProp
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.title || !formData.estimatedTime || !formData.deadline) {
-      alert('Please fill in all required fields');
-      return;
-    }
-
-    const estimatedTimeNum = parseInt(formData.estimatedTime);
-    if (isNaN(estimatedTimeNum) || estimatedTimeNum < 5) {
-      setEstimatedTimeError('Minimum 5 minutes required');
-      return;
-    }
-
-    // Validate deadline is a valid date
-    if (!formData.deadline || isNaN(Date.parse(formData.deadline))) {
-      alert('Please select a valid deadline');
+    const validation = validateForm();
+    if (!validation.isValid) {
+      alert(validation.error);
       return;
     }
 
     try {
       setLoading(true);
-      
-      await databases.createDocument(
-        DATABASE_ID,
-        COLLECTIONS.TASKS,
-        'unique()',
-        {
-          title: formData.title,
-          description: formData.description || undefined,
-          estimatedTime: estimatedTimeNum,
-          deadline: formData.deadline,
-          tags: tagList.join(',') || undefined,
-          state: 'new'
-        }
-      );
+      const taskData = getFormDataForSubmit();
+      await createTask(taskData);
 
       // Reset form and close dialog
-      setFormData({
-        title: '',
-        description: '',
-        estimatedTime: '',
-        deadline: ''
-      });
-      setTagList([]);
-      setCurrentTag('');
-      setEstimatedTimeError('');
+      resetForm();
       onOpenChange(false);
       onTaskAdded();
       
@@ -139,7 +87,7 @@ export function AddTaskForm({ open, onOpenChange, onTaskAdded }: AddTaskFormProp
             <Input
               id="title"
               value={formData.title}
-              onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+              onChange={(e) => updateFormField('title', e.target.value)}
               placeholder="Enter task title"
               className="text-base"
               required
@@ -151,7 +99,7 @@ export function AddTaskForm({ open, onOpenChange, onTaskAdded }: AddTaskFormProp
             <Textarea
               id="description"
               value={formData.description}
-              onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+              onChange={(e) => updateFormField('description', e.target.value)}
               placeholder="Enter task description"
               className="text-base min-h-[80px]"
             />
@@ -181,7 +129,7 @@ export function AddTaskForm({ open, onOpenChange, onTaskAdded }: AddTaskFormProp
             <Label htmlFor="deadline" className="text-sm font-medium">Deadline *</Label>
             <DateTimePicker
               value={formData.deadline}
-              onChange={(value) => setFormData(prev => ({ ...prev, deadline: value }))}
+              onChange={(value) => updateFormField('deadline', value)}
               placeholder="Select deadline date and time"
               className="text-base"
             />
@@ -211,23 +159,11 @@ export function AddTaskForm({ open, onOpenChange, onTaskAdded }: AddTaskFormProp
             
             {/* Display added tags */}
             {tagList.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-2">
-                {tagList.map((tag, index) => (
-                  <span 
-                    key={index}
-                    className="px-2 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-medium flex items-center gap-1"
-                  >
-                    {tag}
-                    <button
-                      type="button"
-                      onClick={() => removeTag(tag)}
-                      className="hover:bg-gray-200 rounded-full p-0.5"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
+              <TagDisplay 
+                tags={tagList.join(',')}
+                variant="editable"
+                onRemoveTag={removeTag}
+              />
             )}
           </div>
           
