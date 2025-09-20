@@ -33,25 +33,27 @@ export default function Home() {
   };
 
   return (
-    <div className="container mx-auto p-8 max-w-4xl">
-      <div className="mb-8 flex justify-between items-center">
-        <h1 className="text-3xl font-bold">notejoe</h1>
-        <Button 
-          className="flex items-center gap-2"
-          onClick={() => setIsAddTaskOpen(true)}
-        >
-          <Plus className="h-4 w-4" />
-          Add Task
-        </Button>
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto px-3 py-4 max-w-2xl">
+        <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">notejoe</h1>
+          <Button 
+            className="flex items-center gap-2 h-10 px-4 text-sm w-full sm:w-auto"
+            onClick={() => setIsAddTaskOpen(true)}
+          >
+            <Plus className="h-4 w-4" />
+            Add Task
+          </Button>
+        </div>
+        
+        <TaskList key={refreshKey} />
+        
+        <AddTaskForm 
+          open={isAddTaskOpen}
+          onOpenChange={setIsAddTaskOpen}
+          onTaskAdded={handleTaskAdded}
+        />
       </div>
-      
-      <TaskList key={refreshKey} />
-      
-      <AddTaskForm 
-        open={isAddTaskOpen}
-        onOpenChange={setIsAddTaskOpen}
-        onTaskAdded={handleTaskAdded}
-      />
     </div>
   );
 }

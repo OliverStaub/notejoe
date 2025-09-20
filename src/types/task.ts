@@ -3,7 +3,7 @@ export interface Task {
   title: string;
   description?: string;
   estimatedTime: number; // Minutes
-  deadline: string; // ISO date string  
+  deadline: string; // Date string (YYYY-MM-DD)
   tags?: string;
   state: 'new' | 'done';
   $createdAt: string;

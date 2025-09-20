@@ -96,14 +96,6 @@
                     "encrypt": false
                 },
                 {
-                    "key": "deadline",
-                    "type": "datetime",
-                    "required": true,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
                     "key": "tags",
                     "type": "string",
                     "required": false,
@@ -131,6 +123,14 @@
                         "done"
                     ],
                     "format": "enum",
+                    "default": null
+                },
+                {
+                    "key": "deadline",
+                    "type": "datetime",
+                    "required": true,
+                    "array": false,
+                    "format": "",
                     "default": null
                 }
             ],

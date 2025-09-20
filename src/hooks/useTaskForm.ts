@@ -74,7 +74,7 @@ export function useTaskForm() {
     }
 
     if (!formData.deadline || isNaN(Date.parse(formData.deadline))) {
-      return { isValid: false, error: 'Please select a valid deadline' };
+      return { isValid: false, error: 'Please select a valid deadline date' };
     }
 
     return { isValid: true };

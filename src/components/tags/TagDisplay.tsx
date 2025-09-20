@@ -15,12 +15,12 @@ export function TagDisplay({ tags, variant = 'display', onRemoveTag }: TagDispla
   }
 
   return (
-    <div className="flex flex-wrap gap-1 mt-2">
+    <div className="flex flex-wrap gap-1.5">
       {tagArray.map((tag, index) => (
         <span 
           key={index}
-          className={`px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${
-            variant === 'editable' ? 'bg-gray-100 text-gray-800' : getTagColor(tag)
+          className={`px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1 ${
+            variant === 'editable' ? 'bg-muted text-muted-foreground' : getTagColor(tag)
           }`}
         >
           {tag}
@@ -28,9 +28,9 @@ export function TagDisplay({ tags, variant = 'display', onRemoveTag }: TagDispla
             <button
               type="button"
               onClick={() => onRemoveTag(tag)}
-              className="hover:bg-gray-200 rounded-full p-0.5"
+              className="hover:bg-background/20 rounded-full p-0.5 transition-colors"
             >
-              <X className="h-3 w-3" />
+              <X className="h-2.5 w-2.5" />
             </button>
           )}
         </span>

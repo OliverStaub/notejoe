@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Task } from '@/types/task';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check } from 'lucide-react';
+import { Check, Clock, Calendar } from 'lucide-react';
 import { TagDisplay } from '@/components/tags';
 import { useTaskOperations } from '@/hooks';
 
@@ -63,38 +63,66 @@ export function TaskList() {
   }
 
   if (tasks.length === 0) {
-    return <div className="text-center text-gray-500 text-lg">All done! 🎉</div>;
+    return <div className="text-center text-muted-foreground py-8">All done! 🎉</div>;
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {tasks.map((task) => (
-        <Card key={task.$id} className="relative">
-          <CardHeader>
-            <CardTitle>{task.title}</CardTitle>
-          </CardHeader>
-          <CardContent className="pb-12">
-            {task.description && (
-              <p className="text-gray-600 mb-2">{task.description}</p>
-            )}
-            <div className="text-sm text-gray-500">
-              <p>Deadline: {new Date(task.deadline).toLocaleString()}</p>
-              <p>Estimated: {formatMinutes(task.estimatedTime)}</p>
-            </div>
-            {task.tags && <TagDisplay tags={task.tags} />}
-            
-            {/* Done button */}
-            <div className="absolute bottom-3 right-3">
+        <Card key={task.$id} className="border-0 shadow-sm bg-card p-4">
+          <div className="space-y-2">
+            {/* Title and Mark Done Button Row */}
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold leading-snug">
+                  {task.title}
+                </h3>
+                {/* Description immediately after title */}
+                {task.description && (
+                  <p className="text-sm text-muted-foreground leading-relaxed mt-1">
+                    {task.description}
+                  </p>
+                )}
+              </div>
               <Button 
-                size="sm" 
                 onClick={() => handleMarkAsDone(task.$id)}
-                className="flex items-center gap-1"
+                size="sm"
+                className="flex-shrink-0 h-8 px-3"
               >
-                <Check className="h-3 w-3" />
+                <Check className="h-3 w-3 mr-1" />
                 Done
               </Button>
             </div>
-          </CardContent>
+            
+            {/* Deadline, Time, and Tags Row */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-4 text-xs">
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <Calendar className="h-3 w-3" />
+                  <span className="font-medium">
+                    {new Date(task.deadline).toLocaleDateString('en-US', {
+                      month: 'short', 
+                      day: 'numeric'
+                    })}
+                  </span>
+                </div>
+                
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <Clock className="h-3 w-3" />
+                  <span className="font-medium">
+                    {formatMinutes(task.estimatedTime)}
+                  </span>
+                </div>
+              </div>
+              
+              {/* Tags on the right */}
+              {task.tags && (
+                <div className="flex-shrink-0">
+                  <TagDisplay tags={task.tags} />
+                </div>
+              )}
+            </div>
+          </div>
         </Card>
       ))}
     </div>
