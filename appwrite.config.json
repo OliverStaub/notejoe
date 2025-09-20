@@ -1,366 +1,100 @@
 {
-  "projectId": "NEXT_PUBLIC_APPWRITE_PROJECT_ID",
-  "endpoint": "NEXT_PUBLIC_APPWRITE_ENDPOINT",
-  "databases": [
-    {
-      "$id": "NEXT_PUBLIC_APPWRITE_PROJECT_IDb",
-      "name": "NEXT_PUBLIC_APPWRITE_PROJECT_NAME"
-    }
-  ],
-  "tables": [
-    {
-      "$id": "tasks",
-      "name": "Tasks",
-      "databaseId": "bullet_journal",
-      "$permissions": [
-        "create(\"any\")",
-        "read(\"any\")",
-        "update(\"any\")",
-        "delete(\"any\")"
-      ],
-      "enabled": true,
-      "rowSecurity": false,
-      "columns": [
-        {
-          "key": "title",
-          "type": "string",
-          "required": true,
-          "array": false,
-          "size": 255,
-          "default": null
+    "projectId": "68cc06b0001b7d5f8bd2",
+    "endpoint": "https://fra.cloud.appwrite.io/v1",
+    "projectName": "notejoe",
+    "settings": {
+        "services": {
+            "account": true,
+            "avatars": true,
+            "databases": true,
+            "locale": true,
+            "health": true,
+            "storage": true,
+            "teams": true,
+            "users": true,
+            "sites": true,
+            "functions": true,
+            "graphql": true,
+            "messaging": true
         },
-        {
-          "key": "description",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 1000,
-          "default": null
-        },
-        {
-          "key": "completed",
-          "type": "boolean",
-          "required": false,
-          "array": false,
-          "default": false
-        },
-        {
-          "key": "time_estimate_minutes",
-          "type": "integer",
-          "required": false,
-          "array": false,
-          "default": null
-        },
-        {
-          "key": "actual_time_minutes",
-          "type": "integer",
-          "required": false,
-          "array": false,
-          "default": null
-        },
-        {
-          "key": "priority",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 10,
-          "default": "medium"
-        },
-        {
-          "key": "category",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 50,
-          "default": null
-        },
-        {
-          "key": "due_date",
-          "type": "datetime",
-          "required": false,
-          "array": false,
-          "default": null
-        },
-        {
-          "key": "recurring_rule",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 100,
-          "default": null
-        },
-        {
-          "key": "last_completed_date",
-          "type": "datetime",
-          "required": false,
-          "array": false,
-          "default": null
-        },
-        {
-          "key": "goal_id",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 36,
-          "default": null
-        },
-        {
-          "key": "parent_task_id",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 36,
-          "default": null
-        },
-        {
-          "key": "tags",
-          "type": "string",
-          "required": false,
-          "array": true,
-          "size": 30,
-          "default": []
+        "auth": {
+            "methods": {
+                "jwt": true,
+                "phone": true,
+                "invites": true,
+                "anonymous": true,
+                "email-otp": true,
+                "magic-url": true,
+                "email-password": true
+            },
+            "security": {
+                "duration": 31536000,
+                "limit": 0,
+                "sessionsLimit": 10,
+                "passwordHistory": 0,
+                "passwordDictionary": false,
+                "personalDataCheck": false,
+                "sessionAlerts": false,
+                "mockNumbers": []
+            }
         }
-      ],
-      "indexes": []
     },
-    {
-      "$id": "notes",
-      "name": "Notes",
-      "databaseId": "bullet_journal",
-      "$permissions": [
-        "create(\"any\")",
-        "read(\"any\")",
-        "update(\"any\")",
-        "delete(\"any\")"
-      ],
-      "enabled": true,
-      "rowSecurity": false,
-      "columns": [
+    "sites": [
         {
-          "key": "title",
-          "type": "string",
-          "required": true,
-          "array": false,
-          "size": 255,
-          "default": null
-        },
-        {
-          "key": "content",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 10000,
-          "default": null
-        },
-        {
-          "key": "type",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 20,
-          "default": "general"
-        },
-        {
-          "key": "reminder_date",
-          "type": "datetime",
-          "required": false,
-          "array": false,
-          "default": null
-        },
-        {
-          "key": "tags",
-          "type": "string",
-          "required": false,
-          "array": true,
-          "size": 30,
-          "default": []
-        },
-        {
-          "key": "source_url",
-          "type": "url",
-          "required": false,
-          "array": false,
-          "default": null
+            "$id": "68cd01e9000a4ca41d0d",
+            "name": "notejoe",
+            "enabled": true,
+            "logging": true,
+            "framework": "nextjs",
+            "timeout": 30,
+            "installCommand": "npm install",
+            "buildCommand": "npm run build",
+            "outputDirectory": "./.next",
+            "specification": "s-1vcpu-512mb",
+            "buildRuntime": "node-22",
+            "adapter": "ssr",
+            "fallbackFile": "",
+            "path": "sites/notejoe"
         }
-      ],
-      "indexes": []
-    },
-    {
-      "$id": "goals",
-      "name": "Goals",
-      "databaseId": "bullet_journal",
-      "$permissions": [
-        "create(\"any\")",
-        "read(\"any\")",
-        "update(\"any\")",
-        "delete(\"any\")"
-      ],
-      "enabled": true,
-      "rowSecurity": false,
-      "columns": [
+    ],
+    "tablesDB": [
         {
-          "key": "title",
-          "type": "string",
-          "required": true,
-          "array": false,
-          "size": 255,
-          "default": null
-        },
-        {
-          "key": "description",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 2000,
-          "default": null
-        },
-        {
-          "key": "target_date",
-          "type": "datetime",
-          "required": false,
-          "array": false,
-          "default": null
-        },
-        {
-          "key": "status",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 20,
-          "default": "active"
-        },
-        {
-          "key": "category",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 50,
-          "default": null
-        },
-        {
-          "key": "progress_percentage",
-          "type": "integer",
-          "required": false,
-          "array": false,
-          "default": 0
+            "$id": "notejoe",
+            "name": "notejoe",
+            "enabled": true
         }
-      ],
-      "indexes": []
-    },
-    {
-      "$id": "daily_capacity",
-      "name": "Daily Capacity",
-      "databaseId": "bullet_journal",
-      "$permissions": [
-        "create(\"any\")",
-        "read(\"any\")",
-        "update(\"any\")",
-        "delete(\"any\")"
-      ],
-      "enabled": true,
-      "rowSecurity": false,
-      "columns": [
+    ],
+    "tables": [
         {
-          "key": "date",
-          "type": "datetime",
-          "required": true,
-          "array": false,
-          "default": null
-        },
-        {
-          "key": "available_minutes",
-          "type": "integer",
-          "required": true,
-          "array": false,
-          "default": 0
-        },
-        {
-          "key": "used_minutes",
-          "type": "integer",
-          "required": false,
-          "array": false,
-          "default": 0
-        },
-        {
-          "key": "notes",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 500,
-          "default": null
+            "$id": "tasks",
+            "$permissions": [
+                "create(\"any\")",
+                "read(\"any\")",
+                "update(\"any\")",
+                "delete(\"any\")"
+            ],
+            "databaseId": "notejoe",
+            "name": "Tasks",
+            "enabled": true,
+            "columns": [
+                {
+                    "key": "completed",
+                    "type": "boolean",
+                    "required": false,
+                    "array": false,
+                    "default": false
+                },
+                {
+                    "key": "title",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                }
+            ],
+            "indexes": []
         }
-      ],
-      "indexes": []
-    },
-    {
-      "$id": "free_time_activities",
-      "name": "Free Time Activities",
-      "databaseId": "bullet_journal",
-      "$permissions": [
-        "create(\"any\")",
-        "read(\"any\")",
-        "update(\"any\")",
-        "delete(\"any\")"
-      ],
-      "enabled": true,
-      "rowSecurity": false,
-      "columns": [
-        {
-          "key": "title",
-          "type": "string",
-          "required": true,
-          "array": false,
-          "size": 255,
-          "default": null
-        },
-        {
-          "key": "description",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 1000,
-          "default": null
-        },
-        {
-          "key": "category",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 50,
-          "default": null
-        },
-        {
-          "key": "time_needed_minutes",
-          "type": "integer",
-          "required": false,
-          "array": false,
-          "default": null
-        },
-        {
-          "key": "energy_level",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 10,
-          "default": "medium"
-        },
-        {
-          "key": "last_done_date",
-          "type": "datetime",
-          "required": false,
-          "array": false,
-          "default": null
-        },
-        {
-          "key": "frequency_goal",
-          "type": "string",
-          "required": false,
-          "array": false,
-          "size": 50,
-          "default": null
-        }
-      ],
-      "indexes": []
-    }
-  ]
+    ]
 }
