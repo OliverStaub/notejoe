@@ -95,6 +95,33 @@
                 }
             ],
             "indexes": []
+        },
+        {
+            "$id": "notejoe",
+            "$permissions": [],
+            "databaseId": "notejoe",
+            "name": "notejoe",
+            "enabled": true,
+            "columns": [],
+            "indexes": []
+        }
+    ],
+    "databases": [
+        {
+            "$id": "notejoe",
+            "name": "notejoe",
+            "enabled": true
+        }
+    ],
+    "collections": [
+        {
+            "$id": "notejoe",
+            "databaseId": "notejoe",
+            "name": "notejoe",
+            "documentSecurity": true,
+            "attributes": [],
+            "indexes": [],
+            "enabled": true
         }
     ]
 }
