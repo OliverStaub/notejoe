@@ -67,7 +67,12 @@
     "tables": [
         {
             "$id": "tasks",
-            "$permissions": [],
+            "$permissions": [
+                "read(\"any\")",
+                "create(\"any\")",
+                "update(\"any\")",
+                "delete(\"any\")"
+            ],
             "databaseId": "notejoe",
             "name": "Tasks",
             "enabled": true,
@@ -91,14 +96,6 @@
                     "encrypt": false
                 },
                 {
-                    "key": "estimatedTime",
-                    "type": "datetime",
-                    "required": true,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
                     "key": "deadline",
                     "type": "datetime",
                     "required": true,
@@ -114,6 +111,27 @@
                     "size": 500,
                     "default": null,
                     "encrypt": false
+                },
+                {
+                    "key": "estimatedTime",
+                    "type": "integer",
+                    "required": true,
+                    "array": false,
+                    "min": 1,
+                    "max": 10080,
+                    "default": null
+                },
+                {
+                    "key": "state",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "elements": [
+                        "new",
+                        "done"
+                    ],
+                    "format": "enum",
+                    "default": null
                 }
             ],
             "indexes": []

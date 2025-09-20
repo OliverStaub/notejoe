@@ -17,6 +17,8 @@ const databases = new Databases(client);
 
 // Database and collection IDs from your appwrite.config.json
 export const DATABASE_ID = "notejoe";
-export const COLLECTIONS = {} as const;
+export const COLLECTIONS = {
+  TASKS: "tasks"
+} as const;
 
 export { client, account, databases };

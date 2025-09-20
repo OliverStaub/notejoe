@@ -1,69 +1,57 @@
 'use client';
 
-import { useState } from 'react';
-import { client } from '@/lib/appwrite';
-import { AppwriteException } from 'appwrite';
+import { useState, useEffect } from 'react';
+import { TaskList } from '@/components/TaskList';
+import { AddTaskForm } from '@/components/AddTaskForm';
+import { Button } from '@/components/ui/button';
+import { Plus } from 'lucide-react';
 
 export default function Home() {
-  const [connectionStatus, setConnectionStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle');
-  const [message, setMessage] = useState('');
+  const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const testConnection = async () => {
-    if (connectionStatus === 'testing') return;
-    
-    setConnectionStatus('testing');
-    setMessage('Testing connection...');
-    
-    try {
-      const result = await client.ping();
-      setConnectionStatus('success');
-      setMessage('✅ Connected to Appwrite successfully!');
-      console.log('Ping result:', result);
-    } catch (err) {
-      setConnectionStatus('error');
-      const errorMessage = err instanceof AppwriteException 
-        ? err.message 
-        : 'Something went wrong';
-      setMessage(`❌ Connection failed: ${errorMessage}`);
-      console.error('Connection error:', err);
-    }
+  // Handle keyboard shortcut
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // Only trigger if not focused on an input element
+        const target = e.target as HTMLElement;
+        if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          setIsAddTaskOpen(true);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const handleTaskAdded = () => {
+    // Trigger refresh of task list
+    setRefreshKey(prev => prev + 1);
   };
 
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <div className="text-center sm:text-left">
-          <h1 className="text-2xl font-bold mb-4">Digital Bullet Journal</h1>
-          <p className="text-gray-600 dark:text-gray-400">Appwrite Connection Test</p>
-        </div>
-
-        <div className="flex flex-col items-center gap-4 p-6 border rounded-lg">
-          <button
-            onClick={testConnection}
-            disabled={connectionStatus === 'testing'}
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 disabled:opacity-50"
-          >
-            {connectionStatus === 'testing' ? 'Testing...' : 'Send a ping'}
-          </button>
-          
-          {message && (
-            <p className={`text-sm ${
-              connectionStatus === 'success' 
-                ? 'text-green-600 dark:text-green-400' 
-                : connectionStatus === 'error'
-                ? 'text-red-600 dark:text-red-400'
-                : 'text-gray-600 dark:text-gray-400'
-            }`}>
-              {message}
-            </p>
-          )}
-        </div>
-
-        <div className="text-xs text-gray-500 dark:text-gray-400 text-center">
-          <p>Project ID: {process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID}</p>
-          <p>Endpoint: {process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT}</p>
-        </div>
-      </main>
+    <div className="container mx-auto p-8 max-w-4xl">
+      <div className="mb-8 flex justify-between items-center">
+        <h1 className="text-3xl font-bold">notejoe</h1>
+        <Button 
+          className="flex items-center gap-2"
+          onClick={() => setIsAddTaskOpen(true)}
+        >
+          <Plus className="h-4 w-4" />
+          Add Task
+        </Button>
+      </div>
+      
+      <TaskList key={refreshKey} />
+      
+      <AddTaskForm 
+        open={isAddTaskOpen}
+        onOpenChange={setIsAddTaskOpen}
+        onTaskAdded={handleTaskAdded}
+      />
     </div>
   );
 }
