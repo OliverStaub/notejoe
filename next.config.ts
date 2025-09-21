@@ -8,11 +8,9 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  // Fix workspace root warning
-  experimental: {
-    turbo: {
-      root: __dirname,
-    },
+  // Fix workspace root warning with new syntax
+  turbopack: {
+    root: __dirname,
   },
 };
 
