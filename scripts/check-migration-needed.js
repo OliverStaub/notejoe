@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
+/* eslint-disable @typescript-eslint/no-require-imports */
 const { execSync } = require('child_process');
 const fs = require('fs');
-const path = require('path');
 
 // Colors for output
 const colors = {
@@ -44,7 +44,7 @@ function detectUnsafeChanges(oldConfig, newConfig) {
   const newTables = new Map((newConfig.tables || []).map(t => [t.$id, t]));
 
   // Check for deleted tables
-  for (const [tableId, oldTable] of oldTables) {
+  for (const [tableId] of oldTables) {
     if (!newTables.has(tableId)) {
       unsafeChanges.push({
         type: 'table_deleted',
@@ -77,7 +77,7 @@ function detectUnsafeChanges(oldConfig, newConfig) {
     const newColumns = new Map((newTable.columns || []).map(c => [c.key, c]));
 
     // Check for deleted columns
-    for (const [columnKey, oldColumn] of oldColumns) {
+    for (const [columnKey] of oldColumns) {
       if (!newColumns.has(columnKey)) {
         unsafeChanges.push({
           type: 'column_deleted',

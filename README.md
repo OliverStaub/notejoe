@@ -103,6 +103,35 @@ appwrite push tables    # Deploy local config to Appwrite
 appwrite pull tables    # Get latest from Appwrite to local config
 ```
 
+## Development Commands
+
+### Linting
+
+```bash
+# Check for ESLint errors (same as build process)
+npm run lint
+
+# Automatically fix fixable ESLint errors
+npm run lint:fix
+```
+
+### Database Migrations
+
+```bash
+# Check if migration is needed
+npm run check-migration
+```
+
+### Development Server
+
+```bash
+# Run development server
+npm run dev
+
+# Build for production
+npm run build
+```
+
 ## Project IDs
 - **DEV**: `68d0124000216fb66c82`
 - **PROD**: `68cc06b0001b7d5f8bd2`
