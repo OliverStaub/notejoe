@@ -13,21 +13,7 @@ export default function Home() {
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Show loading spinner while checking auth
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
-  // Show login form if not authenticated
-  if (!user) {
-    return <LoginForm />;
-  }
-
-  // Handle keyboard shortcut
+  // Handle keyboard shortcut - MUST be before any conditional returns
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -48,6 +34,20 @@ export default function Home() {
     // Trigger refresh of task list
     setRefreshKey(prev => prev + 1);
   };
+
+  // Show loading spinner while checking auth
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  // Show login form if not authenticated
+  if (!user) {
+    return <LoginForm />;
+  }
 
   return (
     <div className="min-h-screen bg-background">

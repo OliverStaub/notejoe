@@ -8,6 +8,8 @@ interface AuthContextType {
   user: Models.User<Models.Preferences> | null;
   loading: boolean;
   login: () => Promise<void>;
+  loginWithEmail: (email: string, password: string) => Promise<void>;
+  signup: (email: string, password: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -36,14 +38,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async () => {
     try {
-      // Use Google OAuth - much easier to set up!
+      // Use Google OAuth
       await account.createOAuth2Session(
         'google',
         `${window.location.origin}/auth/success`, // success redirect
         `${window.location.origin}/auth/failure`, // failure redirect
       );
     } catch (error) {
-      console.error('Login failed:', error);
+      console.error('Google OAuth failed:', error);
+      throw error;
+    }
+  };
+
+  const loginWithEmail = async (email: string, password: string) => {
+    try {
+      await account.createEmailPasswordSession(email, password);
+      // Refresh user state
+      const currentUser = await account.get();
+      setUser(currentUser);
+    } catch (error) {
+      console.error('Email login failed:', error);
+      throw error;
+    }
+  };
+
+  const signup = async (email: string, password: string, name: string) => {
+    try {
+      await account.create('unique()', email, password, name);
+      // Automatically log in after signup
+      await loginWithEmail(email, password);
+    } catch (error) {
+      console.error('Signup failed:', error);
       throw error;
     }
   };
@@ -58,7 +83,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, loginWithEmail, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

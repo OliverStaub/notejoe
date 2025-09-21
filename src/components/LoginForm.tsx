@@ -3,19 +3,46 @@
 import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
 
 export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const [showEmailForm, setShowEmailForm] = useState(false);
+  const [isSignup, setIsSignup] = useState(false);
+  const [formData, setFormData] = useState({ email: '', password: '', name: '' });
+  const [error, setError] = useState('');
+  const { login, loginWithEmail, signup } = useAuth();
 
-  const handleAppleLogin = async () => {
+  const handleGoogleLogin = async () => {
     setIsLoading(true);
+    setError('');
     try {
       await login();
-      // User will be redirected to Apple login, then back to our app
-    } catch (error) {
-      console.error('Login failed:', error);
+      // User will be redirected to Google login, then back to our app
+    } catch (error: any) {
+      console.error('Google login failed:', error);
+      setError('Google login failed. Try email/password below.');
+      setShowEmailForm(true);
+      setIsLoading(false);
+    }
+  };
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+    
+    try {
+      if (isSignup) {
+        await signup(formData.email, formData.password, formData.name);
+      } else {
+        await loginWithEmail(formData.email, formData.password);
+      }
+      // User will be automatically redirected by the auth context
+    } catch (error: any) {
+      setError(error.message || 'Authentication failed');
       setIsLoading(false);
     }
   };
@@ -30,21 +57,104 @@ export function LoginForm() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {error && (
+            <div className="text-sm text-red-600 bg-red-50 p-3 rounded">
+              {error}
+            </div>
+          )}
+          
           <Button 
-            onClick={handleAppleLogin}
+            onClick={handleGoogleLogin}
             disabled={isLoading}
             className="w-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2"
           >
-            {isLoading ? (
+            {isLoading && !showEmailForm ? (
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
             ) : (
               <GoogleIcon className="h-5 w-5" />
             )}
-            {isLoading ? 'Redirecting...' : 'Continue with Google'}
+            {isLoading && !showEmailForm ? 'Redirecting...' : 'Continue with Google'}
           </Button>
           
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">Or</span>
+            </div>
+          </div>
+
+          {!showEmailForm ? (
+            <Button 
+              variant="outline" 
+              onClick={() => setShowEmailForm(true)}
+              className="w-full"
+            >
+              Use Email Instead
+            </Button>
+          ) : (
+            <form onSubmit={handleEmailSubmit} className="space-y-4">
+              {isSignup && (
+                <div className="space-y-2">
+                  <Label htmlFor="name">Name</Label>
+                  <Input
+                    id="name"
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                    required={isSignup}
+                    placeholder="Your name"
+                  />
+                </div>
+              )}
+              
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({...formData, email: e.target.value})}
+                  required
+                  placeholder="your@email.com"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={formData.password}
+                  onChange={(e) => setFormData({...formData, password: e.target.value})}
+                  required
+                  placeholder="••••••••"
+                  minLength={8}
+                />
+              </div>
+              
+              <Button type="submit" disabled={isLoading} className="w-full">
+                {isLoading ? (
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                ) : (
+                  isSignup ? 'Create Account' : 'Sign In'
+                )}
+              </Button>
+              
+              <Button 
+                type="button" 
+                variant="ghost" 
+                onClick={() => setIsSignup(!isSignup)}
+                className="w-full"
+              >
+                {isSignup ? 'Already have an account? Sign in' : 'Need an account? Sign up'}
+              </Button>
+            </form>
+          )}
+          
           <p className="text-sm text-muted-foreground text-center mt-4">
-            Your data is private and secure. We use Google Sign-In for authentication.
+            Your data is private and secure. {showEmailForm ? 'Email' : 'Google'} authentication is encrypted.
           </p>
         </CardContent>
       </Card>
