@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { account } from '@/lib/appwrite';
-import { Models } from 'appwrite';
+import { Models, OAuthProvider } from 'appwrite';
 
 interface AuthContextType {
   user: Models.User<Models.Preferences> | null;
@@ -40,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       // Use Google OAuth
       await account.createOAuth2Session(
-        'google',
+        OAuthProvider.Google,
         `${window.location.origin}/auth/success`, // success redirect
         `${window.location.origin}/auth/failure`, // failure redirect
       );
