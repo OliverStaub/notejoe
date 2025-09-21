@@ -11,6 +11,13 @@ export default function Home() {
   const testConnection = async () => {
     if (connectionStatus === 'testing') return;
     
+    // Check if client is initialized
+    if (!client) {
+      setConnectionStatus('error');
+      setMessage('❌ Appwrite client not initialized');
+      return;
+    }
+    
     setConnectionStatus('testing');
     setMessage('Testing connection...');
     
@@ -38,9 +45,20 @@ export default function Home() {
         </div>
 
         <div className="flex flex-col items-center gap-4 p-6 border rounded-lg">
+          {!client && (
+            <div className="text-center mb-4">
+              <p className="text-red-600 dark:text-red-400 text-sm mb-2">
+                ⚠️ Appwrite client not initialized
+              </p>
+              <p className="text-xs text-gray-500">
+                This usually means the app is running during build time.
+              </p>
+            </div>
+          )}
+          
           <button
             onClick={testConnection}
-            disabled={connectionStatus === 'testing'}
+            disabled={connectionStatus === 'testing' || !client}
             className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 disabled:opacity-50"
           >
             {connectionStatus === 'testing' ? 'Testing...' : 'Send a ping'}
