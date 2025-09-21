@@ -1,5 +1,5 @@
 {
-    "projectId": "68cc06b0001b7d5f8bd2",
+    "projectId": "68d0124000216fb66c82",
     "endpoint": "https://fra.cloud.appwrite.io/v1",
     "projectName": "notejoe",
     "settings": {
@@ -66,7 +66,7 @@
     ],
     "tables": [
         {
-            "$id": "tasks",
+            "$id": "task",
             "$permissions": [
                 "create(\"users\")",
                 "read(\"users\")",
@@ -74,7 +74,7 @@
                 "delete(\"users\")"
             ],
             "databaseId": "notejoe",
-            "name": "Tasks",
+            "name": "Task",
             "enabled": true,
             "columns": [
                 {

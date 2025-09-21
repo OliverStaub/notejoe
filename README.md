@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# notejoe - CLI Commands
 
-## Getting Started
+## 🛡️ APPWRITE BUILT-IN PROTECTION
 
-First, run the development server:
+**Best Practice: Use separate API keys with different permissions:**
 
+### 1. Create API Keys in Appwrite Console
+
+**DEV Project** (`68d0124000216fb66c82`):
+- API Key Name: "Development - Full Access"
+- Scopes: ✅ All (databases.write, databases.read, etc.)
+
+**PROD Project** (`68cc06b0001b7d5f8bd2`):
+- API Key 1: "Production - Read Only"
+  - Scopes: ✅ databases.read ❌ databases.write
+- API Key 2: "Production - Deploy Only"
+  - Scopes: ✅ databases.write, databases.read (for deployments only)
+
+### 2. Set Environment Variables
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Add to your ~/.zshrc or ~/.bashrc
+export APPWRITE_DEV_API_KEY="your_dev_key_here"
+export APPWRITE_PROD_READ_KEY="your_prod_read_key_here"  
+export APPWRITE_PROD_DEPLOY_KEY="your_prod_deploy_key_here"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Team Roles (Organization Level)
+- Invite yourself as **Editor** role for daily work
+- **Editor** role CANNOT alter tables/databases (built-in protection!)
+- Keep **Owner** role for production schema changes only
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 🛡️ SAFETY SCRIPT
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Always check which project you're in before running commands:**
+```bash
+# Check current project (ALWAYS RUN THIS FIRST)
+appwrite client --debug
 
-## Learn More
+# Or use the safety script
+./scripts/safe-appwrite.sh status
+```
 
-To learn more about Next.js, take a look at the following resources:
+**Use the safety script instead of raw commands:**
+```bash
+# Make executable first
+chmod +x scripts/safe-appwrite.sh
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Switch safely
+./scripts/safe-appwrite.sh dev          # Switch to dev (full access)
+./scripts/safe-appwrite.sh prod         # Switch to prod (READ-ONLY)
+./scripts/safe-appwrite.sh prod-deploy  # Switch to prod (WRITE access, dangerous!)
+./scripts/safe-appwrite.sh push         # Push with safety checks
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Management
 
-## Deploy on Vercel
+```bash
+# Login to Appwrite
+appwrite login
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Check which project you're currently connected to
+appwrite client --debug
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Check which user is logged in
+appwrite whoami
+
+# Switch to DEV project
+appwrite client --project-id 68d0124000216fb66c82
+
+# Switch to PROD project  
+appwrite client --project-id 68cc06b0001b7d5f8bd2
+
+# List all your projects
+appwrite projects list
+
+# Reset CLI configuration if needed
+appwrite client --reset
+```
+
+## Database Work
+
+**Always set your project first, then run database commands:**
+
+```bash
+# Set project first
+appwrite client --project-id 68d0124000216fb66c82
+
+# Create database
+appwrite databases create --database-id "notejoe" --name "notejoe"
+
+# Create table
+appwrite tables-db create-table --database-id "notejoe" --table-id "task" --name "Task"
+
+# Create columns
+appwrite tables-db create-string-column --database-id "notejoe" --table-id "task" --key "title" --size 255 --required
+appwrite tables-db create-string-column --database-id "notejoe" --table-id "task" --key "description" --size 1000
+appwrite tables-db create-integer-column --database-id "notejoe" --table-id "task" --key "estimatedTime" --required
+appwrite tables-db create-enum-column --database-id "notejoe" --table-id "task" --key "state" --elements "new,done" --required
+appwrite tables-db create-datetime-column --database-id "notejoe" --table-id "task" --key "deadline" --required
+
+# Sync schema changes
+appwrite push tables    # Deploy local config to Appwrite
+appwrite pull tables    # Get latest from Appwrite to local config
+```
+
+## Project IDs
+- **DEV**: `68d0124000216fb66c82`
+- **PROD**: `68cc06b0001b7d5f8bd2`
