@@ -105,14 +105,23 @@ appwrite pull tables    # Get latest from Appwrite to local config
 
 ## Development Commands
 
-### Linting
+### Linting & Type Checking
 
 ```bash
+# Quick type check (fastest way to catch TypeScript errors)
+npm run type-check
+
 # Check for ESLint errors (same as build process)
 npm run lint
 
 # Automatically fix fixable ESLint errors
 npm run lint:fix
+
+# Run both type checking and linting
+npm run check-all
+
+# Full build check (most comprehensive, same as remote build)
+npm run build
 ```
 
 ### Database Migrations

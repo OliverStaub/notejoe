@@ -24,7 +24,7 @@ export function useTaskOperations() {
         COLLECTIONS.TASKS
       );
       // Filter out completed tasks
-      const activeTasks = (response.documents as Task[]).filter(task => task.state !== 'done');
+      const activeTasks = (response.documents as unknown as Task[]).filter(task => task.state !== 'done');
       return activeTasks;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch tasks';
@@ -45,7 +45,7 @@ export function useTaskOperations() {
         'unique()',
         taskData
       );
-      return response as Task;
+      return response as unknown as Task;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create task';
       setError(errorMessage);
@@ -65,7 +65,7 @@ export function useTaskOperations() {
         taskId,
         updates
       );
-      return response as Task;
+      return response as unknown as Task;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to update task';
       setError(errorMessage);

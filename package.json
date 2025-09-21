@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
     "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx --fix",
+    "type-check": "tsc --noEmit",
+    "check-all": "npm run type-check && npm run lint",
     "check-migration": "node scripts/check-migration-needed.js"
   },
   "dependencies": {

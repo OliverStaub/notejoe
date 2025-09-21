@@ -49,11 +49,11 @@
             "timeout": 30,
             "installCommand": "npm install",
             "buildCommand": "npm run build",
-            "outputDirectory": "./.next",
+            "outputDirectory": "./out",
             "specification": "s-1vcpu-512mb",
             "buildRuntime": "node-22",
-            "adapter": "ssr",
-            "fallbackFile": "",
+            "adapter": "static",
+            "fallbackFile": "index.html",
             "path": "sites/notejoe"
         }
     ],
