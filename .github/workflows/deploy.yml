@@ -1,0 +1,93 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  deploy-schema:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install Appwrite CLI
+      run: npm install -g appwrite-cli
+    
+    - name: Setup Appwrite CLI
+      run: |
+        appwrite client --endpoint ${{ secrets.APPWRITE_ENDPOINT }}
+        appwrite client --self-signed true
+      env:
+        APPWRITE_ENDPOINT: ${{ secrets.APPWRITE_ENDPOINT }}
+    
+    - name: Login to Appwrite
+      run: appwrite login --email ${{ secrets.APPWRITE_EMAIL }} --password ${{ secrets.APPWRITE_PASSWORD }}
+    
+    - name: Deploy Database Schema
+      run: |
+        appwrite push tables --projectId ${{ secrets.APPWRITE_PROD_PROJECT_ID }}
+        
+  deploy-frontend:
+    runs-on: ubuntu-latest
+    needs: deploy-schema
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Build
+      run: npm run build
+      env:
+        NEXT_PUBLIC_APPWRITE_PROJECT_ID: ${{ secrets.APPWRITE_PROD_PROJECT_ID }}
+        NEXT_PUBLIC_APPWRITE_ENDPOINT: ${{ secrets.APPWRITE_ENDPOINT }}
+    
+    # Deploy to Appwrite Sites (automatic via Git integration)
+    - name: Deploy Complete
+      run: echo "✅ Deployment completed! Appwrite Sites will automatically deploy from this commit."
+
+  # Preview deployments for PRs
+  preview-deploy:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install Appwrite CLI
+      run: npm install -g appwrite-cli
+    
+    - name: Setup Appwrite CLI
+      run: |
+        appwrite client --endpoint ${{ secrets.APPWRITE_ENDPOINT }}
+        appwrite client --self-signed true
+    
+    - name: Login to Appwrite
+      run: appwrite login --email ${{ secrets.APPWRITE_EMAIL }} --password ${{ secrets.APPWRITE_PASSWORD }}
+    
+    - name: Deploy Schema to Dev
+      run: |
+        appwrite push tables --projectId ${{ secrets.APPWRITE_DEV_PROJECT_ID }}
+    
+    - name: Comment PR with preview info
+      uses: actions/github-script@v7
+      with:
+        script: |
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: '🚀 Schema deployed to dev environment! Check your development setup.'
+          })
