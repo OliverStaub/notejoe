@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Task } from '@/types/task';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Check, Clock, Calendar } from 'lucide-react';
 import { TagDisplay } from '@/components/tags';
@@ -31,6 +31,7 @@ export function TaskList() {
 
   useEffect(() => {
     loadTasks();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadTasks = async () => {

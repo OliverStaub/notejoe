@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const currentUser = await account.get();
       setUser(currentUser);
-    } catch (error) {
+    } catch {
       // User is not logged in
       setUser(null);
     } finally {

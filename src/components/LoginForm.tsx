@@ -21,7 +21,7 @@ export function LoginForm() {
     try {
       await login();
       // User will be redirected to Google login, then back to our app
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Google login failed:', error);
       setError('Google login failed. Try email/password below.');
       setShowEmailForm(true);
@@ -41,8 +41,9 @@ export function LoginForm() {
         await loginWithEmail(formData.email, formData.password);
       }
       // User will be automatically redirected by the auth context
-    } catch (error: any) {
-      setError(error.message || 'Authentication failed');
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : 'Authentication failed';
+      setError(errorMessage);
       setIsLoading(false);
     }
   };
