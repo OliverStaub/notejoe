@@ -21,8 +21,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Check if user is logged in on app start
   useEffect(() => {
-    // Only check auth status if we're in the browser and Appwrite is initialized
-    if (typeof window !== 'undefined' && account) {
+    // Only check auth status if we're in the browser
+    if (typeof window !== 'undefined') {
       checkAuthStatus();
     } else {
       setLoading(false);
