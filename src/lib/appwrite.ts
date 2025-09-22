@@ -1,25 +1,24 @@
 import { Client, Account, Databases } from "appwrite";
 
-// Simple approach - only initialize if we have window
-let client: Client | null = null;
-let account: Account | null = null;
-let databases: Databases | null = null;
+// Validate environment variables
+const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
+const projectId = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID;
 
-if (typeof window !== 'undefined') {
-  const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
-  const projectId = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID;
-
-  if (endpoint && projectId) {
-    client = new Client().setEndpoint(endpoint).setProject(projectId);
-    account = new Account(client);
-    databases = new Databases(client);
-  }
+if (!endpoint || !projectId) {
+  throw new Error(
+    "Missing Appwrite environment variables. Please check your .env file."
+  );
 }
 
-export { client, account, databases };
+const client = new Client().setEndpoint(endpoint).setProject(projectId);
 
-// Database and collection IDs
+const account = new Account(client);
+const databases = new Databases(client);
+
+// Database and collection IDs from your appwrite.config.json
 export const DATABASE_ID = "notejoe";
 export const COLLECTIONS = {
   TASKS: "task"
 } as const;
+
+export { client, account, databases };

@@ -21,21 +21,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Check if user is logged in on app start
   useEffect(() => {
-    // Only check auth status if we're in the browser
-    if (typeof window !== 'undefined') {
-      checkAuthStatus();
-    } else {
-      setLoading(false);
-    }
+    checkAuthStatus();
   }, []);
 
   const checkAuthStatus = async () => {
-    // Skip auth check during build time
-    if (typeof window === 'undefined' || !account) {
-      setLoading(false);
-      return;
-    }
-    
     try {
       const currentUser = await account.get();
       setUser(currentUser);
@@ -48,10 +37,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const login = async () => {
-    if (!account) {
-      throw new Error('Appwrite not initialized');
-    }
-    
     try {
       // Use Google OAuth
       await account.createOAuth2Session(
@@ -66,10 +51,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const loginWithEmail = async (email: string, password: string) => {
-    if (!account) {
-      throw new Error('Appwrite not initialized');
-    }
-    
     try {
       await account.createEmailPasswordSession(email, password);
       // Refresh user state
@@ -82,10 +63,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signup = async (email: string, password: string, name: string) => {
-    if (!account) {
-      throw new Error('Appwrite not initialized');
-    }
-    
     try {
       await account.create('unique()', email, password, name);
       // Automatically log in after signup
@@ -97,10 +74,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    if (!account) {
-      return;
-    }
-    
     try {
       await account.deleteSession('current');
       setUser(null);

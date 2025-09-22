@@ -16,10 +16,6 @@ export function useTaskOperations() {
   const [error, setError] = useState<string | null>(null);
 
   const fetchTasks = useCallback(async (): Promise<Task[]> => {
-    if (!databases) {
-      throw new Error('Appwrite not initialized');
-    }
-    
     try {
       setLoading(true);
       setError(null);
@@ -40,10 +36,6 @@ export function useTaskOperations() {
   }, []);
 
   const createTask = useCallback(async (taskData: CreateTaskData): Promise<Task> => {
-    if (!databases) {
-      throw new Error('Appwrite not initialized');
-    }
-    
     try {
       setLoading(true);
       setError(null);
@@ -64,10 +56,6 @@ export function useTaskOperations() {
   }, []);
 
   const updateTask = useCallback(async (taskId: string, updates: Partial<Task>): Promise<Task> => {
-    if (!databases) {
-      throw new Error('Appwrite not initialized');
-    }
-    
     try {
       setLoading(true);
       setError(null);
