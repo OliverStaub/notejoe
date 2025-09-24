@@ -1,11 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { useTaskOperations, useTaskForm } from '@/hooks';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { DateSelector } from '@/components/DateSelector';
-import { Clock, Tag } from 'lucide-react';
+import { TimeSelector } from '@/components/TimeSelector';
+import { TagDisplay } from '@/components/tags';
+import { Tag, Plus } from 'lucide-react';
 
 interface AddTaskPopupProps {
   open: boolean;
@@ -14,22 +17,51 @@ interface AddTaskPopupProps {
 }
 
 export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupProps) {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [deadline, setDeadline] = useState('');
+  const [loading, setLoading] = useState(false);
+  const { createTask } = useTaskOperations();
+  const {
+    formData,
+    currentTag,
+    tagList,
+    estimatedTimeError,
+    updateFormField,
+    handleEstimatedTimeChange,
+    setCurrentTag,
+    addTag,
+    removeTag,
+    resetForm,
+    validateForm,
+    getFormDataForSubmit
+  } = useTaskForm();
 
   const handleCancel = () => {
-    setTitle('');
-    setDescription('');
-    setDeadline('');
+    resetForm();
     onOpenChange(false);
   };
 
-  const handleSubmit = () => {
-    // TODO: Implement task creation logic
-    console.log('Creating task:', { title, description });
-    handleCancel();
-    onTaskAdded();
+  const handleSubmit = async () => {
+    const validation = validateForm();
+    if (!validation.isValid) {
+      alert(validation.error);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const taskData = getFormDataForSubmit();
+      await createTask(taskData);
+
+      // Reset form and close dialog
+      resetForm();
+      onOpenChange(false);
+      onTaskAdded();
+      
+    } catch (error) {
+      console.error('Error creating task:', error);
+      alert('Failed to create task. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -38,8 +70,8 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupPr
         <div className="p-6 space-y-4">
           <div>
             <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              value={formData.title}
+              onChange={(e) => updateFormField('title', e.target.value)}
               placeholder="Task name"
               className="border-none shadow-none text-2xl font-semibold px-0 h-auto py-2 placeholder:text-muted-foreground/60 focus-visible:ring-0"
               autoFocus
@@ -48,38 +80,58 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupPr
           
           <div>
             <Input
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              value={formData.description}
+              onChange={(e) => updateFormField('description', e.target.value)}
               placeholder="Description"
               className="border-none shadow-none text-sm px-0 h-auto py-1 placeholder:text-muted-foreground/60 focus-visible:ring-0"
             />
           </div>
 
+          {/* Tag input */}
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              <Input
+                value={currentTag}
+                onChange={(e) => setCurrentTag(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addTag())}
+                placeholder="Add a tag"
+                className="border-none shadow-none text-sm px-0 h-auto py-1 placeholder:text-muted-foreground/60 focus-visible:ring-0 flex-1"
+              />
+              <Button 
+                type="button" 
+                variant="ghost" 
+                onClick={addTag}
+                disabled={!currentTag.trim()}
+                className="h-auto w-auto p-1"
+              >
+                <Plus className="h-3 w-3" />
+              </Button>
+            </div>
+            
+            {/* Display added tags */}
+            {tagList.length > 0 && (
+              <div className="-mt-1">
+                <TagDisplay 
+                  tags={tagList.join(',')}
+                  variant="editable"
+                  onRemoveTag={removeTag}
+                />
+              </div>
+            )}
+          </div>
+
           {/* Quick action buttons */}
           <div className="flex items-center gap-1 pt-2">
             <DateSelector
-              value={deadline}
-              onChange={setDeadline}
-              placeholder="Schedule"
+              value={formData.deadline}
+              onChange={(value) => updateFormField('deadline', value)}
+              placeholder="Deadline"
             />
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-8 px-3 text-xs text-muted-foreground hover:text-foreground border border-border"
-            >
-              <Tag className="h-3 w-3 mr-1" />
-              Labels
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-8 px-3 text-xs text-muted-foreground hover:text-foreground border border-border"
-            >
-              <Clock className="h-3 w-3 mr-1" />
-              Time
-            </Button>
+            <TimeSelector
+              value={parseInt(formData.estimatedTime) || undefined}
+              onChange={(value) => handleEstimatedTimeChange(value.toString())}
+              placeholder="Time"
+            />
           </div>
 
           {/* Action buttons */}
@@ -89,6 +141,7 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupPr
               variant="ghost"
               size="sm"
               onClick={handleCancel}
+              disabled={loading}
               className="h-8 px-3 text-xs"
             >
               Cancel
@@ -96,10 +149,10 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupPr
             <Button
               onClick={handleSubmit}
               size="sm"
-              disabled={!title.trim()}
+              disabled={!formData.title.trim() || loading || !!estimatedTimeError}
               className="h-8 px-4 text-xs"
             >
-              Add task
+              {loading ? 'Creating...' : 'Add task'}
             </Button>
           </div>
         </div>

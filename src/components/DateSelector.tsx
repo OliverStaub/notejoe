@@ -13,7 +13,7 @@ interface DateSelectorProps {
   placeholder?: string;
 }
 
-export function DateSelector({ value, onChange, placeholder = 'Schedule' }: DateSelectorProps) {
+export function DateSelector({ value, onChange, placeholder = 'Deadline' }: DateSelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(
     value ? new Date(value) : undefined
@@ -97,7 +97,7 @@ export function DateSelector({ value, onChange, placeholder = 'Schedule' }: Date
           {getDisplayText()}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0" align="start">
+      <PopoverContent className="w-80 p-0" align="start" side="bottom">
         <div className="p-4 space-y-3">
           {/* Quick options */}
           <div className="space-y-1">

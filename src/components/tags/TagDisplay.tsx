@@ -20,7 +20,7 @@ export function TagDisplay({ tags, variant = 'display', onRemoveTag }: TagDispla
         <span 
           key={index}
           className={`px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1 ${
-            variant === 'editable' ? 'bg-muted text-muted-foreground' : getTagColor(tag)
+            getTagColor(tag)
           }`}
         >
           {tag}
@@ -28,7 +28,7 @@ export function TagDisplay({ tags, variant = 'display', onRemoveTag }: TagDispla
             <button
               type="button"
               onClick={() => onRemoveTag(tag)}
-              className="hover:bg-background/20 rounded-full p-0.5 transition-colors"
+              className="hover:bg-black/10 rounded-full p-0.5 transition-colors ml-1"
             >
               <X className="h-2.5 w-2.5" />
             </button>
