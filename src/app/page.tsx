@@ -2,26 +2,31 @@
 
 import { useState, useEffect } from 'react';
 import { TaskList } from '@/components/TaskList';
-import { AddTaskForm } from '@/components/AddTaskForm';
+import { InlineAddTaskForm } from '@/components/InlineAddTaskForm';
+import { AddTaskPopup } from '@/components/AddTaskPopup';
+import { Sidebar } from '@/components/Sidebar';
 import { LoginForm } from '@/components/LoginForm';
 import { Button } from '@/components/ui/button';
-import { Plus, LogOut } from 'lucide-react';
+import { LogOut, Plus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function Home() {
   const { user, loading, logout } = useAuth();
-  const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [isAddTaskPopupOpen, setIsAddTaskPopupOpen] = useState(false);
 
-  // Handle keyboard shortcut - MUST be before any conditional returns
+  // Handle keyboard shortcut for desktop
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        // Only trigger if not focused on an input element
+        // Only trigger if not focused on an input element and on desktop
         const target = e.target as HTMLElement;
         if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
-          e.preventDefault();
-          setIsAddTaskOpen(true);
+          // Check if we're on desktop (md screen size)
+          if (window.innerWidth >= 768) {
+            e.preventDefault();
+            setIsAddTaskPopupOpen(true);
+          }
         }
       }
     };
@@ -50,14 +55,26 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-3 py-4 max-w-2xl">
+    <div className="min-h-screen bg-background flex">
+      {/* Sidebar for desktop */}
+      <Sidebar onAddTaskClick={() => setIsAddTaskPopupOpen(true)} />
+      
+      {/* Main content area */}
+      <div className="flex-1 container mx-auto px-3 py-4 max-w-2xl md:max-w-4xl">
         <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div className="flex flex-col">
             <h1 className="text-3xl md:text-4xl font-bold tracking-tight">notejoe</h1>
             <p className="text-sm text-muted-foreground">Welcome back, {user.name || user.email}!</p>
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
+            {/* Mobile Add Task button */}
+            <Button
+              className="md:hidden flex items-center gap-2 h-10 px-4 text-sm"
+              onClick={() => setIsAddTaskPopupOpen(true)}
+            >
+              <Plus className="h-4 w-4" />
+              Add Task
+            </Button>
             <Button 
               variant="outline"
               size="sm"
@@ -67,21 +84,22 @@ export default function Home() {
               <LogOut className="h-4 w-4" />
               Sign Out
             </Button>
-            <Button 
-              className="flex items-center gap-2 h-10 px-4 text-sm"
-              onClick={() => setIsAddTaskOpen(true)}
-            >
-              <Plus className="h-4 w-4" />
-              Add Task
-            </Button>
           </div>
         </div>
         
         <TaskList key={refreshKey} />
         
-        <AddTaskForm 
-          open={isAddTaskOpen}
-          onOpenChange={setIsAddTaskOpen}
+        {/* Inline form for mobile only */}
+        <div className="md:hidden">
+          <InlineAddTaskForm 
+            onTaskAdded={handleTaskAdded}
+          />
+        </div>
+        
+        {/* Desktop popup */}
+        <AddTaskPopup 
+          open={isAddTaskPopupOpen}
+          onOpenChange={setIsAddTaskPopupOpen}
           onTaskAdded={handleTaskAdded}
         />
       </div>
