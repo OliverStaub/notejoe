@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react';
 import { databases, DATABASE_ID, COLLECTIONS } from '@/lib/appwrite';
 import { Task } from '@/types/task';
+import { useAuth } from '@/contexts/AuthContext';
+import { Query } from 'appwrite';
 
 interface CreateTaskData {
   title: string;
@@ -14,18 +16,27 @@ interface CreateTaskData {
 export function useTaskOperations() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { user } = useAuth();
 
   const fetchTasks = useCallback(async (): Promise<Task[]> => {
     try {
       setLoading(true);
       setError(null);
+      
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+      
       const response = await databases.listDocuments(
         DATABASE_ID,
-        COLLECTIONS.TASKS
+        COLLECTIONS.TASKS,
+        [
+          Query.equal('userId', user.$id),
+          Query.equal('state', 'new')
+        ]
       );
-      // Filter out completed tasks
-      const activeTasks = (response.documents as unknown as Task[]).filter(task => task.state !== 'done');
-      return activeTasks;
+      
+      return response.documents as unknown as Task[];
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch tasks';
       setError(errorMessage);
@@ -33,17 +44,25 @@ export function useTaskOperations() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   const createTask = useCallback(async (taskData: CreateTaskData): Promise<Task> => {
     try {
       setLoading(true);
       setError(null);
+      
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+      
       const response = await databases.createDocument(
         DATABASE_ID,
         COLLECTIONS.TASKS,
         'unique()',
-        taskData
+        {
+          ...taskData,
+          userId: user.$id
+        }
       );
       return response as unknown as Task;
     } catch (err) {
@@ -53,7 +72,7 @@ export function useTaskOperations() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   const updateTask = useCallback(async (taskId: string, updates: Partial<Task>): Promise<Task> => {
     try {

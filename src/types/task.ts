@@ -6,6 +6,7 @@ export interface Task {
   deadline: string; // Date string (YYYY-MM-DD)
   tags?: string;
   state: 'new' | 'done';
+  userId: string; // ID of the user who created this task
   $createdAt: string;
   $updatedAt: string;
 }
