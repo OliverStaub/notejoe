@@ -1,0 +1,120 @@
+'use client';
+
+import { useTaskFormSubmission } from '@/hooks';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { DateSelector } from '@/components/DateSelector';
+import { TimeSelector } from '@/components/TimeSelector';
+import { TagSelector } from '@/components/TagSelector';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+
+interface MobileAddTaskSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onTaskAdded: () => void;
+}
+
+export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded }: MobileAddTaskSheetProps) {
+  const {
+    formData,
+    tagList,
+    estimatedTimeError,
+    updateFormField,
+    handleEstimatedTimeChange,
+    setTagList,
+    loading,
+    handleSubmit: baseHandleSubmit,
+    handleCancel: baseHandleCancel,
+  } = useTaskFormSubmission({
+    onTaskAdded,
+    onClose: () => onOpenChange(false),
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    await baseHandleSubmit(e);
+  };
+
+  const handleCancel = () => {
+    baseHandleCancel();
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent 
+        side="bottom" 
+        className="h-auto max-h-[90vh] overflow-y-auto rounded-t-xl border-0 [&>button]:hidden"
+      >
+        <SheetHeader>
+          <SheetTitle>Add Task</SheetTitle>
+        </SheetHeader>
+        
+        <form onSubmit={handleSubmit} className="space-y-4 p-4">
+          {/* Task name */}
+          <div>
+            <Input
+              value={formData.title}
+              onChange={(e) => updateFormField('title', e.target.value)}
+              placeholder="Task name"
+              className="text-lg font-medium"
+              autoFocus
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <Input
+              value={formData.description}
+              onChange={(e) => updateFormField('description', e.target.value)}
+              placeholder="Description"
+              className="text-sm"
+            />
+          </div>
+          
+          {/* Date and time selectors */}
+          <div className="flex gap-2">
+            <DateSelector
+              value={formData.deadline}
+              onChange={(value) => updateFormField('deadline', value)}
+              placeholder="Today"
+            />
+            <TimeSelector
+              value={parseInt(formData.estimatedTime) || undefined}
+              onChange={(value) => handleEstimatedTimeChange(value.toString())}
+              placeholder="1h 30min"
+            />
+            <TagSelector
+              value={tagList}
+              onChange={setTagList}
+              placeholder="Tags"
+            />
+          </div>
+
+          {/* Action buttons */}
+          <div className="flex gap-2 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleCancel}
+              disabled={loading}
+              className="flex-1"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              disabled={!formData.title.trim() || loading || !!estimatedTimeError}
+              className="flex-1"
+            >
+              {loading ? 'Creating...' : 'Add task'}
+            </Button>
+          </div>
+        </form>
+      </SheetContent>
+    </Sheet>
+  );
+}

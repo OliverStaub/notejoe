@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { TaskList } from '@/components/TaskList';
-import { InlineAddTaskForm } from '@/components/InlineAddTaskForm';
+import { MobileAddTaskSheet } from '@/components/MobileAddTaskSheet';
 import { AddTaskPopup } from '@/components/AddTaskPopup';
 import { Sidebar } from '@/components/Sidebar';
 import { LoginForm } from '@/components/LoginForm';
@@ -14,6 +14,7 @@ export default function Home() {
   const { user, loading, logout } = useAuth();
   const [refreshKey, setRefreshKey] = useState(0);
   const [isAddTaskPopupOpen, setIsAddTaskPopupOpen] = useState(false);
+  const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
 
   // Handle keyboard shortcut for desktop
   useEffect(() => {
@@ -67,14 +68,6 @@ export default function Home() {
             <p className="text-sm text-muted-foreground">Welcome back, {user.name || user.email}!</p>
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
-            {/* Mobile Add Task button */}
-            <Button
-              className="md:hidden flex items-center gap-2 h-10 px-4 text-sm"
-              onClick={() => setIsAddTaskPopupOpen(true)}
-            >
-              <Plus className="h-4 w-4" />
-              Add Task
-            </Button>
             <Button 
               variant="outline"
               size="sm"
@@ -89,12 +82,21 @@ export default function Home() {
         
         <TaskList key={refreshKey} />
         
-        {/* Inline form for mobile only */}
-        <div className="md:hidden">
-          <InlineAddTaskForm 
-            onTaskAdded={handleTaskAdded}
-          />
-        </div>
+        {/* Floating add button for mobile */}
+        <Button
+          className="md:hidden fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg z-10"
+          size="icon"
+          onClick={() => setIsMobileSheetOpen(true)}
+        >
+          <Plus className="h-6 w-6" />
+        </Button>
+        
+        {/* Mobile sheet */}
+        <MobileAddTaskSheet
+          open={isMobileSheetOpen}
+          onOpenChange={setIsMobileSheetOpen}
+          onTaskAdded={handleTaskAdded}
+        />
         
         {/* Desktop popup */}
         <AddTaskPopup 

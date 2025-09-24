@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { DateSelector } from '@/components/DateSelector';
 import { TimeSelector } from '@/components/TimeSelector';
-import { TagDisplay } from '@/components/tags';
-import { Plus } from 'lucide-react';
+import { TagSelector } from '@/components/TagSelector';
 
 interface AddTaskPopupProps {
   open: boolean;
@@ -18,14 +17,11 @@ interface AddTaskPopupProps {
 export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupProps) {
   const {
     formData,
-    currentTag,
     tagList,
     estimatedTimeError,
     updateFormField,
     handleEstimatedTimeChange,
-    setCurrentTag,
-    addTag,
-    removeTag,
+    setTagList,
     loading,
     handleSubmit,
     handleCancel,
@@ -57,39 +53,6 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupPr
             />
           </div>
 
-          {/* Tag input */}
-          <div className="space-y-2">
-            <div className="flex gap-2">
-              <Input
-                value={currentTag}
-                onChange={(e) => setCurrentTag(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addTag())}
-                placeholder="Add a tag"
-                className="border-none shadow-none text-sm px-0 h-auto py-1 placeholder:text-muted-foreground/60 focus-visible:ring-0 flex-1"
-              />
-              <Button 
-                type="button" 
-                variant="ghost" 
-                onClick={addTag}
-                disabled={!currentTag.trim()}
-                className="h-auto w-auto p-1"
-              >
-                <Plus className="h-3 w-3" />
-              </Button>
-            </div>
-            
-            {/* Display added tags */}
-            {tagList.length > 0 && (
-              <div className="-mt-1">
-                <TagDisplay 
-                  tags={tagList.join(',')}
-                  variant="editable"
-                  onRemoveTag={removeTag}
-                />
-              </div>
-            )}
-          </div>
-
           {/* Quick action buttons */}
           <div className="flex items-center gap-1 pt-2">
             <DateSelector
@@ -101,6 +64,11 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupPr
               value={parseInt(formData.estimatedTime) || undefined}
               onChange={(value) => handleEstimatedTimeChange(value.toString())}
               placeholder="Time"
+            />
+            <TagSelector
+              value={tagList}
+              onChange={setTagList}
+              placeholder="Tags"
             />
           </div>
 

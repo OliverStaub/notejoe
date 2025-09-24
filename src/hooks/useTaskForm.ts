@@ -51,6 +51,10 @@ export function useTaskForm() {
     setTagList(prev => prev.filter(tag => tag !== tagToRemove));
   }, []);
 
+  const setTagListDirect = useCallback((tags: string[]) => {
+    setTagList(tags);
+  }, []);
+
   const resetForm = useCallback(() => {
     setFormData({
       title: '',
@@ -101,6 +105,7 @@ export function useTaskForm() {
     setCurrentTag,
     addTag,
     removeTag,
+    setTagList: setTagListDirect,
     resetForm,
     validateForm,
     getFormDataForSubmit
