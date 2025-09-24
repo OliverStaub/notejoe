@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { useTaskOperations, useTaskForm } from '@/hooks';
+import { useTaskFormSubmission } from '@/hooks';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -17,8 +16,6 @@ interface AddTaskPopupProps {
 }
 
 export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupProps) {
-  const [loading, setLoading] = useState(false);
-  const { createTask } = useTaskOperations();
   const {
     formData,
     currentTag,
@@ -29,40 +26,13 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupPr
     setCurrentTag,
     addTag,
     removeTag,
-    resetForm,
-    validateForm,
-    getFormDataForSubmit
-  } = useTaskForm();
-
-  const handleCancel = () => {
-    resetForm();
-    onOpenChange(false);
-  };
-
-  const handleSubmit = async () => {
-    const validation = validateForm();
-    if (!validation.isValid) {
-      alert(validation.error);
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const taskData = getFormDataForSubmit();
-      await createTask(taskData);
-
-      // Reset form and close dialog
-      resetForm();
-      onOpenChange(false);
-      onTaskAdded();
-      
-    } catch (error) {
-      console.error('Error creating task:', error);
-      alert('Failed to create task. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+    loading,
+    handleSubmit,
+    handleCancel,
+  } = useTaskFormSubmission({
+    onTaskAdded,
+    onClose: () => onOpenChange(false),
+  });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
