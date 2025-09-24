@@ -7,7 +7,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { DateSelector } from '@/components/DateSelector';
 import { TimeSelector } from '@/components/TimeSelector';
 import { TagDisplay } from '@/components/tags';
-import { Tag, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 interface AddTaskPopupProps {
   open: boolean;
