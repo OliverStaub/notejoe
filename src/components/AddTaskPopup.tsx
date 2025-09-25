@@ -7,14 +7,16 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DateSelector } from '@/components/DateSelector';
 import { TimeSelector } from '@/components/TimeSelector';
 import { TagSelector } from '@/components/TagSelector';
+import { Task } from '@/types/task';
 
 interface AddTaskPopupProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onTaskAdded: () => void;
+  editingTask?: Task | null;
 }
 
-export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupProps) {
+export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask }: AddTaskPopupProps) {
   const {
     formData,
     tagList,
@@ -28,12 +30,13 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupPr
   } = useTaskFormSubmission({
     onTaskAdded,
     onClose: () => onOpenChange(false),
+    editingTask,
   });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg p-0 gap-0 bg-card">
-        <DialogTitle className="sr-only">Add Task</DialogTitle>
+        <DialogTitle className="sr-only">{editingTask ? 'Edit Task' : 'Add Task'}</DialogTitle>
         <div className="p-6 space-y-4">
           <div>
             <Input
@@ -91,7 +94,7 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupPr
               disabled={!formData.title.trim() || !formData.estimatedTime || !formData.deadline || loading || !!estimatedTimeError}
               className="h-8 px-4 text-xs"
             >
-              {loading ? 'Creating...' : 'Add task'}
+              {loading ? (editingTask ? 'Updating...' : 'Creating...') : (editingTask ? 'Update task' : 'Add task')}
             </Button>
           </div>
         </div>

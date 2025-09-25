@@ -9,12 +9,14 @@ import { LoginForm } from '@/components/LoginForm';
 import { Button } from '@/components/ui/button';
 import { LogOut, Plus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { Task } from '@/types/task';
 
 export default function Home() {
   const { user, loading, logout } = useAuth();
   const [refreshKey, setRefreshKey] = useState(0);
   const [isAddTaskPopupOpen, setIsAddTaskPopupOpen] = useState(false);
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
 
   // Handle keyboard shortcut for desktop
   useEffect(() => {
@@ -39,6 +41,22 @@ export default function Home() {
   const handleTaskAdded = () => {
     // Trigger refresh of task list
     setRefreshKey(prev => prev + 1);
+  };
+
+  const handleEditTask = (task: Task) => {
+    setEditingTask(task);
+    // Check if we're on mobile to open appropriate dialog
+    if (window.innerWidth < 768) {
+      setIsMobileSheetOpen(true);
+    } else {
+      setIsAddTaskPopupOpen(true);
+    }
+  };
+
+  const handleCloseEdit = () => {
+    setEditingTask(null);
+    setIsAddTaskPopupOpen(false);
+    setIsMobileSheetOpen(false);
   };
 
   // Show loading spinner while checking auth
@@ -80,7 +98,7 @@ export default function Home() {
           </div>
         </div>
         
-        <TaskList key={refreshKey} />
+        <TaskList key={refreshKey} onEditTask={handleEditTask} />
         
         {/* Floating add button for mobile */}
         <Button
@@ -94,15 +112,23 @@ export default function Home() {
         {/* Mobile sheet */}
         <MobileAddTaskSheet
           open={isMobileSheetOpen}
-          onOpenChange={setIsMobileSheetOpen}
+          onOpenChange={(open) => {
+            setIsMobileSheetOpen(open);
+            if (!open) setEditingTask(null);
+          }}
           onTaskAdded={handleTaskAdded}
+          editingTask={editingTask}
         />
         
         {/* Desktop popup */}
         <AddTaskPopup 
           open={isAddTaskPopupOpen}
-          onOpenChange={setIsAddTaskPopupOpen}
+          onOpenChange={(open) => {
+            setIsAddTaskPopupOpen(open);
+            if (!open) setEditingTask(null);
+          }}
           onTaskAdded={handleTaskAdded}
+          editingTask={editingTask}
         />
       </div>
     </div>

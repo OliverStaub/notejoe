@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { Task } from '@/types/task';
 
 interface FormData {
   title: string;
@@ -7,7 +8,7 @@ interface FormData {
   deadline: string;
 }
 
-export function useTaskForm() {
+export function useTaskForm(initialTask?: Task | null) {
   const [formData, setFormData] = useState<FormData>({
     title: '',
     description: '',
@@ -18,6 +19,29 @@ export function useTaskForm() {
   const [currentTag, setCurrentTag] = useState('');
   const [tagList, setTagList] = useState<string[]>([]);
   const [estimatedTimeError, setEstimatedTimeError] = useState('');
+
+  // Effect to populate form when editing a task
+  useEffect(() => {
+    if (initialTask) {
+      setFormData({
+        title: initialTask.title,
+        description: initialTask.description || '',
+        estimatedTime: initialTask.estimatedTime.toString(),
+        deadline: initialTask.deadline
+      });
+      setTagList(initialTask.tags ? initialTask.tags.split(',') : []);
+    } else {
+      // Reset form when not editing
+      setFormData({
+        title: '',
+        description: '',
+        estimatedTime: '',
+        deadline: ''
+      });
+      setTagList([]);
+    }
+    setEstimatedTimeError('');
+  }, [initialTask]);
 
   const updateFormField = useCallback((field: keyof FormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DateSelector } from '@/components/DateSelector';
 import { TimeSelector } from '@/components/TimeSelector';
 import { TagSelector } from '@/components/TagSelector';
+import { Task } from '@/types/task';
 import {
   Sheet,
   SheetContent,
@@ -17,9 +18,10 @@ interface MobileAddTaskSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onTaskAdded: () => void;
+  editingTask?: Task | null;
 }
 
-export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded }: MobileAddTaskSheetProps) {
+export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTask }: MobileAddTaskSheetProps) {
   const {
     formData,
     tagList,
@@ -33,6 +35,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded }: MobileAd
   } = useTaskFormSubmission({
     onTaskAdded,
     onClose: () => onOpenChange(false),
+    editingTask,
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,7 +53,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded }: MobileAd
         className="h-auto max-h-[90vh] overflow-y-auto rounded-t-xl border-0 [&>button]:hidden"
       >
         <SheetHeader>
-          <SheetTitle>Add Task</SheetTitle>
+          <SheetTitle>{editingTask ? 'Edit Task' : 'Add Task'}</SheetTitle>
         </SheetHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4 p-4">
@@ -110,7 +113,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded }: MobileAd
               disabled={!formData.title.trim() || !formData.estimatedTime || !formData.deadline || loading || !!estimatedTimeError}
               className="flex-1"
             >
-              {loading ? 'Creating...' : 'Add task'}
+              {loading ? (editingTask ? 'Updating...' : 'Creating...') : (editingTask ? 'Update task' : 'Add task')}
             </Button>
           </div>
         </form>

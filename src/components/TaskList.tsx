@@ -25,7 +25,11 @@ function formatMinutes(minutes: number): string {
 
 
 
-export function TaskList() {
+interface TaskListProps {
+  onEditTask?: (task: Task) => void;
+}
+
+export function TaskList({ onEditTask }: TaskListProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const { loading, error, fetchTasks, markTaskAsDone } = useTaskOperations();
 
@@ -71,57 +75,63 @@ export function TaskList() {
     <div className="space-y-3">
       {tasks.map((task) => (
         <Card key={task.$id} className="border-0 shadow-sm bg-card p-4">
-          <div className="space-y-2">
-            {/* Title and Mark Done Button Row */}
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex-1">
-                <h3 className="text-lg font-semibold leading-snug">
-                  {task.title}
-                </h3>
-                {/* Description immediately after title */}
-                {task.description && (
-                  <p className="text-sm text-muted-foreground leading-relaxed mt-1">
-                    {task.description}
-                  </p>
-                )}
-              </div>
-              <Button 
-                onClick={() => handleMarkAsDone(task.$id)}
-                size="sm"
-                className="flex-shrink-0 h-8 px-3"
-              >
-                <Check className="h-3 w-3 mr-1" />
-                Done
-              </Button>
-            </div>
+          <div className="flex items-start gap-3">
+            {/* Completion Circle */}
+            <button
+              onClick={() => handleMarkAsDone(task.$id)}
+              className="mt-1 w-6 h-6 rounded-full border-2 border-muted-foreground hover:border-primary hover:bg-primary/10 transition-colors flex items-center justify-center flex-shrink-0 group"
+            >
+              <Check className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+            </button>
             
-            {/* Deadline, Time, and Tags Row */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-4 text-xs">
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <Calendar className="h-3 w-3" />
-                  <span className="font-medium">
-                    {new Date(task.deadline).toLocaleDateString('en-US', {
-                      month: 'short', 
-                      day: 'numeric'
-                    })}
-                  </span>
+            {/* Task Content - Clickable */}
+            <div 
+              className="flex-1 cursor-pointer hover:opacity-75 transition-opacity"
+              onClick={() => onEditTask?.(task)}
+            >
+              <div className="space-y-2">
+                {/* Title and Description */}
+                <div>
+                  <h3 className="text-lg font-semibold leading-snug">
+                    {task.title}
+                  </h3>
+                  {/* Description immediately after title */}
+                  {task.description && (
+                    <p className="text-sm text-muted-foreground leading-relaxed mt-1">
+                      {task.description}
+                    </p>
+                  )}
                 </div>
-                
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <Clock className="h-3 w-3" />
-                  <span className="font-medium">
-                    {formatMinutes(task.estimatedTime)}
-                  </span>
+            
+                {/* Deadline, Time, and Tags Row */}
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-4 text-xs">
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <Calendar className="h-3 w-3" />
+                      <span className="font-medium">
+                        {new Date(task.deadline).toLocaleDateString('en-US', {
+                          month: 'short', 
+                          day: 'numeric'
+                        })}
+                      </span>
+                    </div>
+                    
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      <span className="font-medium">
+                        {formatMinutes(task.estimatedTime)}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  {/* Tags on the right */}
+                  {task.tags && (
+                    <div className="flex-shrink-0">
+                      <TagDisplay tags={task.tags} />
+                    </div>
+                  )}
                 </div>
               </div>
-              
-              {/* Tags on the right */}
-              {task.tags && (
-                <div className="flex-shrink-0">
-                  <TagDisplay tags={task.tags} />
-                </div>
-              )}
             </div>
           </div>
         </Card>
