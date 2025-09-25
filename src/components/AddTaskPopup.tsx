@@ -3,7 +3,7 @@
 import { useTaskFormSubmission } from '@/hooks';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DateSelector } from '@/components/DateSelector';
 import { TimeSelector } from '@/components/TimeSelector';
 import { TagSelector } from '@/components/TagSelector';
@@ -33,6 +33,7 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupPr
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg p-0 gap-0 bg-card">
+        <DialogTitle className="sr-only">Add Task</DialogTitle>
         <div className="p-6 space-y-4">
           <div>
             <Input
@@ -87,7 +88,7 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded }: AddTaskPopupPr
             <Button
               onClick={handleSubmit}
               size="sm"
-              disabled={!formData.title.trim() || loading || !!estimatedTimeError}
+              disabled={!formData.title.trim() || !formData.estimatedTime || !formData.deadline || loading || !!estimatedTimeError}
               className="h-8 px-4 text-xs"
             >
               {loading ? 'Creating...' : 'Add task'}

@@ -107,7 +107,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded }: MobileAd
             </Button>
             <Button
               type="submit"
-              disabled={!formData.title.trim() || loading || !!estimatedTimeError}
+              disabled={!formData.title.trim() || !formData.estimatedTime || !formData.deadline || loading || !!estimatedTimeError}
               className="flex-1"
             >
               {loading ? 'Creating...' : 'Add task'}
