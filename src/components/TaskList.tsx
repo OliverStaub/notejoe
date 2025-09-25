@@ -18,11 +18,20 @@ export function TaskList({ onEditTask }: TaskListProps) {
   const [draggedTask, setDraggedTask] = useState<Task | null>(null);
   const [touchStart, setTouchStart] = useState<{ y: number; task: Task } | null>(null);
   const [touchDragTarget, setTouchDragTarget] = useState<Task | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const { loading, error, fetchTasks, markTaskAsDone, updateTask } = useTaskOperations();
 
   useEffect(() => {
     loadTasks();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Cleanup effect to re-enable scrolling if component unmounts during drag
+  useEffect(() => {
+    return () => {
+      document.body.style.overflow = '';
+      document.body.style.touchAction = '';
+    };
   }, []);
 
   /**
@@ -64,6 +73,10 @@ export function TaskList({ onEditTask }: TaskListProps) {
    */
   const handleDragStart = (task: Task) => {
     setDraggedTask(task);
+    setIsDragging(true);
+    // Disable scrolling during drag
+    document.body.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
   };
 
   /**
@@ -77,6 +90,11 @@ export function TaskList({ onEditTask }: TaskListProps) {
    * Handle drop - reorder tasks
    */
   const handleDrop = async (targetTask: Task) => {
+    // Re-enable scrolling
+    document.body.style.overflow = '';
+    document.body.style.touchAction = '';
+    setIsDragging(false);
+    
     if (!draggedTask || draggedTask.$id === targetTask.$id) {
       setDraggedTask(null);
       return;
@@ -123,11 +141,21 @@ export function TaskList({ onEditTask }: TaskListProps) {
    */
   const handleTouchStart = (task: Task, e: React.TouchEvent) => {
     e.preventDefault();
+    
+    // Add haptic feedback for mobile
+    if ('vibrate' in navigator) {
+      navigator.vibrate(50);
+    }
+    
     setTouchStart({
       y: e.touches[0].clientY,
       task
     });
     setDraggedTask(task);
+    setIsDragging(true);
+    // Disable scrolling during touch drag
+    document.body.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
   };
 
   /**
@@ -137,6 +165,7 @@ export function TaskList({ onEditTask }: TaskListProps) {
     if (!touchStart) return;
     
     e.preventDefault();
+    e.stopPropagation();
     const currentY = e.touches[0].clientY;
     
     // Find which task we're hovering over
@@ -146,7 +175,7 @@ export function TaskList({ onEditTask }: TaskListProps) {
     if (taskElement) {
       const taskId = taskElement.closest('[data-task-id]')?.getAttribute('data-task-id');
       const targetTask = tasks.find(task => task.$id === taskId);
-      if (targetTask) {
+      if (targetTask && targetTask.$id !== draggedTask?.$id) {
         setTouchDragTarget(targetTask);
       }
     }
@@ -156,6 +185,11 @@ export function TaskList({ onEditTask }: TaskListProps) {
    * Handle touch end for mobile drag
    */
   const handleTouchEnd = (e: React.TouchEvent) => {
+    // Re-enable scrolling
+    document.body.style.overflow = '';
+    document.body.style.touchAction = '';
+    setIsDragging(false);
+    
     if (!touchStart || !touchDragTarget) {
       setTouchStart(null);
       setTouchDragTarget(null);
@@ -202,23 +236,41 @@ export function TaskList({ onEditTask }: TaskListProps) {
 
   // Task list
   return (
-    <div className="divide-y divide-border" role="list">
-      {tasks.map((task) => (
-        <div key={task.$id} data-task-id={task.$id}>
-          <TaskItem
-            task={task}
-            onMarkComplete={handleMarkComplete}
-            onEdit={handleEditTask}
-            onDragStart={handleDragStart}
-            onDragOver={handleDragOver}
-            onDrop={handleDrop}
-            isDragging={draggedTask?.$id === task.$id}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-          />
-        </div>
-      ))}
+    <div 
+      className={`divide-y divide-border transition-colors ${
+        isDragging ? 'bg-muted/5' : ''
+      }`} 
+      role="list"
+      style={{ 
+        userSelect: isDragging ? 'none' : 'auto',
+        WebkitUserSelect: isDragging ? 'none' : 'auto'
+      }}
+    >
+      {tasks.map((task) => {
+        const isCurrentDragTarget = touchDragTarget?.$id === task.$id;
+        return (
+          <div 
+            key={task.$id} 
+            data-task-id={task.$id}
+            className={`transition-colors ${
+              isCurrentDragTarget && isDragging ? 'bg-primary/10 border-primary/20' : ''
+            }`}
+          >
+            <TaskItem
+              task={task}
+              onMarkComplete={handleMarkComplete}
+              onEdit={handleEditTask}
+              onDragStart={handleDragStart}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+              isDragging={draggedTask?.$id === task.$id}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }

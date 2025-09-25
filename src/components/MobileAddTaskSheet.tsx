@@ -97,7 +97,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
             <TimeSelector
               value={formData.estimatedTime ? parseInt(formData.estimatedTime) : undefined}
               onChange={(value) => handleEstimatedTimeChange(value.toString())}
-              placeholder="1h 30min"
+              placeholder="Time"
             />
             <TagSelector
               value={tagList}

@@ -70,7 +70,7 @@ export function TaskItem({
     >
       <div className="flex items-start gap-3">
         {/* Drag Handle */}
-        <div className="cursor-grab active:cursor-grabbing mt-0.5 text-muted-foreground hover:text-foreground transition-colors drag-handle touch-none">
+        <div className="cursor-grab active:cursor-grabbing mt-0.5 text-muted-foreground hover:text-foreground transition-colors drag-handle touch-none p-1 -m-1">
           <GripVertical className="h-4 w-4" />
         </div>
         
