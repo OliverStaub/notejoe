@@ -53,12 +53,6 @@ export default function Home() {
     }
   };
 
-  const handleCloseEdit = () => {
-    setEditingTask(null);
-    setIsAddTaskPopupOpen(false);
-    setIsMobileSheetOpen(false);
-  };
-
   // Show loading spinner while checking auth
   if (loading) {
     return (

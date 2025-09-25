@@ -7,50 +7,31 @@
 ### 1. Create API Keys in Appwrite Console
 
 **DEV Project** (`68d0124000216fb66c82`):
+
 - API Key Name: "Development - Full Access"
 - Scopes: ✅ All (databases.write, databases.read, etc.)
 
 **PROD Project** (`68cc06b0001b7d5f8bd2`):
+
 - API Key 1: "Production - Read Only"
   - Scopes: ✅ databases.read ❌ databases.write
 - API Key 2: "Production - Deploy Only"
   - Scopes: ✅ databases.write, databases.read (for deployments only)
 
 ### 2. Set Environment Variables
+
 ```bash
 # Add to your ~/.zshrc or ~/.bashrc
 export APPWRITE_DEV_API_KEY="your_dev_key_here"
-export APPWRITE_PROD_READ_KEY="your_prod_read_key_here"  
+export APPWRITE_PROD_READ_KEY="your_prod_read_key_here"
 export APPWRITE_PROD_DEPLOY_KEY="your_prod_deploy_key_here"
 ```
 
 ### 3. Team Roles (Organization Level)
+
 - Invite yourself as **Editor** role for daily work
 - **Editor** role CANNOT alter tables/databases (built-in protection!)
 - Keep **Owner** role for production schema changes only
-
-## 🛡️ SAFETY SCRIPT
-
-**Always check which project you're in before running commands:**
-```bash
-# Check current project (ALWAYS RUN THIS FIRST)
-appwrite client --debug
-
-# Or use the safety script
-./scripts/safe-appwrite.sh status
-```
-
-**Use the safety script instead of raw commands:**
-```bash
-# Make executable first
-chmod +x scripts/safe-appwrite.sh
-
-# Switch safely
-./scripts/safe-appwrite.sh dev          # Switch to dev (full access)
-./scripts/safe-appwrite.sh prod         # Switch to prod (READ-ONLY)
-./scripts/safe-appwrite.sh prod-deploy  # Switch to prod (WRITE access, dangerous!)
-./scripts/safe-appwrite.sh push         # Push with safety checks
-```
 
 ## Project Management
 
@@ -67,7 +48,7 @@ appwrite whoami
 # Switch to DEV project
 appwrite client --project-id 68d0124000216fb66c82
 
-# Switch to PROD project  
+# Switch to PROD project
 appwrite client --project-id 68cc06b0001b7d5f8bd2
 
 # List all your projects
@@ -142,5 +123,6 @@ npm run build
 ```
 
 ## Project IDs
+
 - **DEV**: `68d0124000216fb66c82`
 - **PROD**: `68cc06b0001b7d5f8bd2`
