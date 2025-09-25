@@ -69,7 +69,7 @@ export function useTaskOperations() {
       );
       
       const nextOrder = existingTasks.documents.length > 0 
-        ? ((existingTasks.documents[0] as Task).order || 0) + 1 
+        ? ((existingTasks.documents[0] as unknown as Task).order || 0) + 1 
         : 0;
       
       const response = await databases.createDocument(
