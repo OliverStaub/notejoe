@@ -13,6 +13,9 @@ interface TaskItemProps {
   onDragOver?: (e: React.DragEvent) => void;
   onDrop?: (task: Task) => void;
   isDragging?: boolean;
+  onTouchStart?: (task: Task, e: React.TouchEvent) => void;
+  onTouchMove?: (e: React.TouchEvent) => void;
+  onTouchEnd?: (e: React.TouchEvent) => void;
 }
 
 /**
@@ -26,24 +29,48 @@ export function TaskItem({
   onDragStart, 
   onDragOver, 
   onDrop, 
-  isDragging 
+  isDragging,
+  onTouchStart,
+  onTouchMove,
+  onTouchEnd
 }: TaskItemProps) {
+  const handleDragStart = (e: React.DragEvent) => {
+    // Only allow drag from the handle
+    const target = e.target as HTMLElement;
+    if (!target.closest('.drag-handle')) {
+      e.preventDefault();
+      return;
+    }
+    onDragStart?.(task);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    // Only allow touch drag from the handle
+    const target = e.target as HTMLElement;
+    if (target.closest('.drag-handle')) {
+      onTouchStart?.(task, e);
+    }
+  };
+
   return (
     <div 
-      className={`py-2.5 px-1 transition-opacity ${
+      className={`py-2.5 px-1 transition-opacity select-none ${
         isDragging ? 'opacity-50' : 'opacity-100'
       }`}
       draggable
-      onDragStart={() => onDragStart?.(task)}
+      onDragStart={handleDragStart}
       onDragOver={(e) => {
         e.preventDefault();
         onDragOver?.(e);
       }}
       onDrop={() => onDrop?.(task)}
+      onTouchStart={handleTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
     >
       <div className="flex items-start gap-3">
         {/* Drag Handle */}
-        <div className="cursor-grab active:cursor-grabbing mt-0.5 text-muted-foreground hover:text-foreground transition-colors">
+        <div className="cursor-grab active:cursor-grabbing mt-0.5 text-muted-foreground hover:text-foreground transition-colors drag-handle touch-none">
           <GripVertical className="h-4 w-4" />
         </div>
         

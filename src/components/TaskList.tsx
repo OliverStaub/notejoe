@@ -16,6 +16,8 @@ interface TaskListProps {
 export function TaskList({ onEditTask }: TaskListProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [draggedTask, setDraggedTask] = useState<Task | null>(null);
+  const [touchStart, setTouchStart] = useState<{ y: number; task: Task } | null>(null);
+  const [touchDragTarget, setTouchDragTarget] = useState<Task | null>(null);
   const { loading, error, fetchTasks, markTaskAsDone, updateTask } = useTaskOperations();
 
   useEffect(() => {
@@ -116,6 +118,61 @@ export function TaskList({ onEditTask }: TaskListProps) {
     }
   };
 
+  /**
+   * Handle touch start for mobile drag
+   */
+  const handleTouchStart = (task: Task, e: React.TouchEvent) => {
+    e.preventDefault();
+    setTouchStart({
+      y: e.touches[0].clientY,
+      task
+    });
+    setDraggedTask(task);
+  };
+
+  /**
+   * Handle touch move for mobile drag
+   */
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!touchStart) return;
+    
+    e.preventDefault();
+    const currentY = e.touches[0].clientY;
+    
+    // Find which task we're hovering over
+    const elements = document.elementsFromPoint(e.touches[0].clientX, currentY);
+    const taskElement = elements.find(el => el.closest('[data-task-id]'));
+    
+    if (taskElement) {
+      const taskId = taskElement.closest('[data-task-id]')?.getAttribute('data-task-id');
+      const targetTask = tasks.find(task => task.$id === taskId);
+      if (targetTask) {
+        setTouchDragTarget(targetTask);
+      }
+    }
+  };
+
+  /**
+   * Handle touch end for mobile drag
+   */
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStart || !touchDragTarget) {
+      setTouchStart(null);
+      setTouchDragTarget(null);
+      setDraggedTask(null);
+      return;
+    }
+    
+    e.preventDefault();
+    
+    // Perform the drop operation
+    handleDrop(touchDragTarget);
+    
+    // Clean up
+    setTouchStart(null);
+    setTouchDragTarget(null);
+  };
+
   // Loading state
   if (loading) {
     return (
@@ -147,16 +204,20 @@ export function TaskList({ onEditTask }: TaskListProps) {
   return (
     <div className="divide-y divide-border" role="list">
       {tasks.map((task) => (
-        <TaskItem
-          key={task.$id}
-          task={task}
-          onMarkComplete={handleMarkComplete}
-          onEdit={handleEditTask}
-          onDragStart={handleDragStart}
-          onDragOver={handleDragOver}
-          onDrop={handleDrop}
-          isDragging={draggedTask?.$id === task.$id}
-        />
+        <div key={task.$id} data-task-id={task.$id}>
+          <TaskItem
+            task={task}
+            onMarkComplete={handleMarkComplete}
+            onEdit={handleEditTask}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
+            isDragging={draggedTask?.$id === task.$id}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
+          />
+        </div>
       ))}
     </div>
   );
