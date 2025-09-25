@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useTaskFormSubmission } from '@/hooks';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -27,11 +28,19 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask }: A
     loading,
     handleSubmit,
     handleCancel,
+    resetForm,
   } = useTaskFormSubmission({
     onTaskAdded,
     onClose: () => onOpenChange(false),
     editingTask,
   });
+
+  // Reset form when dialog opens for new task creation
+  useEffect(() => {
+    if (open && !editingTask) {
+      resetForm();
+    }
+  }, [open, editingTask, resetForm]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -65,7 +74,7 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask }: A
               placeholder="Deadline"
             />
             <TimeSelector
-              value={parseInt(formData.estimatedTime) || undefined}
+              value={formData.estimatedTime ? parseInt(formData.estimatedTime) : undefined}
               onChange={(value) => handleEstimatedTimeChange(value.toString())}
               placeholder="Time"
             />

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useTaskFormSubmission } from '@/hooks';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -32,11 +33,19 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
     loading,
     handleSubmit: baseHandleSubmit,
     handleCancel: baseHandleCancel,
+    resetForm,
   } = useTaskFormSubmission({
     onTaskAdded,
     onClose: () => onOpenChange(false),
     editingTask,
   });
+
+  // Reset form when sheet opens for new task creation
+  useEffect(() => {
+    if (open && !editingTask) {
+      resetForm();
+    }
+  }, [open, editingTask, resetForm]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     await baseHandleSubmit(e);
@@ -86,7 +95,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
               placeholder="Today"
             />
             <TimeSelector
-              value={parseInt(formData.estimatedTime) || undefined}
+              value={formData.estimatedTime ? parseInt(formData.estimatedTime) : undefined}
               onChange={(value) => handleEstimatedTimeChange(value.toString())}
               placeholder="1h 30min"
             />

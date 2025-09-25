@@ -54,8 +54,8 @@ export function TaskItem({
 
   return (
     <div 
-      className={`py-2.5 px-1 transition-opacity select-none ${
-        isDragging ? 'opacity-50' : 'opacity-100'
+      className={`py-2.5 px-1 transition-all duration-200 select-none ${
+        isDragging ? 'opacity-50 scale-105 shadow-lg bg-muted/20 rounded-md' : 'opacity-100 hover:bg-muted/10'
       }`}
       draggable
       onDragStart={handleDragStart}
