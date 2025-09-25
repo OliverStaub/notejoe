@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTaskOperations, useTaskForm } from '@/hooks';
-import { DatePicker } from '@/components/DatePicker';
+import { DateTimePicker } from '@/components/DateTimePicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -127,7 +127,7 @@ export function AddTaskForm({ open, onOpenChange, onTaskAdded }: AddTaskFormProp
           
           <div className="space-y-1.5">
             <Label htmlFor="deadline" className="text-sm font-medium">Deadline *</Label>
-            <DatePicker
+            <DateTimePicker
               value={formData.deadline}
               onChange={(value) => updateFormField('deadline', value)}
               placeholder="Select deadline date"

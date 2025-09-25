@@ -5,6 +5,7 @@ import { TaskList } from '@/components/TaskList';
 import { MobileAddTaskSheet } from '@/components/MobileAddTaskSheet';
 import { AddTaskPopup } from '@/components/AddTaskPopup';
 import { Sidebar } from '@/components/Sidebar';
+import { BottomNav } from '@/components/BottomNav';
 import { LoginForm } from '@/components/LoginForm';
 import { Button } from '@/components/ui/button';
 import { LogOut, Plus } from 'lucide-react';
@@ -97,17 +98,20 @@ export default function Home() {
           </div>
         </div>
         
-        {/* Scrollable task list container */}
-        <div className="flex-1 overflow-y-auto">
+        {/* Scrollable task list container - add padding bottom on mobile for bottom nav */}
+        <div className="flex-1 overflow-y-auto pb-16 md:pb-0">
           <div className="container mx-auto px-3 py-4 max-w-2xl md:max-w-4xl">
             <TaskList key={refreshKey} onEditTask={handleEditTask} />
           </div>
         </div>
       </div>
       
-      {/* Floating add button for mobile */}
+      {/* Bottom navigation for mobile */}
+      <BottomNav />
+      
+      {/* Floating add button for mobile - positioned above bottom nav */}
       <Button
-        className="md:hidden fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg z-10"
+        className="md:hidden fixed bottom-20 right-4 w-14 h-14 rounded-full shadow-lg z-10"
         size="icon"
         onClick={() => setIsMobileSheetOpen(true)}
       >

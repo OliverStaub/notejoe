@@ -1,0 +1,71 @@
+'use client';
+
+import { Sidebar } from '@/components/Sidebar';
+import { BottomNav } from '@/components/BottomNav';
+import { LoginForm } from '@/components/LoginForm';
+import { Button } from '@/components/ui/button';
+import { LogOut } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+
+export default function BudgetPage() {
+  const { user, loading, logout } = useAuth();
+
+  // Show loading spinner while checking auth
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  // Show login form if not authenticated
+  if (!user) {
+    return <LoginForm />;
+  }
+
+  return (
+    <div className="h-screen bg-background flex overflow-hidden">
+      {/* Sidebar for desktop */}
+      <Sidebar />
+      
+      {/* Main content area */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Fixed header */}
+        <div className="px-3 py-4 border-b">
+          <div className="container mx-auto max-w-2xl md:max-w-4xl">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+              <div className="flex flex-col">
+                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Budget</h1>
+                <p className="text-sm text-muted-foreground">Manage your personal finances</p>
+              </div>
+              <div className="flex gap-2 w-full sm:w-auto">
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  onClick={logout}
+                  className="flex items-center gap-2"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Sign Out
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Scrollable content area - add padding bottom on mobile for bottom nav */}
+        <div className="flex-1 overflow-y-auto pb-16 md:pb-0">
+          <div className="container mx-auto px-3 py-4 max-w-2xl md:max-w-4xl">
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">Budget feature coming soon!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      {/* Bottom navigation for mobile */}
+      <BottomNav />
+    </div>
+  );
+}
