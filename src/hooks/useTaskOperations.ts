@@ -32,7 +32,8 @@ export function useTaskOperations() {
         COLLECTIONS.TASKS,
         [
           Query.equal('userId', user.$id),
-          Query.equal('state', 'new')
+          Query.equal('state', 'new'),
+          Query.orderAsc('order')
         ]
       );
       
@@ -55,13 +56,30 @@ export function useTaskOperations() {
         throw new Error('User not authenticated');
       }
       
+      // Get the current highest order value to append to the end
+      const existingTasks = await databases.listDocuments(
+        DATABASE_ID,
+        COLLECTIONS.TASKS,
+        [
+          Query.equal('userId', user.$id),
+          Query.equal('state', 'new'),
+          Query.orderDesc('order'),
+          Query.limit(1)
+        ]
+      );
+      
+      const nextOrder = existingTasks.documents.length > 0 
+        ? (existingTasks.documents[0] as any).order + 1 
+        : 0;
+      
       const response = await databases.createDocument(
         DATABASE_ID,
         COLLECTIONS.TASKS,
         'unique()',
         {
           ...taskData,
-          userId: user.$id
+          userId: user.$id,
+          order: nextOrder
         }
       );
       return response as unknown as Task;

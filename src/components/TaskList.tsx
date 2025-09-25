@@ -2,42 +2,30 @@
 
 import { useEffect, useState } from 'react';
 import { Task } from '@/types/task';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Check, Clock, Calendar } from 'lucide-react';
-import { TagDisplay } from '@/components/tags';
+import { TaskItem } from '@/components/TaskItem';
 import { useTaskOperations } from '@/hooks';
-
-function formatMinutes(minutes: number): string {
-  if (minutes < 60) {
-    return `${minutes} min`;
-  }
-  
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  
-  if (remainingMinutes === 0) {
-    return `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
-  }
-  
-  return `${hours}h ${remainingMinutes}m`;
-}
-
-
 
 interface TaskListProps {
   onEditTask?: (task: Task) => void;
 }
 
+/**
+ * Main task list component
+ * Displays all active tasks in a clean list format with drag and drop reordering
+ */
 export function TaskList({ onEditTask }: TaskListProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const { loading, error, fetchTasks, markTaskAsDone } = useTaskOperations();
+  const [draggedTask, setDraggedTask] = useState<Task | null>(null);
+  const { loading, error, fetchTasks, markTaskAsDone, updateTask } = useTaskOperations();
 
   useEffect(() => {
     loadTasks();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /**
+   * Load tasks from the database
+   */
   const loadTasks = async () => {
     try {
       const activeTasks = await fetchTasks();
@@ -48,10 +36,13 @@ export function TaskList({ onEditTask }: TaskListProps) {
     }
   };
 
-  const handleMarkAsDone = async (taskId: string) => {
+  /**
+   * Handle marking a task as complete
+   */
+  const handleMarkComplete = async (taskId: string) => {
     try {
       await markTaskAsDone(taskId);
-      // Remove the task from the local state immediately
+      // Remove the task from local state immediately for better UX
       setTasks(prevTasks => prevTasks.filter(task => task.$id !== taskId));
     } catch (err) {
       console.error('Error marking task as done:', err);
@@ -59,82 +50,113 @@ export function TaskList({ onEditTask }: TaskListProps) {
     }
   };
 
+  /**
+   * Handle task editing
+   */
+  const handleEditTask = (task: Task) => {
+    onEditTask?.(task);
+  };
+
+  /**
+   * Handle drag start
+   */
+  const handleDragStart = (task: Task) => {
+    setDraggedTask(task);
+  };
+
+  /**
+   * Handle drag over
+   */
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  /**
+   * Handle drop - reorder tasks
+   */
+  const handleDrop = async (targetTask: Task) => {
+    if (!draggedTask || draggedTask.$id === targetTask.$id) {
+      setDraggedTask(null);
+      return;
+    }
+
+    try {
+      // Create new task order
+      const newTasks = [...tasks];
+      const draggedIndex = newTasks.findIndex(task => task.$id === draggedTask.$id);
+      const targetIndex = newTasks.findIndex(task => task.$id === targetTask.$id);
+      
+      // Remove dragged task and insert at new position
+      newTasks.splice(draggedIndex, 1);
+      newTasks.splice(targetIndex, 0, draggedTask);
+      
+      // Update order values
+      const updatedTasks = newTasks.map((task, index) => ({
+        ...task,
+        order: index
+      }));
+      
+      // Update local state immediately for smooth UX
+      setTasks(updatedTasks);
+      
+      // Update all affected tasks in the database
+      await Promise.all(
+        updatedTasks.map(task => 
+          updateTask(task.$id, { order: task.order })
+        )
+      );
+      
+    } catch (error) {
+      console.error('Error reordering tasks:', error);
+      // Reload tasks to sync with server state
+      loadTasks();
+      alert('Failed to reorder tasks. Please try again.');
+    } finally {
+      setDraggedTask(null);
+    }
+  };
+
+  // Loading state
   if (loading) {
-    return <div className="text-center">Loading tasks...</div>;
+    return (
+      <div className="text-center py-8">
+        <div className="text-muted-foreground">Loading tasks...</div>
+      </div>
+    );
   }
 
+  // Error state
   if (error) {
-    return <div className="text-center text-red-500">Error: {error}</div>;
+    return (
+      <div className="text-center py-8">
+        <div className="text-red-500">Error: {error}</div>
+      </div>
+    );
   }
 
+  // Empty state
   if (tasks.length === 0) {
-    return <div className="text-center text-muted-foreground py-8">All done! 🎉</div>;
+    return (
+      <div className="text-center text-muted-foreground py-8">
+        All done! 🎉
+      </div>
+    );
   }
 
+  // Task list
   return (
-    <div className="space-y-3">
+    <div className="divide-y divide-border" role="list">
       {tasks.map((task) => (
-        <Card key={task.$id} className="border-0 shadow-sm bg-card p-4">
-          <div className="flex items-start gap-3">
-            {/* Completion Circle */}
-            <button
-              onClick={() => handleMarkAsDone(task.$id)}
-              className="mt-1 w-6 h-6 rounded-full border-2 border-muted-foreground hover:border-primary hover:bg-primary/10 transition-colors flex items-center justify-center flex-shrink-0 group"
-            >
-              <Check className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-            </button>
-            
-            {/* Task Content - Clickable */}
-            <div 
-              className="flex-1 cursor-pointer hover:opacity-75 transition-opacity"
-              onClick={() => onEditTask?.(task)}
-            >
-              <div className="space-y-2">
-                {/* Title and Description */}
-                <div>
-                  <h3 className="text-lg font-semibold leading-snug">
-                    {task.title}
-                  </h3>
-                  {/* Description immediately after title */}
-                  {task.description && (
-                    <p className="text-sm text-muted-foreground leading-relaxed mt-1">
-                      {task.description}
-                    </p>
-                  )}
-                </div>
-            
-                {/* Deadline, Time, and Tags Row */}
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-4 text-xs">
-                    <div className="flex items-center gap-1.5 text-muted-foreground">
-                      <Calendar className="h-3 w-3" />
-                      <span className="font-medium">
-                        {new Date(task.deadline).toLocaleDateString('en-US', {
-                          month: 'short', 
-                          day: 'numeric'
-                        })}
-                      </span>
-                    </div>
-                    
-                    <div className="flex items-center gap-1.5 text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      <span className="font-medium">
-                        {formatMinutes(task.estimatedTime)}
-                      </span>
-                    </div>
-                  </div>
-                  
-                  {/* Tags on the right */}
-                  {task.tags && (
-                    <div className="flex-shrink-0">
-                      <TagDisplay tags={task.tags} />
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </Card>
+        <TaskItem
+          key={task.$id}
+          task={task}
+          onMarkComplete={handleMarkComplete}
+          onEdit={handleEditTask}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
+          isDragging={draggedTask?.$id === task.$id}
+        />
       ))}
     </div>
   );

@@ -63,7 +63,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
               value={formData.title}
               onChange={(e) => updateFormField('title', e.target.value)}
               placeholder="Task name"
-              className="text-lg font-medium"
+              className="border-none shadow-none text-lg font-medium px-0 h-auto py-2 placeholder:text-muted-foreground/60 focus-visible:ring-0"
               autoFocus
             />
           </div>
@@ -74,7 +74,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
               value={formData.description}
               onChange={(e) => updateFormField('description', e.target.value)}
               placeholder="Description"
-              className="text-sm"
+              className="border-none shadow-none text-sm px-0 h-auto py-1 placeholder:text-muted-foreground/60 focus-visible:ring-0"
             />
           </div>
           
