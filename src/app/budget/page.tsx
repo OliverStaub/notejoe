@@ -135,7 +135,6 @@ export default function BudgetPage() {
     if (file && file.type === 'application/pdf') {
       setSelectedFile(file);
       setProcessingStep('idle');
-      setError(null);
     } else {
       alert('Please select a PDF file');
     }
@@ -319,7 +318,6 @@ export default function BudgetPage() {
                         cx="50%"
                         cy="50%"
                         labelLine={false}
-                        label={(entry) => `${entry.category}: ${entry.percentage.toFixed(1)}%`}
                         outerRadius={80}
                         fill="#8884d8"
                         dataKey="amount"
@@ -511,9 +509,10 @@ export default function BudgetPage() {
             {selectedFile && processingStep === 'idle' && (
               <Button 
                 onClick={handleProcessStatement} 
+                disabled={loading}
                 className="w-full"
               >
-                Process Statement
+                {loading ? 'Processing...' : 'Process Statement'}
               </Button>
             )}
             
@@ -567,8 +566,12 @@ export default function BudgetPage() {
                   >
                     Cancel
                   </Button>
-                  <Button onClick={handleSaveTransactions} className="flex-1">
-                    Save Transactions
+                  <Button 
+                    onClick={handleSaveTransactions} 
+                    disabled={loading}
+                    className="flex-1"
+                  >
+                    {loading ? 'Saving...' : 'Save Transactions'}
                   </Button>
                 </div>
               </>

@@ -1,16 +1,15 @@
-export interface Category {
-  $id?: string;
+import { Models } from 'appwrite';
+
+export interface Category extends Models.Document {
   name: string;
   type: 'recurring' | 'non-recurring' | 'income';
   parentId?: string;
   userId: string;
   color?: string;
   icon?: string;
-  $createdAt?: string;
 }
 
-export interface Transaction {
-  $id?: string;
+export interface Transaction extends Models.Document {
   description: string;
   amount: number;
   date: string;
@@ -21,19 +20,16 @@ export interface Transaction {
   merchant?: string;
   userId: string;
   statementId?: string;
-  $createdAt?: string;
 }
 
-export interface BankStatement {
-  $id?: string;
+export interface BankStatement extends Models.Document {
   fileName: string;
   uploadDate: string;
   startDate?: string;
   endDate?: string;
   userId: string;
-  processed: boolean;
+  processed?: boolean;
   transactionCount?: number;
-  $createdAt?: string;
 }
 
 export interface TransactionSummary {

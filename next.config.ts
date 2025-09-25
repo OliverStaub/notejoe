@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // This is a client-side app with authentication and dynamic content
-  // Configure as SPA since all logic happens client-side with Appwrite
-  output: 'export',
+  // Remove static export to allow API routes
+  // output: 'export',  // Commented out to enable API routes
   trailingSlash: true,
   images: {
     unoptimized: true,
@@ -12,6 +11,20 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  // Webpack configuration to handle pdf-parse
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        path: false,
+        crypto: false,
+      };
+    }
+    return config;
+  },
+  // Server external packages
+  serverExternalPackages: ['pdfjs-dist'],
 };
 
 export default nextConfig;

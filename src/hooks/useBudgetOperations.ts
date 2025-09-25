@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { databases, account } from '@/lib/appwrite';
+import { databases, account, DATABASE_ID } from '@/lib/appwrite';
 import { ID, Query } from 'appwrite';
 import { Transaction, Category, TransactionSummary } from '@/types/budget';
 
@@ -13,8 +13,6 @@ interface TransactionInput {
   isRecurring: boolean;
   merchant: string | null;
 }
-
-const DATABASE_ID = process.env.NEXT_PUBLIC_APPWRITE_DATABASE_ID!;
 
 export function useBudgetOperations() {
   const [loading, setLoading] = useState(false);

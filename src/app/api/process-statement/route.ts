@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
-import pdf from 'pdf-parse';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+
+// Set worker path for pdf.js
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/5.4.149/pdf.worker.min.js`;
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY!,
@@ -38,17 +41,38 @@ interface ProcessedTransaction {
   merchant: string | null;
 }
 
+async function extractTextFromPDF(buffer: ArrayBuffer): Promise<string> {
+  try {
+    const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+    let fullText = '';
+    
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const textContent = await page.getTextContent();
+      const pageText = textContent.items
+        .map((item) => ('str' in item ? (item as { str: string }).str : ''))
+        .join(' ');
+      fullText += pageText + '\n';
+    }
+    
+    return fullText;
+  } catch (error) {
+    console.error('Error extracting PDF text:', error);
+    throw new Error('Failed to extract text from PDF');
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const { file } = await request.json();
     
     // Remove the data URL prefix to get base64 string
     const base64Data = file.split(',')[1];
-    const buffer = Buffer.from(base64Data, 'base64');
+    const uint8Array = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+    const buffer = uint8Array.buffer;
     
     // Extract text from PDF
-    const pdfData = await pdf(buffer);
-    const pdfText = pdfData.text;
+    const pdfText = await extractTextFromPDF(buffer);
     
     // Create prompt for Claude with the extracted text
     const prompt = `Analyze this Swiss bank statement (UBS) and extract ALL transactions. The amounts are in CHF.
