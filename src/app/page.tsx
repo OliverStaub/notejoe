@@ -1,19 +1,20 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { TaskList } from '@/components/TaskList';
-import { MobileAddTaskSheet } from '@/components/MobileAddTaskSheet';
-import { AddTaskPopup } from '@/components/AddTaskPopup';
-import { Sidebar } from '@/components/Sidebar';
-import { BottomNav } from '@/components/BottomNav';
-import { LoginForm } from '@/components/LoginForm';
+import { AuthenticatedLayout } from '@/components/layout/AuthenticatedLayout';
+import { 
+  TaskList,
+  MobileAddTaskSheet,
+  AddTaskPopup 
+} from '@/components/task';
 import { Button } from '@/components/ui/button';
-import { LogOut, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Task } from '@/types/task';
+import { KEYBOARD_SHORTCUTS, UI_CONSTANTS } from '@/lib/constants';
 
-export default function Home() {
-  const { user, loading, logout } = useAuth();
+export default function TasksPage() {
+  const { user } = useAuth();
   const [refreshKey, setRefreshKey] = useState(0);
   const [isAddTaskPopupOpen, setIsAddTaskPopupOpen] = useState(false);
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
@@ -22,12 +23,12 @@ export default function Home() {
   // Handle keyboard shortcut for desktop
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.key.toLowerCase() === KEYBOARD_SHORTCUTS.ADD_TASK && !e.ctrlKey && !e.metaKey && !e.altKey) {
         // Only trigger if not focused on an input element and on desktop
         const target = e.target as HTMLElement;
         if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA') {
-          // Check if we're on desktop (md screen size)
-          if (window.innerWidth >= 768) {
+          // Check if we're on desktop
+          if (window.innerWidth >= UI_CONSTANTS.MOBILE_BREAKPOINT) {
             e.preventDefault();
             setIsAddTaskPopupOpen(true);
           }
@@ -47,67 +48,22 @@ export default function Home() {
   const handleEditTask = (task: Task) => {
     setEditingTask(task);
     // Check if we're on mobile to open appropriate dialog
-    if (window.innerWidth < 768) {
+    if (window.innerWidth < UI_CONSTANTS.MOBILE_BREAKPOINT) {
       setIsMobileSheetOpen(true);
     } else {
       setIsAddTaskPopupOpen(true);
     }
   };
 
-  // Show loading spinner while checking auth
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
-  // Show login form if not authenticated
-  if (!user) {
-    return <LoginForm />;
-  }
+  const welcomeMessage = user ? `Welcome back, ${user.name || user.email}!` : undefined;
 
   return (
-    <div className="h-screen bg-background flex overflow-hidden">
-      {/* Sidebar for desktop */}
-      <Sidebar onAddTaskClick={() => setIsAddTaskPopupOpen(true)} />
-      
-      {/* Main content area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Fixed header */}
-        <div className="px-3 py-4 border-b">
-          <div className="container mx-auto max-w-2xl md:max-w-4xl">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-              <div className="flex flex-col">
-                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">notejoe</h1>
-                <p className="text-sm text-muted-foreground">Welcome back, {user.name || user.email}!</p>
-              </div>
-              <div className="flex gap-2 w-full sm:w-auto">
-                <Button 
-                  variant="outline"
-                  size="sm"
-                  onClick={logout}
-                  className="flex items-center gap-2"
-                >
-                  <LogOut className="h-4 w-4" />
-                  Sign Out
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        {/* Scrollable task list container - add padding bottom on mobile for bottom nav */}
-        <div className="flex-1 overflow-y-auto pb-16 md:pb-0">
-          <div className="container mx-auto px-3 py-4 max-w-2xl md:max-w-4xl">
-            <TaskList key={refreshKey} onEditTask={handleEditTask} />
-          </div>
-        </div>
-      </div>
-      
-      {/* Bottom navigation for mobile */}
-      <BottomNav />
+    <AuthenticatedLayout
+      title="notejoe"
+      subtitle={welcomeMessage}
+      onAddTaskClick={() => setIsAddTaskPopupOpen(true)}
+    >
+      <TaskList key={refreshKey} onEditTask={handleEditTask} />
       
       {/* Floating add button for mobile - positioned above bottom nav */}
       <Button
@@ -139,6 +95,6 @@ export default function Home() {
         onTaskAdded={handleTaskAdded}
         editingTask={editingTask}
       />
-    </div>
+    </AuthenticatedLayout>
   );
 }

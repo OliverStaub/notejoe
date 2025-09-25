@@ -1,9 +1,10 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Plus, PenTool, DollarSign } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { NAV_ITEMS, isActiveRoute, ROUTES } from '@/lib/navigation';
 
 interface SidebarProps {
   onAddTaskClick?: () => void;
@@ -11,8 +12,7 @@ interface SidebarProps {
 
 export function Sidebar({ onAddTaskClick }: SidebarProps) {
   const pathname = usePathname();
-  const isTasksPage = pathname === '/';
-  const isBudgetPage = pathname === '/budget' || pathname === '/budget/';
+  const isTasksPage = isActiveRoute(pathname, ROUTES.TASKS);
 
   return (
     <aside className="hidden md:flex flex-col w-64 bg-card border-r border-border p-4">
@@ -27,28 +27,27 @@ export function Sidebar({ onAddTaskClick }: SidebarProps) {
             Add task
           </Button>
         )}
+        {/* Add budget-specific buttons here when needed */}
       </div>
 
       {/* Navigation */}
       <nav className="space-y-1">
-        <Link href="/">
-          <Button
-            variant={isTasksPage ? 'secondary' : 'ghost'}
-            className="w-full justify-start gap-2"
-          >
-            <PenTool className="h-4 w-4" />
-            Tasks
-          </Button>
-        </Link>
-        <Link href="/budget">
-          <Button
-            variant={isBudgetPage ? 'secondary' : 'ghost'}
-            className="w-full justify-start gap-2"
-          >
-            <DollarSign className="h-4 w-4" />
-            Budget
-          </Button>
-        </Link>
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = isActiveRoute(pathname, item.href);
+          
+          return (
+            <Link key={item.id} href={item.href}>
+              <Button
+                variant={isActive ? 'secondary' : 'ghost'}
+                className="w-full justify-start gap-2"
+              >
+                <Icon className="h-4 w-4" />
+                {item.label}
+              </Button>
+            </Link>
+          );
+        })}
       </nav>
     </aside>
   );

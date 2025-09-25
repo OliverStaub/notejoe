@@ -1,113 +1,140 @@
-# Components Documentation
+# Components Directory Structure
 
 ## Overview
-This directory contains all React components for the Notejoe task management application.
+This directory contains all React components for the Notejoe application. Components are organized by feature/domain for better maintainability and discoverability.
 
-## Component Structure
+## Directory Organization
 
-### Core Components
+### `/task`
+Task management related components:
+- `TaskList` - Main container with drag-and-drop functionality
+- `TaskItem` - Individual task display and interactions
+- `AddTaskForm` - Shared form logic for creating/editing tasks
+- `AddTaskPopup` - Desktop modal for adding tasks
+- `MobileAddTaskSheet` - Mobile bottom sheet for adding tasks
 
-#### `TaskList.tsx`
-- **Purpose**: Main container for displaying and managing tasks
-- **Features**: 
-  - Drag-and-drop reordering using @dnd-kit
-  - Loading/error/empty states
-  - Task CRUD operations
-- **Props**: 
-  - `onEditTask?: (task: Task) => void` - Callback when a task is clicked for editing
+### `/navigation`
+Navigation components:
+- `Sidebar` - Desktop sidebar navigation with page actions
+- `BottomNav` - Mobile bottom navigation bar
 
-#### `TaskItem.tsx`
-- **Purpose**: Individual task display component
-- **Features**:
-  - Draggable via grip handle
-  - Mark complete button
-  - Shows deadline, estimated time, and tags
-  - Click to edit functionality
-- **Props**:
-  - `task: Task` - The task object to display
-  - `onMarkComplete: (taskId: string) => void` - Mark task as done
-  - `onEdit: (task: Task) => void` - Open edit dialog
+### `/layout`
+Layout wrapper components:
+- `AuthenticatedLayout` - Shared layout for authenticated pages (header, nav, auth check)
 
-### Task Input Components
+### `/tags`
+Tag-related display components
 
-#### `AddTaskForm.tsx`
-- **Purpose**: Shared form logic for creating/editing tasks
-- **Used by**: AddTaskPopup (desktop) and MobileAddTaskSheet (mobile)
-- **Features**: Title, deadline, estimated time, tags
+### `/ui`
+Shadcn/ui base components (Button, Input, Dialog, etc.)
+**Note**: Only use these components for UI. Do not create custom styled components.
 
-#### `AddTaskPopup.tsx`
-- **Purpose**: Desktop modal for adding/editing tasks
-- **Trigger**: Keyboard shortcut 'N' or sidebar button
+## Component Guidelines
 
-#### `MobileAddTaskSheet.tsx`
-- **Purpose**: Mobile bottom sheet for adding/editing tasks
-- **Trigger**: Floating action button
+### 1. Component Structure
+```tsx
+// Use functional components with TypeScript
+interface ComponentProps {
+  // Define all props with types
+}
 
-#### `InlineAddTaskForm.tsx`
-- **Purpose**: Inline form variant (currently unused, consider removing)
+export function Component({ props }: ComponentProps) {
+  // Component logic
+  return <div>...</div>;
+}
+```
 
-### UI Components
+### 2. File Naming
+- Components: `PascalCase.tsx` (e.g., `TaskList.tsx`)
+- Utilities: `camelCase.ts` (e.g., `timeUtils.ts`)
+- Types: `camelCase.ts` (e.g., `task.ts`)
 
-#### `Sidebar.tsx`
-- **Purpose**: Desktop navigation sidebar
-- **Features**: Add task button, keyboard shortcut hint
+### 3. Imports
+When importing from feature folders, use barrel exports:
+```tsx
+// Good - use barrel export
+import { TaskList, TaskItem } from '@/components/task';
 
-#### `LoginForm.tsx`
-- **Purpose**: Authentication form
-- **Features**: Email/password login
+// Avoid - direct imports
+import TaskList from '@/components/task/TaskList';
+```
 
-### Date/Time Components
+### 4. Component Responsibilities
+Each component should have a single, clear responsibility:
+- **Display components**: Focus on rendering UI
+- **Container components**: Handle data fetching and state
+- **Layout components**: Provide structure and common elements
 
-#### `DateTimePicker.tsx`
-- **Purpose**: Combined date and time selection
-- **Uses**: DateSelector and TimeSelector components
+### 5. State Management
+- Use local state for UI-only concerns
+- Use hooks for shared logic
+- Use context for cross-component state (auth, theme)
 
-#### `DateSelector.tsx`
-- **Purpose**: Calendar-based date picker with quick date options
+## Adding New Components
 
-#### `TimeSelector.tsx`
-- **Purpose**: Hour/minute selection for estimated task time
+### For a New Feature
+1. Create a new folder: `components/[feature-name]/`
+2. Add components to the folder
+3. Create `index.ts` with barrel exports:
+```tsx
+export { ComponentA } from './ComponentA';
+export { ComponentB } from './ComponentB';
+```
 
-### Tag Components
+### For Existing Features
+1. Add component to appropriate feature folder
+2. Update the folder's `index.ts` with the export
 
-#### `TagSelector.tsx`
-- **Purpose**: Tag selection dropdown for tasks
-- **Features**: Predefined tag options (Morning, Good, Cool)
+## Component Dependencies
 
-#### `tags/`
-- **Purpose**: Tag display components
-- Contains TagDisplay and individual tag rendering logic
+### External Libraries
+- React 19
+- Lucide React (icons)
+- @dnd-kit (drag and drop)
+- date-fns (date utilities)
 
-### UI Library (`ui/`)
-- Shadcn/ui components (Button, Dialog, Sheet, etc.)
-- Do not modify directly - use shadcn CLI for updates
+### Internal Dependencies
+- Always use Shadcn/ui components from `/ui`
+- Import types from `/types`
+- Import utilities from `/lib`
+- Import hooks from `/hooks`
 
-## Data Flow
+## Best Practices
 
-1. **Authentication**: LoginForm → AuthContext → Show main app
-2. **Task Display**: TaskList fetches tasks → Renders TaskItems
-3. **Task Creation**: 
-   - Desktop: Sidebar button/keyboard → AddTaskPopup → AddTaskForm
-   - Mobile: FAB → MobileAddTaskSheet → AddTaskForm
-4. **Task Editing**: Click TaskItem → Opens appropriate dialog with task data
-5. **Task Reordering**: Drag TaskItem handle → @dnd-kit updates order → Sync with backend
+### DO
+✅ Keep components small and focused
+✅ Use TypeScript for all props
+✅ Extract repeated logic to hooks
+✅ Use Shadcn/ui components for UI
+✅ Write clear prop interfaces
+✅ Handle loading and error states
 
-## State Management
+### DON'T
+❌ Create custom styled components (use Shadcn/ui)
+❌ Put business logic in display components
+❌ Use `any` type (be specific with types)
+❌ Hardcode values (use constants/config)
+❌ Ignore mobile responsiveness
+❌ Mix concerns (display, data, logic)
 
-- **AuthContext**: User authentication state
-- **useTaskOperations**: Custom hook for task CRUD operations
-- Local component state for UI interactions
+## Testing Components
+(To be implemented)
+- Unit tests with Jest/React Testing Library
+- Integration tests for user flows
+- Visual regression tests with Storybook
 
-## Styling Guidelines
+## Performance Considerations
+- Use `React.memo` for expensive renders
+- Lazy load heavy components
+- Optimize re-renders with proper dependencies
+- Use proper keys in lists
 
-- Use Shadcn/ui components exclusively
-- No custom CSS unless absolutely necessary
-- Tailwind classes only
-- Responsive design with md: breakpoint for desktop
+## Accessibility
+- Use semantic HTML elements
+- Add proper ARIA labels
+- Ensure keyboard navigation
+- Test with screen readers
+- Maintain color contrast ratios
 
-## Future Improvements
-
-1. Add more tag options and custom tag creation
-2. Implement task search/filter functionality
-3. Add task categories or projects
-4. Implement recurring tasks
+## Questions?
+Check the main PROJECT_STRUCTURE.md for overall architecture decisions and patterns.
