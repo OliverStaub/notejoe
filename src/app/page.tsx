@@ -68,63 +68,73 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="h-screen bg-background flex overflow-hidden">
       {/* Sidebar for desktop */}
       <Sidebar onAddTaskClick={() => setIsAddTaskPopupOpen(true)} />
       
       {/* Main content area */}
-      <div className="flex-1 container mx-auto px-3 py-4 max-w-2xl md:max-w-4xl">
-        <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <div className="flex flex-col">
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight">notejoe</h1>
-            <p className="text-sm text-muted-foreground">Welcome back, {user.name || user.email}!</p>
-          </div>
-          <div className="flex gap-2 w-full sm:w-auto">
-            <Button 
-              variant="outline"
-              size="sm"
-              onClick={logout}
-              className="flex items-center gap-2"
-            >
-              <LogOut className="h-4 w-4" />
-              Sign Out
-            </Button>
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Fixed header */}
+        <div className="px-3 py-4 border-b">
+          <div className="container mx-auto max-w-2xl md:max-w-4xl">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+              <div className="flex flex-col">
+                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">notejoe</h1>
+                <p className="text-sm text-muted-foreground">Welcome back, {user.name || user.email}!</p>
+              </div>
+              <div className="flex gap-2 w-full sm:w-auto">
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  onClick={logout}
+                  className="flex items-center gap-2"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Sign Out
+                </Button>
+              </div>
+            </div>
           </div>
         </div>
         
-        <TaskList key={refreshKey} onEditTask={handleEditTask} />
-        
-        {/* Floating add button for mobile */}
-        <Button
-          className="md:hidden fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg z-10"
-          size="icon"
-          onClick={() => setIsMobileSheetOpen(true)}
-        >
-          <Plus className="h-6 w-6" />
-        </Button>
-        
-        {/* Mobile sheet */}
-        <MobileAddTaskSheet
-          open={isMobileSheetOpen}
-          onOpenChange={(open) => {
-            setIsMobileSheetOpen(open);
-            if (!open) setEditingTask(null);
-          }}
-          onTaskAdded={handleTaskAdded}
-          editingTask={editingTask}
-        />
-        
-        {/* Desktop popup */}
-        <AddTaskPopup 
-          open={isAddTaskPopupOpen}
-          onOpenChange={(open) => {
-            setIsAddTaskPopupOpen(open);
-            if (!open) setEditingTask(null);
-          }}
-          onTaskAdded={handleTaskAdded}
-          editingTask={editingTask}
-        />
+        {/* Scrollable task list container */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="container mx-auto px-3 py-4 max-w-2xl md:max-w-4xl">
+            <TaskList key={refreshKey} onEditTask={handleEditTask} />
+          </div>
+        </div>
       </div>
+      
+      {/* Floating add button for mobile */}
+      <Button
+        className="md:hidden fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg z-10"
+        size="icon"
+        onClick={() => setIsMobileSheetOpen(true)}
+      >
+        <Plus className="h-6 w-6" />
+      </Button>
+      
+      {/* Mobile sheet */}
+      <MobileAddTaskSheet
+        open={isMobileSheetOpen}
+        onOpenChange={(open) => {
+          setIsMobileSheetOpen(open);
+          if (!open) setEditingTask(null);
+        }}
+        onTaskAdded={handleTaskAdded}
+        editingTask={editingTask}
+      />
+      
+      {/* Desktop popup */}
+      <AddTaskPopup 
+        open={isAddTaskPopupOpen}
+        onOpenChange={(open) => {
+          setIsAddTaskPopupOpen(open);
+          if (!open) setEditingTask(null);
+        }}
+        onTaskAdded={handleTaskAdded}
+        editingTask={editingTask}
+      />
     </div>
   );
 }

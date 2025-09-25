@@ -4,18 +4,13 @@ import { Check, Clock, Calendar, GripVertical } from 'lucide-react';
 import { Task } from '@/types/task';
 import { TagDisplay } from '@/components/tags';
 import { formatMinutes } from '@/lib/timeUtils';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 interface TaskItemProps {
   task: Task;
   onMarkComplete: (taskId: string) => void;
   onEdit: (task: Task) => void;
-  onDragStart?: (task: Task) => void;
-  onDragOver?: (e: React.DragEvent) => void;
-  onDrop?: (task: Task) => void;
-  isDragging?: boolean;
-  onTouchStart?: (task: Task, e: React.TouchEvent) => void;
-  onTouchMove?: (e: React.TouchEvent) => void;
-  onTouchEnd?: (e: React.TouchEvent) => void;
 }
 
 /**
@@ -25,52 +20,37 @@ interface TaskItemProps {
 export function TaskItem({ 
   task, 
   onMarkComplete, 
-  onEdit, 
-  onDragStart, 
-  onDragOver, 
-  onDrop, 
-  isDragging,
-  onTouchStart,
-  onTouchMove,
-  onTouchEnd
+  onEdit
 }: TaskItemProps) {
-  const handleDragStart = (e: React.DragEvent) => {
-    // Only allow drag from the handle
-    const target = e.target as HTMLElement;
-    if (!target.closest('.drag-handle')) {
-      e.preventDefault();
-      return;
-    }
-    onDragStart?.(task);
-  };
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: task.$id });
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    // Only allow touch drag from the handle
-    const target = e.target as HTMLElement;
-    if (target.closest('.drag-handle')) {
-      onTouchStart?.(task, e);
-    }
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
   };
 
   return (
     <div 
+      ref={setNodeRef}
+      style={style}
       className={`py-2.5 px-1 transition-all duration-200 select-none ${
         isDragging ? 'opacity-50 scale-105 shadow-lg bg-muted/20 rounded-md' : 'opacity-100 hover:bg-muted/10'
       }`}
-      draggable
-      onDragStart={handleDragStart}
-      onDragOver={(e) => {
-        e.preventDefault();
-        onDragOver?.(e);
-      }}
-      onDrop={() => onDrop?.(task)}
-      onTouchStart={handleTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
     >
       <div className="flex items-start gap-3">
         {/* Drag Handle */}
-        <div className="cursor-grab active:cursor-grabbing mt-0.5 text-muted-foreground hover:text-foreground transition-colors drag-handle touch-none p-1 -m-1">
+        <div 
+          className="cursor-grab active:cursor-grabbing mt-0.5 text-muted-foreground hover:text-foreground transition-colors touch-none p-1 -m-1"
+          {...attributes}
+          {...listeners}
+        >
           <GripVertical className="h-4 w-4" />
         </div>
         
