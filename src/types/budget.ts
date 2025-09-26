@@ -22,6 +22,17 @@ export interface Transaction extends Models.Document {
   statementId?: string;
 }
 
+export interface ProcessedTransaction {
+  date: string;
+  description: string;
+  amount: number;
+  type: 'income' | 'expense';
+  category: string;
+  subcategory: string;
+  isRecurring: boolean;
+  merchant: string | null;
+}
+
 export interface BankStatement extends Models.Document {
   fileName: string;
   uploadDate: string;

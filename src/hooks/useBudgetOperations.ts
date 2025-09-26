@@ -120,10 +120,18 @@ export function useBudgetOperations() {
       setLoading(true);
       setError(null);
       
+      console.log('📄 Processing file:', {
+        name: file.name,
+        type: file.type,
+        size: file.size
+      });
+      
       // Convert file to base64
       const base64 = await fileToBase64(file);
+      console.log('✅ File converted to base64, length:', base64.length);
       
       // Send to API endpoint for AI processing
+      console.log('📤 Sending request to /api/process-statement');
       const response = await fetch('/api/process-statement', {
         method: 'POST',
         headers: {
@@ -136,16 +144,26 @@ export function useBudgetOperations() {
         }),
       });
 
+      console.log('📥 Response received:', {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok
+      });
+
       if (!response.ok) {
-        throw new Error('Failed to process statement');
+        const errorText = await response.text();
+        console.error('❌ API Error response:', errorText);
+        throw new Error(`Failed to process statement: ${response.status} ${response.statusText}`);
       }
 
       const data = await response.json();
+      console.log('🎆 Success! Transactions received:', data);
       return data.transactions;
       
     } catch (error) {
-      console.error('Error processing statement:', error);
-      setError('Failed to process bank statement');
+      console.error('❌ Error processing statement:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Failed to process bank statement';
+      setError(errorMessage);
       throw error;
     } finally {
       setLoading(false);

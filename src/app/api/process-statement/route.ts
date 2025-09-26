@@ -1,161 +1,100 @@
+/**
+ * API Route: Process Bank Statements
+ * 
+ * This endpoint accepts a PDF bank statement, extracts text,
+ * and uses AI to identify and categorize transactions.
+ */
+
 import { NextRequest, NextResponse } from 'next/server';
-import Anthropic from '@anthropic-ai/sdk';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
-
-// Set worker path for pdf.js
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/5.4.149/pdf.worker.min.js`;
-
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY!,
-});
-
-// Main transaction categories
-const CATEGORIES = {
-  // Recurring expenses
-  HOUSING: { name: 'Housing', type: 'recurring', subcategories: ['Rent', 'Mortgage', 'Utilities', 'Property Insurance'] },
-  SUBSCRIPTIONS: { name: 'Subscriptions', type: 'recurring', subcategories: ['Streaming', 'Software', 'Memberships', 'Phone', 'Internet'] },
-  INSURANCE: { name: 'Insurance', type: 'recurring', subcategories: ['Health', 'Life', 'Property', 'Car'] },
-  
-  // Non-recurring expenses  
-  FOOD: { name: 'Food & Dining', type: 'non-recurring', subcategories: ['Groceries', 'Restaurants', 'Delivery', 'Cafes'] },
-  SHOPPING: { name: 'Shopping', type: 'non-recurring', subcategories: ['Clothing', 'Electronics', 'Home', 'Online Shopping'] },
-  TRANSPORT: { name: 'Transportation', type: 'non-recurring', subcategories: ['Public Transport', 'Fuel', 'Uber/Taxi', 'Parking'] },
-  ENTERTAINMENT: { name: 'Entertainment', type: 'non-recurring', subcategories: ['Events', 'Movies', 'Activities', 'Games'] },
-  HEALTH: { name: 'Health', type: 'non-recurring', subcategories: ['Medical', 'Pharmacy', 'Wellness', 'Fitness'] },
-  TRAVEL: { name: 'Travel', type: 'non-recurring', subcategories: ['Flights', 'Hotels', 'Vacation', 'Accommodation'] },
-  SERVICES: { name: 'Services', type: 'non-recurring', subcategories: ['Banking Fees', 'Professional Services', 'Repairs'] },
-  OTHER: { name: 'Other', type: 'non-recurring', subcategories: ['Miscellaneous', 'Cash Withdrawal', 'Transfers'] },
-  
-  // Income
-  INCOME: { name: 'Income', type: 'income', subcategories: ['Salary', 'Transfer', 'Refund', 'Investment', 'Other'] },
-};
-
-interface ProcessedTransaction {
-  date: string;
-  description: string;
-  amount: number;
-  type: 'income' | 'expense';
-  category: string;
-  subcategory: string;
-  isRecurring: boolean;
-  merchant: string | null;
-}
-
-async function extractTextFromPDF(buffer: ArrayBuffer): Promise<string> {
-  try {
-    const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-    let fullText = '';
-    
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const textContent = await page.getTextContent();
-      const pageText = textContent.items
-        .map((item) => ('str' in item ? (item as { str: string }).str : ''))
-        .join(' ');
-      fullText += pageText + '\n';
-    }
-    
-    return fullText;
-  } catch (error) {
-    console.error('Error extracting PDF text:', error);
-    throw new Error('Failed to extract text from PDF');
-  }
-}
+import { extractPDFPages } from '@/lib/pdf/extractor';
+import { 
+  processInChunks, 
+  deduplicateTransactions, 
+  validateTransactions 
+} from '@/lib/ai/transaction-processor';
 
 export async function POST(request: NextRequest) {
+  console.log('🔵 API Route: /api/process-statement called');
+  
   try {
-    const { file } = await request.json();
-    
-    // Remove the data URL prefix to get base64 string
-    const base64Data = file.split(',')[1];
-    const uint8Array = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
-    const buffer = uint8Array.buffer;
-    
-    // Extract text from PDF
-    const pdfText = await extractTextFromPDF(buffer);
-    
-    // Create prompt for Claude with the extracted text
-    const prompt = `Analyze this Swiss bank statement (UBS) and extract ALL transactions. The amounts are in CHF.
-
-Bank Statement Text:
-${pdfText}
-
-For each transaction found:
-1. Extract the date (format as YYYY-MM-DD)
-2. Extract the full description 
-3. Extract the amount (use negative for expenses/debits, positive for income/credits)
-4. Determine if it's an income or expense based on whether it's a debit (Belastungen) or credit (Gutschriften)
-5. Categorize into one of these categories:
-   ${JSON.stringify(CATEGORIES, null, 2)}
-6. Identify if it's recurring (look for patterns like monthly subscriptions, rent, insurance, salary)
-
-Important parsing notes for UBS statements:
-- "Belastungen" = Debits/Expenses (negative amounts)
-- "Gutschriften" = Credits/Income (positive amounts)
-- "ZAHLUNG" = Payment
-- "GUTSCHRIFT" = Credit/Income
-- "BELASTUNG" = Debit/Expense
-- Look for merchant names after payment types
-- Dates are in DD.MM.YY format
-
-Return ONLY a valid JSON array with transactions, no explanatory text:
-[
-  {
-    "date": "YYYY-MM-DD",
-    "description": "full transaction description",
-    "amount": number,
-    "type": "income" or "expense",
-    "category": "main category name",
-    "subcategory": "subcategory name",
-    "isRecurring": boolean,
-    "merchant": "extracted merchant name if available"
-  }
-]`;
-
-    const message = await anthropic.messages.create({
-      model: 'claude-3-5-sonnet-20241022',
-      max_tokens: 8000,
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ]
-    });
-
-    // Parse the response
-    const responseText = message.content[0].type === 'text' ? message.content[0].text : '';
-    
-    // Extract JSON from the response
-    const jsonMatch = responseText.match(/\[[\s\S]*\]/);
-    if (!jsonMatch) {
-      throw new Error('No valid JSON found in response');
+    // Validate environment
+    if (!process.env.ANTHROPIC_API_KEY) {
+      console.error('❌ Missing ANTHROPIC_API_KEY environment variable');
+      return NextResponse.json(
+        { success: false, error: 'Missing API configuration' },
+        { status: 500 }
+      );
     }
     
-    const transactions = JSON.parse(jsonMatch[0]);
+    // Parse request body
+    const body = await request.json();
+    const { file } = body;
     
-    // Validate and clean the data
-    const validatedTransactions = transactions.map((t: ProcessedTransaction) => ({
-      date: t.date || new Date().toISOString().split('T')[0],
-      description: t.description || 'No description',
-      amount: parseFloat(String(t.amount)) || 0,
-      type: t.type === 'income' ? 'income' as const : 'expense' as const,
-      category: t.category || 'Other',
-      subcategory: t.subcategory || 'Miscellaneous',
-      isRecurring: Boolean(t.isRecurring),
-      merchant: t.merchant || null
-    }));
+    if (!file) {
+      return NextResponse.json(
+        { success: false, error: 'No file provided' },
+        { status: 400 }
+      );
+    }
+    
+    console.log('📦 Processing PDF upload...');
+    
+    // Convert base64 to buffer
+    const base64Data = file.split(',')[1];
+    const buffer = Buffer.from(base64Data, 'base64');
+    console.log(`💾 Buffer size: ${buffer.length} bytes`);
+    
+    // Extract text from PDF pages
+    const pageTexts = await extractPDFPages(buffer);
+    console.log(`📄 Extracted ${pageTexts.length} pages from PDF`);
+    
+    // Process pages in chunks with AI
+    const allTransactions = await processInChunks(pageTexts);
+    
+    // Clean up results
+    const uniqueTransactions = deduplicateTransactions(allTransactions);
+    const validatedTransactions = validateTransactions(uniqueTransactions);
+    
+    // Sort by date
+    validatedTransactions.sort((a, b) => 
+      new Date(a.date).getTime() - new Date(b.date).getTime()
+    );
+    
+    // Prepare summary
+    const summary = {
+      total: validatedTransactions.length,
+      income: validatedTransactions.filter(t => t.type === 'income').length,
+      expenses: validatedTransactions.filter(t => t.type === 'expense').length,
+      totalIncome: validatedTransactions
+        .filter(t => t.type === 'income')
+        .reduce((sum, t) => sum + Math.abs(t.amount), 0),
+      totalExpenses: validatedTransactions
+        .filter(t => t.type === 'expense')
+        .reduce((sum, t) => sum + Math.abs(t.amount), 0),
+    };
+    
+    console.log('✅ Processing complete:', summary);
     
     return NextResponse.json({
       success: true,
       transactions: validatedTransactions,
-      count: validatedTransactions.length
+      count: validatedTransactions.length,
+      summary,
+      metadata: {
+        pages: pageTexts.length,
+        processingModel: 'claude-3-5-haiku-latest'
+      }
     });
     
   } catch (error) {
-    console.error('Error processing statement:', error);
+    console.error('❌ Error processing statement:', error);
+    
     return NextResponse.json(
-      { success: false, error: 'Failed to process statement' },
+      { 
+        success: false, 
+        error: 'Failed to process statement',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
       { status: 500 }
     );
   }
