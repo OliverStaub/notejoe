@@ -15,7 +15,8 @@ import {
   BarChart3,
   Calendar,
   Check,
-  AlertCircle
+  AlertCircle,
+  Settings
 } from 'lucide-react';
 import { useBudgetOperations } from '@/hooks/useBudgetOperations';
 import { Transaction, TransactionSummary } from '@/types/budget';
@@ -42,6 +43,7 @@ import {
   ResponsiveContainer 
 } from 'recharts';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { CategoriesManager } from '@/components/budget/CategoriesManager';
 
 // Color palette for charts
 const COLORS = {
@@ -86,6 +88,7 @@ export default function BudgetPage() {
   const [startMonth, setStartMonth] = useState(new Date().toISOString().slice(0, 7));
   const [endMonth, setEndMonth] = useState(new Date().toISOString().slice(0, 7));
   const [processingStep, setProcessingStep] = useState<'idle' | 'processing' | 'preview' | 'saving' | 'done'>('idle');
+  const [categoriesDialogOpen, setCategoriesDialogOpen] = useState(false);
   
   // Load transactions on mount and when date range changes
   useEffect(() => {
@@ -238,10 +241,16 @@ export default function BudgetPage() {
           </div>
         </div>
         
-        <Button onClick={() => setUploadDialogOpen(true)} className="gap-2">
-          <Upload className="h-4 w-4" />
-          Upload Statement
-        </Button>
+        <div className="flex gap-2">
+          <Button onClick={() => setCategoriesDialogOpen(true)} variant="outline" className="gap-2">
+            <Settings className="h-4 w-4" />
+            Categories
+          </Button>
+          <Button onClick={() => setUploadDialogOpen(true)} className="gap-2">
+            <Upload className="h-4 w-4" />
+            Upload Statement
+          </Button>
+        </div>
       </div>
       
       {/* Summary Cards */}
@@ -584,6 +593,22 @@ export default function BudgetPage() {
                 <p className="text-sm">{error}</p>
               </div>
             )}
+          </div>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Categories Management Dialog */}
+      <Dialog open={categoriesDialogOpen} onOpenChange={setCategoriesDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Manage Categories</DialogTitle>
+            <DialogDescription>
+              Add, edit, or remove transaction categories
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <CategoriesManager />
           </div>
         </DialogContent>
       </Dialog>

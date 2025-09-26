@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { databases, account, DATABASE_ID } from '@/lib/appwrite';
+import { databases, account, DATABASE_ID, TABLES } from '@/lib/appwrite';
 import { ID, Query } from 'appwrite';
 import { Transaction, Category, TransactionSummary } from '@/types/budget';
 
@@ -24,7 +24,7 @@ export function useBudgetOperations() {
       const user = await account.get();
       const response = await databases.listDocuments<Transaction>(
         DATABASE_ID,
-        'transaction',
+        TABLES.TRANSACTION,
         [
           Query.equal('userId', user.$id),
           Query.greaterThanEqual('date', startDate),
@@ -46,7 +46,7 @@ export function useBudgetOperations() {
       const user = await account.get();
       const response = await databases.listDocuments<Category>(
         DATABASE_ID,
-        'category',
+        TABLES.CATEGORY,
         [
           Query.equal('userId', user.$id),
           Query.limit(100)
@@ -68,7 +68,7 @@ export function useBudgetOperations() {
       // Create a bank statement record first
       const statementDoc = await databases.createDocument(
         DATABASE_ID,
-        'bankStatement',
+        TABLES.BANK_STATEMENT,
         ID.unique(),
         {
           fileName: 'Uploaded Statement',
@@ -86,7 +86,7 @@ export function useBudgetOperations() {
       const promises = transactions.map(transaction => 
         databases.createDocument(
           DATABASE_ID,
-          'transaction',
+          TABLES.TRANSACTION,
           ID.unique(),
           {
             description: transaction.description,

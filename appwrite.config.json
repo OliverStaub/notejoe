@@ -255,6 +255,13 @@
                     "size": 255,
                     "default": null,
                     "encrypt": false
+                },
+                {
+                    "key": "excluded",
+                    "type": "boolean",
+                    "required": false,
+                    "array": false,
+                    "default": false
                 }
             ],
             "indexes": []
@@ -326,6 +333,15 @@
                     "required": false,
                     "array": false,
                     "size": 50,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "subcategories",
+                    "type": "string",
+                    "required": false,
+                    "array": true,
+                    "size": 100,
                     "default": null,
                     "encrypt": false
                 }

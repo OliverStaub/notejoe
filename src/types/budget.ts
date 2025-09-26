@@ -7,6 +7,7 @@ export interface Category extends Models.Document {
   userId: string;
   color?: string;
   icon?: string;
+  subcategories?: string[];
 }
 
 export interface Transaction extends Models.Document {
@@ -20,6 +21,7 @@ export interface Transaction extends Models.Document {
   merchant?: string;
   userId: string;
   statementId?: string;
+  excluded?: boolean;
 }
 
 export interface ProcessedTransaction {
