@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Task } from '@/types/task';
-import { TaskItem } from '@/components/TaskItem';
+import { TaskItem } from './TaskItem';
 import { useTaskOperations } from '@/hooks';
 import {
   DndContext,

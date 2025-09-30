@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { DateSelector } from '@/components/DateSelector';
 import { TimeSelector } from '@/components/TimeSelector';
-import { TagSelector } from '@/components/TagSelector';
+import { TagSelector } from './TagSelector';
 import { Task } from '@/types/task';
 import {
   Sheet,

@@ -13,7 +13,7 @@ import {
   X,
   Tag
 } from 'lucide-react';
-import { useCategoriesOperations } from '@/hooks/useCategoriesOperations';
+import { useCategoriesOperations } from '@/hooks';
 import {
   Select,
   SelectContent,

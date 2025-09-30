@@ -18,7 +18,7 @@ import {
   AlertCircle,
   Settings
 } from 'lucide-react';
-import { useBudgetOperations } from '@/hooks/useBudgetOperations';
+import { useBudgetOperations } from '@/hooks';
 import { Transaction, TransactionSummary } from '@/types/budget';
 import {
   Dialog,

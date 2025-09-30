@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Task } from '@/types/task';
-import { getTagColor, parseTagsString } from './tags/tag-utils';
+import { getTagColor, parseTagsString } from '../tags/tag-utils';
 import { databases, DATABASE_ID, COLLECTIONS } from '@/lib/appwrite';
 import { useAuth } from '@/contexts/AuthContext';
 import { Query } from 'appwrite';

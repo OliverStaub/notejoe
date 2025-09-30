@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DateSelector } from '@/components/DateSelector';
 import { TimeSelector } from '@/components/TimeSelector';
-import { TagSelector } from '@/components/TagSelector';
+import { TagSelector } from './TagSelector';
 import { Task } from '@/types/task';
 
 interface AddTaskPopupProps {
