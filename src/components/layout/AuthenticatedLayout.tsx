@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
-import { Sidebar, BottomNav } from '@/components/navigation';
+import { Sidebar, CollectionsSidebar, BottomNav } from '@/components/navigation';
 import { LoginForm } from '@/components/LoginForm';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
@@ -12,6 +12,10 @@ interface AuthenticatedLayoutProps {
   title: string;
   subtitle?: string;
   onAddTaskClick?: () => void;
+  // Collections support (for tasks page)
+  selectedCollectionId?: string;
+  onCollectionSelect?: (collectionId: string) => void;
+  onAddCollection?: () => void;
 }
 
 /**
@@ -23,8 +27,14 @@ export function AuthenticatedLayout({
   title,
   subtitle,
   onAddTaskClick,
+  selectedCollectionId,
+  onCollectionSelect,
+  onAddCollection,
 }: AuthenticatedLayoutProps) {
   const { user, loading, logout } = useAuth();
+  
+  // Determine if we should show CollectionsSidebar (tasks page) or regular Sidebar (other pages)
+  const showCollectionsSidebar = onCollectionSelect && onAddCollection;
 
   // Show loading spinner while checking auth
   if (loading) {
@@ -43,7 +53,16 @@ export function AuthenticatedLayout({
   return (
     <div className="h-screen bg-background flex overflow-hidden">
       {/* Sidebar for desktop */}
-      <Sidebar onAddTaskClick={onAddTaskClick} />
+      {showCollectionsSidebar ? (
+        <CollectionsSidebar
+          selectedCollectionId={selectedCollectionId}
+          onCollectionSelect={onCollectionSelect!}
+          onAddCollection={onAddCollection}
+          onAddTaskClick={onAddTaskClick}
+        />
+      ) : (
+        <Sidebar onAddTaskClick={onAddTaskClick} />
+      )}
       
       {/* Main content area */}
       <div className="flex-1 flex flex-col overflow-hidden">

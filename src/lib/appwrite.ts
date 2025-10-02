@@ -15,15 +15,20 @@ const client = new Client().setEndpoint(endpoint).setProject(projectId);
 const account = new Account(client);
 const databases = new Databases(client);
 
-// Database and collection IDs from your appwrite.config.json
+// Database and table IDs from your appwrite.config.json
 export const DATABASE_ID = "notejoe";
-export const COLLECTIONS = {
-  TASKS: "task",
-  CATEGORY: "category",
-  TRANSACTION: "transaction",
-  BANK_STATEMENT: "bankStatement"
+export const TABLES = {
+  TASKS: "tasks",
+  COLLECTIONS: "collections",
+  TASK_COLLECTIONS: "task_collections"
 } as const;
 
-export const TABLES = COLLECTIONS; // Alias for backward compatibility
+// For backward compatibility during migration
+export const OLD_TABLES = {
+  TASKS: "task"
+} as const;
+
+// Alias for backward compatibility and semantic meaning
+export const COLLECTIONS = TABLES;
 
 export { client, account, databases };

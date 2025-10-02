@@ -12,6 +12,9 @@ import { Plus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Task } from '@/types/task';
 import { KEYBOARD_SHORTCUTS, UI_CONSTANTS } from '@/lib/constants';
+import { CollectionDialog } from '@/components/collections/CollectionDialog';
+import { CollectionWithChildren } from '@/types/collection';
+import { useCollections } from '@/hooks/useCollections';
 
 export default function TasksPage() {
   const { user } = useAuth();
@@ -19,6 +22,23 @@ export default function TasksPage() {
   const [isAddTaskPopupOpen, setIsAddTaskPopupOpen] = useState(false);
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string>();
+  const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
+  const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
+  const { fetchCollections } = useCollections();
+
+  // Load collections
+  useEffect(() => {
+    const loadCollections = async () => {
+      try {
+        const cols = await fetchCollections();
+        setCollections(cols);
+      } catch (error) {
+        console.error('Failed to load collections:', error);
+      }
+    };
+    loadCollections();
+  }, [fetchCollections]);
 
   // Handle keyboard shortcut for desktop
   useEffect(() => {
@@ -45,6 +65,16 @@ export default function TasksPage() {
     setRefreshKey(prev => prev + 1);
   };
 
+  const handleCollectionDialogSuccess = async () => {
+    // Reload collections
+    try {
+      const cols = await fetchCollections();
+      setCollections(cols);
+    } catch (error) {
+      console.error('Failed to reload collections:', error);
+    }
+  };
+
   const handleEditTask = (task: Task) => {
     setEditingTask(task);
     // Check if we're on mobile to open appropriate dialog
@@ -62,6 +92,9 @@ export default function TasksPage() {
       title="notejoe"
       subtitle={welcomeMessage}
       onAddTaskClick={() => setIsAddTaskPopupOpen(true)}
+      selectedCollectionId={selectedCollectionId}
+      onCollectionSelect={setSelectedCollectionId}
+      onAddCollection={() => setIsCollectionDialogOpen(true)}
     >
       <TaskList key={refreshKey} onEditTask={handleEditTask} />
       
@@ -94,6 +127,14 @@ export default function TasksPage() {
         }}
         onTaskAdded={handleTaskAdded}
         editingTask={editingTask}
+      />
+      
+      {/* Collection Dialog */}
+      <CollectionDialog
+        open={isCollectionDialogOpen}
+        onOpenChange={setIsCollectionDialogOpen}
+        collections={collections}
+        onSuccess={handleCollectionDialogSuccess}
       />
     </AuthenticatedLayout>
   );

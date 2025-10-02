@@ -103,7 +103,7 @@ export function TaskList({ onEditTask }: TaskListProps) {
     const newTasks = arrayMove(tasks, oldIndex, newIndex);
     const updatedTasks = newTasks.map((task, index) => ({
       ...task,
-      order: index
+      global_order: index
     }));
     setTasks(updatedTasks);
 
@@ -111,7 +111,7 @@ export function TaskList({ onEditTask }: TaskListProps) {
       // Update all affected tasks in the database
       await Promise.all(
         updatedTasks.map(task => 
-          updateTask(task.$id, { order: task.order })
+          updateTask(task.$id, { global_order: task.global_order })
         )
       );
     } catch (error) {

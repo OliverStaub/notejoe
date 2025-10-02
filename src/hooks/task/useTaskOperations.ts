@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { databases, DATABASE_ID, COLLECTIONS } from '@/lib/appwrite';
+import { databases, DATABASE_ID, TABLES } from '@/lib/appwrite';
 import { Task } from '@/types/task';
 import { useAuth } from '@/contexts/AuthContext';
 import { Query } from 'appwrite';
@@ -7,7 +7,7 @@ import { Query } from 'appwrite';
 interface CreateTaskData {
   title: string;
   description?: string;
-  estimatedTime: number;
+  estimated_time: number;
   deadline: string;
   tags?: string;
   state: 'new' | 'done';
@@ -29,11 +29,11 @@ export function useTaskOperations() {
       
       const response = await databases.listDocuments(
         DATABASE_ID,
-        COLLECTIONS.TASKS,
+        TABLES.TASKS,
         [
-          Query.equal('userId', user.$id),
+          Query.equal('user_id', user.$id),
           Query.equal('state', 'new'),
-          Query.orderAsc('order')
+          Query.orderAsc('global_order')
         ]
       );
       
@@ -59,27 +59,27 @@ export function useTaskOperations() {
       // Get the current highest order value to append to the end
       const existingTasks = await databases.listDocuments(
         DATABASE_ID,
-        COLLECTIONS.TASKS,
+        TABLES.TASKS,
         [
-          Query.equal('userId', user.$id),
+          Query.equal('user_id', user.$id),
           Query.equal('state', 'new'),
-          Query.orderDesc('order'),
+          Query.orderDesc('global_order'),
           Query.limit(1)
         ]
       );
       
       const nextOrder = existingTasks.documents.length > 0 
-        ? ((existingTasks.documents[0] as unknown as Task).order || 0) + 1 
+        ? ((existingTasks.documents[0] as unknown as Task).global_order || 0) + 1 
         : 0;
       
       const response = await databases.createDocument(
         DATABASE_ID,
-        COLLECTIONS.TASKS,
+        TABLES.TASKS,
         'unique()',
         {
           ...taskData,
-          userId: user.$id,
-          order: nextOrder
+          user_id: user.$id,
+          global_order: nextOrder
         }
       );
       return response as unknown as Task;
@@ -98,7 +98,7 @@ export function useTaskOperations() {
       setError(null);
       const response = await databases.updateDocument(
         DATABASE_ID,
-        COLLECTIONS.TASKS,
+        TABLES.TASKS,
         taskId,
         updates
       );

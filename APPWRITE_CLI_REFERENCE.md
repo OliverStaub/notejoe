@@ -19,7 +19,7 @@ appwrite client --reset
 ## Database Commands
 
 ```bash
-# IMPORTANT: Set project first, then run commands without --project-id
+# IMPORTANT: Set project first, then run commands  pwithout --project-id
 
 # Set project
 appwrite client --project-id 68d0124000216fb66c82

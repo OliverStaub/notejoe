@@ -26,7 +26,7 @@ export function useTaskForm(initialTask?: Task | null) {
       setFormData({
         title: initialTask.title,
         description: initialTask.description || '',
-        estimatedTime: initialTask.estimatedTime.toString(),
+        estimatedTime: initialTask.estimated_time.toString(),
         deadline: initialTask.deadline
       });
       setTagList(initialTask.tags ? initialTask.tags.split(',') : []);
@@ -112,7 +112,7 @@ export function useTaskForm(initialTask?: Task | null) {
     return {
       title: formData.title,
       description: formData.description || undefined,
-      estimatedTime: parseInt(formData.estimatedTime),
+      estimated_time: parseInt(formData.estimatedTime),
       deadline: formData.deadline,
       tags: tagList.join(',') || undefined,
       state: 'new' as const

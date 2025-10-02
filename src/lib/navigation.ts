@@ -3,7 +3,7 @@
  * Centralized route definitions to ensure consistency across the app
  */
 
-import { PenTool, DollarSign, LucideIcon } from 'lucide-react';
+import { PenTool, LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   id: string;
@@ -17,7 +17,6 @@ export interface NavItem {
 export const ROUTES = {
   HOME: '/',
   TASKS: '/',  // Tasks is our home page
-  BUDGET: '/budget',
   AUTH: {
     LOGIN: '/auth/login',
     REGISTER: '/auth/register',
@@ -32,13 +31,6 @@ export const NAV_ITEMS: NavItem[] = [
     href: ROUTES.TASKS,
     icon: PenTool,
     description: 'Manage your tasks',
-  },
-  {
-    id: 'budget',
-    label: 'Budget',
-    href: ROUTES.BUDGET,
-    icon: DollarSign,
-    description: 'Manage your personal finances',
   },
 ];
 

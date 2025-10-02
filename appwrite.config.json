@@ -66,7 +66,7 @@
     ],
     "tables": [
         {
-            "$id": "task",
+            "$id": "tasks",
             "$permissions": [
                 "create(\"users\")",
                 "read(\"users\")",
@@ -74,7 +74,7 @@
                 "delete(\"users\")"
             ],
             "databaseId": "notejoe",
-            "name": "Task",
+            "name": "Tasks",
             "enabled": true,
             "columns": [
                 {
@@ -105,7 +105,7 @@
                     "encrypt": false
                 },
                 {
-                    "key": "estimatedTime",
+                    "key": "estimated_time",
                     "type": "integer",
                     "required": true,
                     "array": false,
@@ -134,7 +134,7 @@
                     "default": null
                 },
                 {
-                    "key": "userId",
+                    "key": "user_id",
                     "type": "string",
                     "required": true,
                     "array": false,
@@ -143,7 +143,7 @@
                     "encrypt": false
                 },
                 {
-                    "key": "order",
+                    "key": "global_order",
                     "type": "integer",
                     "required": false,
                     "array": false,
@@ -152,122 +152,18 @@
                     "default": null
                 }
             ],
-            "indexes": []
-        },
-        {
-            "$id": "transaction",
-            "$permissions": [
-                "create(\"users\")",
-                "read(\"users\")",
-                "update(\"users\")",
-                "delete(\"users\")"
-            ],
-            "databaseId": "notejoe",
-            "name": "Transaction",
-            "enabled": true,
-            "columns": [
+            "indexes": [
                 {
-                    "key": "description",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 500,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "amount",
-                    "type": "double",
-                    "required": true,
-                    "array": false,
-                    "min": -999999999,
-                    "max": 999999999,
-                    "default": null
-                },
-                {
-                    "key": "date",
-                    "type": "datetime",
-                    "required": true,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
-                    "key": "type",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "elements": [
-                        "income",
-                        "expense"
-                    ],
-                    "format": "enum",
-                    "default": null
-                },
-                {
-                    "key": "category",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "subcategory",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "isRecurring",
-                    "type": "boolean",
-                    "required": false,
-                    "array": false,
-                    "default": false
-                },
-                {
-                    "key": "merchant",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 255,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "userId",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 255,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "statementId",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 255,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "excluded",
-                    "type": "boolean",
-                    "required": false,
-                    "array": false,
-                    "default": false
+                    "key": "idx_user_state",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": ["user_id", "state"],
+                    "orders": ["ASC", "ASC"]
                 }
-            ],
-            "indexes": []
+            ]
         },
         {
-            "$id": "category",
+            "$id": "collections",
             "$permissions": [
                 "create(\"users\")",
                 "read(\"users\")",
@@ -275,7 +171,7 @@
                 "delete(\"users\")"
             ],
             "databaseId": "notejoe",
-            "name": "Category",
+            "name": "Collections",
             "enabled": true,
             "columns": [
                 {
@@ -288,20 +184,16 @@
                     "encrypt": false
                 },
                 {
-                    "key": "type",
+                    "key": "user_id",
                     "type": "string",
                     "required": true,
                     "array": false,
-                    "elements": [
-                        "recurring",
-                        "non-recurring",
-                        "income"
-                    ],
-                    "format": "enum",
-                    "default": null
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
                 },
                 {
-                    "key": "parentId",
+                    "key": "parent_id",
                     "type": "string",
                     "required": false,
                     "array": false,
@@ -310,13 +202,38 @@
                     "encrypt": false
                 },
                 {
-                    "key": "userId",
+                    "key": "collection_type",
                     "type": "string",
                     "required": true,
                     "array": false,
-                    "size": 255,
-                    "default": null,
-                    "encrypt": false
+                    "elements": [
+                        "system",
+                        "user"
+                    ],
+                    "format": "enum",
+                    "default": null
+                },
+                {
+                    "key": "collection_key",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "elements": [
+                        "backlog",
+                        "today",
+                        "this_sprint"
+                    ],
+                    "format": "enum",
+                    "default": null
+                },
+                {
+                    "key": "display_order",
+                    "type": "integer",
+                    "required": false,
+                    "array": false,
+                    "min": 0,
+                    "max": 999999,
+                    "default": null
                 },
                 {
                     "key": "color",
@@ -337,19 +254,39 @@
                     "encrypt": false
                 },
                 {
-                    "key": "subcategories",
-                    "type": "string",
+                    "key": "is_expanded",
+                    "type": "boolean",
                     "required": false,
-                    "array": true,
-                    "size": 100,
-                    "default": null,
-                    "encrypt": false
+                    "array": false,
+                    "default": null
                 }
             ],
-            "indexes": []
+            "indexes": [
+                {
+                    "key": "idx_user_collections",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": ["user_id"],
+                    "orders": ["ASC"]
+                },
+                {
+                    "key": "idx_parent",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": ["parent_id"],
+                    "orders": ["ASC"]
+                },
+                {
+                    "key": "idx_user_key",
+                    "type": "unique",
+                    "status": "available",
+                    "attributes": ["user_id", "collection_key"],
+                    "orders": ["ASC", "ASC"]
+                }
+            ]
         },
         {
-            "$id": "bankStatement",
+            "$id": "task_collections",
             "$permissions": [
                 "create(\"users\")",
                 "read(\"users\")",
@@ -357,11 +294,11 @@
                 "delete(\"users\")"
             ],
             "databaseId": "notejoe",
-            "name": "BankStatement",
+            "name": "TaskCollections",
             "enabled": true,
             "columns": [
                 {
-                    "key": "fileName",
+                    "key": "task_id",
                     "type": "string",
                     "required": true,
                     "array": false,
@@ -370,31 +307,7 @@
                     "encrypt": false
                 },
                 {
-                    "key": "uploadDate",
-                    "type": "datetime",
-                    "required": true,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
-                    "key": "startDate",
-                    "type": "datetime",
-                    "required": false,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
-                    "key": "endDate",
-                    "type": "datetime",
-                    "required": false,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
-                    "key": "userId",
+                    "key": "collection_id",
                     "type": "string",
                     "required": true,
                     "array": false,
@@ -403,23 +316,55 @@
                     "encrypt": false
                 },
                 {
-                    "key": "processed",
-                    "type": "boolean",
-                    "required": false,
-                    "array": false,
-                    "default": false
-                },
-                {
-                    "key": "transactionCount",
+                    "key": "display_order",
                     "type": "integer",
                     "required": false,
                     "array": false,
                     "min": 0,
                     "max": 999999,
                     "default": null
+                },
+                {
+                    "key": "user_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "added_at",
+                    "type": "datetime",
+                    "required": false,
+                    "array": false,
+                    "format": "",
+                    "default": null
                 }
             ],
-            "indexes": []
+            "indexes": [
+                {
+                    "key": "idx_task_collection",
+                    "type": "unique",
+                    "status": "available",
+                    "attributes": ["task_id", "collection_id"],
+                    "orders": ["ASC", "ASC"]
+                },
+                {
+                    "key": "idx_collection_tasks",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": ["collection_id", "display_order"],
+                    "orders": ["ASC", "ASC"]
+                },
+                {
+                    "key": "idx_user_tasks",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": ["user_id"],
+                    "orders": ["ASC"]
+                }
+            ]
         }
     ]
 }

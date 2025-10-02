@@ -100,7 +100,7 @@ export function TaskItem({
                 <div className="flex items-center gap-1 text-muted-foreground">
                   <Clock className="h-3 w-3" />
                   <span className="font-medium">
-                    {formatMinutes(task.estimatedTime)}
+                    {formatMinutes(task.estimated_time)}
                   </span>
                 </div>
               </div>
