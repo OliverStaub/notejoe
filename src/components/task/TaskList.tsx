@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Task } from '@/types/task';
 import { TaskItem } from './TaskItem';
 import { useTaskOperations } from '@/hooks';
+import { useCollections } from '@/hooks/useCollections';
 import {
   DndContext,
   closestCenter,
@@ -22,15 +23,17 @@ import {
 
 interface TaskListProps {
   onEditTask?: (task: Task) => void;
+  selectedCollectionId?: string;
 }
 
 /**
  * Main task list component
  * Displays all active tasks in a clean list format with drag and drop reordering
  */
-export function TaskList({ onEditTask }: TaskListProps) {
+export function TaskList({ onEditTask, selectedCollectionId }: TaskListProps) {
   const [tasks, setTasks] = useState<Task[]>([]);
-  const { loading, error, fetchTasks, markTaskAsDone, updateTask } = useTaskOperations();
+  const { loading, error, fetchTasksByCollection, markTaskAsDone } = useTaskOperations();
+  const { reorderTasksInCollection } = useCollections();
   
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -46,14 +49,20 @@ export function TaskList({ onEditTask }: TaskListProps) {
   useEffect(() => {
     loadTasks();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [selectedCollectionId]);
 
   /**
    * Load tasks from the database
    */
   const loadTasks = async () => {
+    // Don't load if no collection is selected
+    if (!selectedCollectionId) {
+      setTasks([]);
+      return;
+    }
+    
     try {
-      const activeTasks = await fetchTasks();
+      const activeTasks = await fetchTasksByCollection(selectedCollectionId);
       setTasks(activeTasks);
     } catch (err) {
       // Error is already handled in the hook
@@ -83,12 +92,12 @@ export function TaskList({ onEditTask }: TaskListProps) {
   };
 
   /**
-   * Handle drag end - reorder tasks
+   * Handle drag end - reorder tasks within collection
    */
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
 
-    if (!over || active.id === over.id) {
+    if (!over || active.id === over.id || !selectedCollectionId) {
       return;
     }
 
@@ -101,19 +110,12 @@ export function TaskList({ onEditTask }: TaskListProps) {
 
     // Update local state immediately for smooth UX
     const newTasks = arrayMove(tasks, oldIndex, newIndex);
-    const updatedTasks = newTasks.map((task, index) => ({
-      ...task,
-      global_order: index
-    }));
-    setTasks(updatedTasks);
+    setTasks(newTasks);
 
     try {
-      // Update all affected tasks in the database
-      await Promise.all(
-        updatedTasks.map(task => 
-          updateTask(task.$id, { global_order: task.global_order })
-        )
-      );
+      // Reorder tasks in the collection using the service layer
+      const taskIds = newTasks.map(task => task.$id);
+      await reorderTasksInCollection(selectedCollectionId, taskIds);
     } catch (error) {
       console.error('Error reordering tasks:', error);
       // Reload tasks to sync with server state
@@ -144,7 +146,10 @@ export function TaskList({ onEditTask }: TaskListProps) {
   if (tasks.length === 0) {
     return (
       <div className="text-center text-muted-foreground py-8">
-        All done! 🎉
+        {selectedCollectionId 
+          ? 'No tasks in this collection'
+          : 'Select a collection to view tasks'
+        }
       </div>
     );
   }

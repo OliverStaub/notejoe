@@ -18,6 +18,8 @@ export function useTaskForm(initialTask?: Task | null) {
   
   const [currentTag, setCurrentTag] = useState('');
   const [tagList, setTagList] = useState<string[]>([]);
+  const [currentCollection, setCurrentCollection] = useState('');
+  const [collectionList, setCollectionList] = useState<Array<{ id: string; name: string }>>([]);
   const [estimatedTimeError, setEstimatedTimeError] = useState('');
 
   // Effect to populate form when editing a task
@@ -75,6 +77,21 @@ export function useTaskForm(initialTask?: Task | null) {
     setTagList(prev => prev.filter(tag => tag !== tagToRemove));
   }, []);
 
+  const addCollection = useCallback((collection: { id: string; name: string }) => {
+    if (!collectionList.find(c => c.id === collection.id)) {
+      setCollectionList(prev => [...prev, collection]);
+      setCurrentCollection('');
+    }
+  }, [collectionList]);
+
+  const removeCollection = useCallback((collectionId: string) => {
+    setCollectionList(prev => prev.filter(c => c.id !== collectionId));
+  }, []);
+
+  const setCollectionListDirect = useCallback((collections: Array<{ id: string; name: string }>) => {
+    setCollectionList(collections);
+  }, []);
+
   const setTagListDirect = useCallback((tags: string[]) => {
     setTagList(tags);
   }, []);
@@ -88,6 +105,8 @@ export function useTaskForm(initialTask?: Task | null) {
     });
     setTagList([]);
     setCurrentTag('');
+    setCollectionList([]);
+    setCurrentCollection('');
     setEstimatedTimeError('');
   }, []);
 
@@ -123,6 +142,8 @@ export function useTaskForm(initialTask?: Task | null) {
     formData,
     currentTag,
     tagList,
+    currentCollection,
+    collectionList,
     estimatedTimeError,
     updateFormField,
     handleEstimatedTimeChange,
@@ -130,6 +151,10 @@ export function useTaskForm(initialTask?: Task | null) {
     addTag,
     removeTag,
     setTagList: setTagListDirect,
+    setCurrentCollection,
+    addCollection,
+    removeCollection,
+    setCollectionList: setCollectionListDirect,
     resetForm,
     validateForm,
     getFormDataForSubmit

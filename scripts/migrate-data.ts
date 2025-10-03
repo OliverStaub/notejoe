@@ -5,7 +5,7 @@
  * Usage: npm run migrate-data
  */
 
-import { Client, Databases, Query, ID, Users } from 'node-appwrite';
+import { Client, Databases, Query, ID } from 'node-appwrite';
 import dotenv from 'dotenv';
 
 // Load environment variables
@@ -17,7 +17,6 @@ const client = new Client()
   .setKey(process.env.APPWRITE_API_KEY!);
 
 const databases = new Databases(client);
-const users = new Users(client);
 const DATABASE_ID = 'notejoe';
 
 async function migrateData() {
@@ -53,16 +52,18 @@ async function migrateData() {
             newTask
           );
           console.log(`Migrated task: ${task.title}`);
-        } catch (error: any) {
-          if (error?.code === 409) {
+        } catch (error: unknown) {
+          const err = error as { code?: number };
+          if (err?.code === 409) {
             console.log(`Task ${task.$id} already exists, skipping...`);
           } else {
             console.error(`Failed to migrate task ${task.$id}:`, error);
           }
         }
       }
-    } catch (error: any) {
-      if (error?.code === 404) {
+    } catch (error: unknown) {
+      const err = error as { code?: number };
+      if (err?.code === 404) {
         console.log('Old task table not found, skipping task migration');
       } else {
         throw error;
@@ -77,22 +78,22 @@ async function migrateData() {
       const newTasks = await databases.listDocuments(DATABASE_ID, 'tasks', [
         Query.limit(100)
       ]);
-      newTasks.documents.forEach((task: any) => {
-        userIds.add(task.user_id);
+      newTasks.documents.forEach((task) => {
+        userIds.add((task as unknown as { user_id: string }).user_id);
       });
-    } catch (error) {
+    } catch {
       console.log('No tasks found in new table');
     }
-    
+
     // Also check old tasks if they exist
     try {
       const oldTasks = await databases.listDocuments(DATABASE_ID, 'task', [
         Query.limit(100)
       ]);
-      oldTasks.documents.forEach((task: any) => {
-        userIds.add(task.userId);
+      oldTasks.documents.forEach((task) => {
+        userIds.add((task as unknown as { userId: string }).userId);
       });
-    } catch (error) {
+    } catch {
       // Old table might not exist
     }
     
@@ -204,16 +205,18 @@ async function migrateData() {
             newCategory
           );
           console.log(`Migrated category: ${category.name}`);
-        } catch (error: any) {
-          if (error?.code === 409) {
+        } catch (error: unknown) {
+          const err = error as { code?: number };
+          if (err?.code === 409) {
             console.log(`Category ${category.$id} already exists, skipping...`);
           } else {
             console.error(`Failed to migrate category ${category.$id}:`, error);
           }
         }
       }
-    } catch (error: any) {
-      if (error?.code === 404) {
+    } catch (error: unknown) {
+      const err = error as { code?: number };
+      if (err?.code === 404) {
         console.log('Old category table not found, skipping category migration');
       } else {
         throw error;
@@ -252,16 +255,18 @@ async function migrateData() {
             newTransaction
           );
           console.log(`Migrated transaction: ${transaction.description}`);
-        } catch (error: any) {
-          if (error?.code === 409) {
+        } catch (error: unknown) {
+          const err = error as { code?: number };
+          if (err?.code === 409) {
             console.log(`Transaction ${transaction.$id} already exists, skipping...`);
           } else {
             console.error(`Failed to migrate transaction ${transaction.$id}:`, error);
           }
         }
       }
-    } catch (error: any) {
-      if (error?.code === 404) {
+    } catch (error: unknown) {
+      const err = error as { code?: number };
+      if (err?.code === 404) {
         console.log('Old transaction table not found, skipping transaction migration');
       } else {
         throw error;
@@ -296,16 +301,18 @@ async function migrateData() {
             newStatement
           );
           console.log(`Migrated bank statement: ${statement.fileName}`);
-        } catch (error: any) {
-          if (error?.code === 409) {
+        } catch (error: unknown) {
+          const err = error as { code?: number };
+          if (err?.code === 409) {
             console.log(`Statement ${statement.$id} already exists, skipping...`);
           } else {
             console.error(`Failed to migrate statement ${statement.$id}:`, error);
           }
         }
       }
-    } catch (error: any) {
-      if (error?.code === 404) {
+    } catch (error: unknown) {
+      const err = error as { code?: number };
+      if (err?.code === 404) {
         console.log('Old bankStatement table not found, skipping bank statement migration');
       } else {
         throw error;

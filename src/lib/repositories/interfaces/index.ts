@@ -1,0 +1,8 @@
+/**
+ * Repository interfaces exports
+ * These define the contracts for data access layer
+ */
+
+export type { ITaskRepository } from './ITaskRepository';
+export type { ICollectionRepository } from './ICollectionRepository';
+export type { ITaskCollectionRepository } from './ITaskCollectionRepository';

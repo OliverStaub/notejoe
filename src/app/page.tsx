@@ -18,7 +18,7 @@ import { useCollections } from '@/hooks/useCollections';
 
 export default function TasksPage() {
   const { user } = useAuth();
-  const [refreshKey, setRefreshKey] = useState(0);
+  const [taskListKey, setTaskListKey] = useState(0);
   const [isAddTaskPopupOpen, setIsAddTaskPopupOpen] = useState(false);
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -27,18 +27,29 @@ export default function TasksPage() {
   const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
   const { fetchCollections } = useCollections();
 
-  // Load collections
+  // Load collections and auto-select backlog
   useEffect(() => {
     const loadCollections = async () => {
+      // Wait for user to be authenticated
+      if (!user) return;
+      
       try {
         const cols = await fetchCollections();
         setCollections(cols);
+        
+        // Auto-select backlog collection if no collection is selected
+        if (!selectedCollectionId) {
+          const backlogCollection = cols.find(c => c.collection_key === 'backlog');
+          if (backlogCollection) {
+            setSelectedCollectionId(backlogCollection.$id);
+          }
+        }
       } catch (error) {
         console.error('Failed to load collections:', error);
       }
     };
     loadCollections();
-  }, [fetchCollections]);
+  }, [fetchCollections, user, selectedCollectionId]);
 
   // Handle keyboard shortcut for desktop
   useEffect(() => {
@@ -61,8 +72,7 @@ export default function TasksPage() {
   }, []);
 
   const handleTaskAdded = () => {
-    // Trigger refresh of task list
-    setRefreshKey(prev => prev + 1);
+    setTaskListKey(prev => prev + 1);
   };
 
   const handleCollectionDialogSuccess = async () => {
@@ -96,7 +106,11 @@ export default function TasksPage() {
       onCollectionSelect={setSelectedCollectionId}
       onAddCollection={() => setIsCollectionDialogOpen(true)}
     >
-      <TaskList key={refreshKey} onEditTask={handleEditTask} />
+      <TaskList
+        key={taskListKey}
+        onEditTask={handleEditTask}
+        selectedCollectionId={selectedCollectionId}
+      />
       
       {/* Floating add button for mobile - positioned above bottom nav */}
       <Button

@@ -1,43 +1,40 @@
-import { useState, useCallback } from 'react';
-import { databases, DATABASE_ID, TABLES } from '@/lib/appwrite';
+import { useState, useCallback, useMemo } from 'react';
 import { Task } from '@/types/task';
 import { useAuth } from '@/contexts/AuthContext';
-import { Query } from 'appwrite';
+import { TaskService, CreateTaskData as ServiceCreateTaskData } from '@/lib/services';
+import { TaskRepository, TaskCollectionRepository } from '@/lib/repositories';
 
-interface CreateTaskData {
-  title: string;
-  description?: string;
-  estimated_time: number;
-  deadline: string;
-  tags?: string;
+// Re-export for backward compatibility
+export interface CreateTaskData extends Omit<ServiceCreateTaskData, 'state'> {
   state: 'new' | 'done';
 }
 
+/**
+ * Hook for task operations
+ * Now uses TaskService for business logic (3-layer architecture)
+ */
 export function useTaskOperations() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
 
+  // Initialize service layer (only once per hook instance)
+  const taskService = useMemo(() => {
+    const taskRepo = new TaskRepository();
+    const taskCollectionRepo = new TaskCollectionRepository();
+    return new TaskService(taskRepo, taskCollectionRepo);
+  }, []);
+
   const fetchTasks = useCallback(async (): Promise<Task[]> => {
     try {
       setLoading(true);
       setError(null);
-      
+
       if (!user) {
         throw new Error('User not authenticated');
       }
-      
-      const response = await databases.listDocuments(
-        DATABASE_ID,
-        TABLES.TASKS,
-        [
-          Query.equal('user_id', user.$id),
-          Query.equal('state', 'new'),
-          Query.orderAsc('global_order')
-        ]
-      );
-      
-      return response.documents as unknown as Task[];
+
+      return await taskService.getUserTasks(user.$id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch tasks';
       setError(errorMessage);
@@ -45,44 +42,41 @@ export function useTaskOperations() {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, taskService]);
+
+  const fetchTasksByCollection = useCallback(async (collectionId: string): Promise<Task[]> => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+
+      return await taskService.getTasksByCollection(collectionId, user.$id);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch tasks';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, [user, taskService]);
 
   const createTask = useCallback(async (taskData: CreateTaskData): Promise<Task> => {
     try {
       setLoading(true);
       setError(null);
-      
+
       if (!user) {
         throw new Error('User not authenticated');
       }
-      
-      // Get the current highest order value to append to the end
-      const existingTasks = await databases.listDocuments(
-        DATABASE_ID,
-        TABLES.TASKS,
-        [
-          Query.equal('user_id', user.$id),
-          Query.equal('state', 'new'),
-          Query.orderDesc('global_order'),
-          Query.limit(1)
-        ]
-      );
-      
-      const nextOrder = existingTasks.documents.length > 0 
-        ? ((existingTasks.documents[0] as unknown as Task).global_order || 0) + 1 
-        : 0;
-      
-      const response = await databases.createDocument(
-        DATABASE_ID,
-        TABLES.TASKS,
-        'unique()',
-        {
-          ...taskData,
-          user_id: user.$id,
-          global_order: nextOrder
-        }
-      );
-      return response as unknown as Task;
+
+      // Remove state from taskData as service handles it
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { state, ...serviceData } = taskData;
+
+      return await taskService.createTask(serviceData, user.$id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create task';
       setError(errorMessage);
@@ -90,19 +84,14 @@ export function useTaskOperations() {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, taskService]);
 
   const updateTask = useCallback(async (taskId: string, updates: Partial<Task>): Promise<Task> => {
     try {
       setLoading(true);
       setError(null);
-      const response = await databases.updateDocument(
-        DATABASE_ID,
-        TABLES.TASKS,
-        taskId,
-        updates
-      );
-      return response as unknown as Task;
+
+      return await taskService.updateTask(taskId, updates);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to update task';
       setError(errorMessage);
@@ -110,16 +99,28 @@ export function useTaskOperations() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [taskService]);
 
   const markTaskAsDone = useCallback(async (taskId: string): Promise<void> => {
-    await updateTask(taskId, { state: 'done' });
-  }, [updateTask]);
+    try {
+      setLoading(true);
+      setError(null);
+
+      await taskService.markTaskAsDone(taskId);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to mark task as done';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, [taskService]);
 
   return {
     loading,
     error,
     fetchTasks,
+    fetchTasksByCollection,
     createTask,
     updateTask,
     markTaskAsDone
