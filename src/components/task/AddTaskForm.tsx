@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Plus } from 'lucide-react';
 import { TagDisplay } from '@/components/tags';
+import { CollectionSelector } from '@/components/task/CollectionSelector';
 import {
   Dialog,
   DialogContent,
@@ -26,6 +27,7 @@ interface AddTaskFormProps {
 
 export function AddTaskForm({ open, onOpenChange, onTaskAdded, backlogCollectionId }: AddTaskFormProps) {
   const [loading, setLoading] = useState(false);
+  const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
   const { createTask } = useTaskOperations();
   const { addTaskToCollection } = useCollections();
   const {
@@ -69,8 +71,16 @@ export function AddTaskForm({ open, onOpenChange, onTaskAdded, backlogCollection
         await addTaskToCollection(newTask.$id, backlogCollectionId);
       }
 
+      // Add task to selected collections
+      for (const collectionId of selectedCollections) {
+        if (collectionId !== backlogCollectionId) {
+          await addTaskToCollection(newTask.$id, collectionId);
+        }
+      }
+
       // Reset form and close dialog
       resetForm();
+      setSelectedCollections([]);
       onOpenChange(false);
       onTaskAdded();
 
@@ -167,7 +177,7 @@ export function AddTaskForm({ open, onOpenChange, onTaskAdded, backlogCollection
             {/* Display added tags */}
             {tagList.length > 0 && (
               <div className="mt-2">
-                <TagDisplay 
+                <TagDisplay
                   tags={tagList.join(',')}
                   variant="editable"
                   onRemoveTag={removeTag}
@@ -175,7 +185,16 @@ export function AddTaskForm({ open, onOpenChange, onTaskAdded, backlogCollection
               </div>
             )}
           </div>
-          
+
+          <div className="space-y-1.5">
+            <Label className="text-sm font-medium">Collections</Label>
+            <CollectionSelector
+              value={selectedCollections}
+              onChange={setSelectedCollections}
+              placeholder="Select collections"
+            />
+          </div>
+
           <div className="flex flex-col sm:flex-row justify-end gap-2 pt-4">
             <Button
               type="button"

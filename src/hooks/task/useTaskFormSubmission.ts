@@ -11,9 +11,10 @@ interface UseTaskFormSubmissionOptions {
   onClose: () => void;
   editingTask?: Task | null;
   backlogCollectionId?: string;
+  selectedCollections?: string[];
 }
 
-export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, backlogCollectionId }: UseTaskFormSubmissionOptions) {
+export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, backlogCollectionId, selectedCollections = [] }: UseTaskFormSubmissionOptions) {
   const [loading, setLoading] = useState(false);
   const { createTask, updateTask } = useTaskOperations();
   const { addTaskToCollection } = useCollections();
@@ -24,7 +25,7 @@ export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, backl
     if (e) {
       e.preventDefault();
     }
-    
+
     const validation = validateForm();
     if (!validation.isValid) {
       alert(validation.error);
@@ -33,7 +34,7 @@ export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, backl
 
     try {
       setLoading(true);
-      
+
       if (editingTask) {
         // Update existing task
         const taskData = getFormDataForSubmit();
@@ -47,13 +48,20 @@ export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, backl
         if (backlogCollectionId) {
           await addTaskToCollection(newTask.$id, backlogCollectionId);
         }
+
+        // Add task to selected collections
+        for (const collectionId of selectedCollections) {
+          if (collectionId !== backlogCollectionId) {
+            await addTaskToCollection(newTask.$id, collectionId);
+          }
+        }
       }
 
       // Reset form and close
       resetForm();
       onClose();
       onTaskAdded();
-      
+
     } catch (error) {
       console.error('Error saving task:', error);
       alert(`Failed to ${editingTask ? 'update' : 'create'} task. Please try again.`);

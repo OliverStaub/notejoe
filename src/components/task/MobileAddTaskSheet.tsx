@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTaskFormSubmission } from '@/hooks';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { DateSelector } from '@/components/DateSelector';
 import { TimeSelector } from '@/components/TimeSelector';
 import { TagSelector } from './TagSelector';
+import { CollectionSelector } from './CollectionSelector';
 import { Task } from '@/types/task';
 import {
   Sheet,
@@ -24,6 +25,8 @@ interface MobileAddTaskSheetProps {
 }
 
 export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTask, backlogCollectionId }: MobileAddTaskSheetProps) {
+  const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
+
   const {
     formData,
     tagList,
@@ -40,12 +43,14 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
     onClose: () => onOpenChange(false),
     editingTask,
     backlogCollectionId,
+    selectedCollections,
   });
 
   // Reset form when sheet opens for new task creation
   useEffect(() => {
     if (open && !editingTask) {
       resetForm();
+      setSelectedCollections([]);
     }
   }, [open, editingTask, resetForm]);
 
@@ -90,7 +95,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
           </div>
           
           {/* Date and time selectors */}
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <DateSelector
               value={formData.deadline}
               onChange={(value) => updateFormField('deadline', value)}
@@ -105,6 +110,11 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
               value={tagList}
               onChange={setTagList}
               placeholder="Tags"
+            />
+            <CollectionSelector
+              value={selectedCollections}
+              onChange={setSelectedCollections}
+              placeholder="Collections"
             />
           </div>
 

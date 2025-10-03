@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTaskFormSubmission } from '@/hooks';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DateSelector } from '@/components/DateSelector';
 import { TimeSelector } from '@/components/TimeSelector';
 import { TagSelector } from './TagSelector';
+import { CollectionSelector } from './CollectionSelector';
 import { Task } from '@/types/task';
 
 interface AddTaskPopupProps {
@@ -19,6 +20,8 @@ interface AddTaskPopupProps {
 }
 
 export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask, backlogCollectionId }: AddTaskPopupProps) {
+  const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
+
   const {
     formData,
     tagList,
@@ -35,12 +38,14 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask, bac
     onClose: () => onOpenChange(false),
     editingTask,
     backlogCollectionId,
+    selectedCollections,
   });
 
   // Reset form when dialog opens for new task creation
   useEffect(() => {
     if (open && !editingTask) {
       resetForm();
+      setSelectedCollections([]);
     }
   }, [open, editingTask, resetForm]);
 
@@ -69,7 +74,7 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask, bac
           </div>
 
           {/* Quick action buttons */}
-          <div className="flex items-center gap-1 pt-2">
+          <div className="flex items-center gap-1 pt-2 flex-wrap">
             <DateSelector
               value={formData.deadline}
               onChange={(value) => updateFormField('deadline', value)}
@@ -84,6 +89,11 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask, bac
               value={tagList}
               onChange={setTagList}
               placeholder="Tags"
+            />
+            <CollectionSelector
+              value={selectedCollections}
+              onChange={setSelectedCollections}
+              placeholder="Collections"
             />
           </div>
 
