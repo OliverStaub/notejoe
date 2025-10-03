@@ -15,9 +15,10 @@ interface AddTaskPopupProps {
   onOpenChange: (open: boolean) => void;
   onTaskAdded: () => void;
   editingTask?: Task | null;
+  backlogCollectionId?: string;
 }
 
-export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask }: AddTaskPopupProps) {
+export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask, backlogCollectionId }: AddTaskPopupProps) {
   const {
     formData,
     tagList,
@@ -33,6 +34,7 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask }: A
     onTaskAdded,
     onClose: () => onOpenChange(false),
     editingTask,
+    backlogCollectionId,
   });
 
   // Reset form when dialog opens for new task creation

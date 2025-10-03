@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTaskOperations, useTaskForm } from '@/hooks';
+import { useCollections } from '@/hooks/useCollections';
 import { DateTimePicker } from '@/components/DateTimePicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,11 +21,13 @@ interface AddTaskFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onTaskAdded: () => void;
+  backlogCollectionId?: string;
 }
 
-export function AddTaskForm({ open, onOpenChange, onTaskAdded }: AddTaskFormProps) {
+export function AddTaskForm({ open, onOpenChange, onTaskAdded, backlogCollectionId }: AddTaskFormProps) {
   const [loading, setLoading] = useState(false);
   const { createTask } = useTaskOperations();
+  const { addTaskToCollection } = useCollections();
   const {
     formData,
     currentTag,
@@ -59,13 +62,18 @@ export function AddTaskForm({ open, onOpenChange, onTaskAdded }: AddTaskFormProp
     try {
       setLoading(true);
       const taskData = getFormDataForSubmit();
-      await createTask(taskData);
+      const newTask = await createTask(taskData);
+
+      // Add task to Backlog collection
+      if (backlogCollectionId) {
+        await addTaskToCollection(newTask.$id, backlogCollectionId);
+      }
 
       // Reset form and close dialog
       resetForm();
       onOpenChange(false);
       onTaskAdded();
-      
+
     } catch (error) {
       console.error('Error creating task:', error);
       alert('Failed to create task. Please try again.');

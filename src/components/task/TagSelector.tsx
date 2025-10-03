@@ -3,6 +3,7 @@ import { Tag, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Task } from '@/types/task';
 import { getTagColor, parseTagsString } from '../tags/tag-utils';
 import { databases, DATABASE_ID, COLLECTIONS } from '@/lib/appwrite';
@@ -29,7 +30,7 @@ export function TagSelector({ value, onChange, placeholder = 'Tags' }: TagSelect
       const response = await databases.listDocuments(
         DATABASE_ID,
         COLLECTIONS.TASKS,
-        [Query.equal('userId', user.$id)]
+        [Query.equal('user_id', user.$id)]
       );
 
       // Extract unique tags from all tasks
@@ -106,15 +107,15 @@ export function TagSelector({ value, onChange, placeholder = 'Tags' }: TagSelect
           {getDisplayText()}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0" align="start" side="bottom">
-        <div className="p-4 space-y-3">
+      <PopoverContent className="w-80 p-4" align="start" side="bottom">
+        <div className="space-y-3">
           {/* Selected tags */}
           {value.length > 0 && (
             <div className="space-y-2">
-              <div className="text-sm font-medium text-foreground">Selected tags</div>
+              <div className="text-sm font-medium">Selected tags</div>
               <div className="flex flex-wrap gap-1.5">
                 {value.map((tag) => (
-                  <span 
+                  <span
                     key={tag}
                     className={`px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1 ${
                       getTagColor(tag)
@@ -138,32 +139,34 @@ export function TagSelector({ value, onChange, placeholder = 'Tags' }: TagSelect
           {availableTags.length > 0 && (
             <div className="space-y-2">
               {value.length > 0 && <div className="border-t pt-3" />}
-              <div className="text-sm font-medium text-foreground">Existing tags</div>
-              <div className="space-y-1 max-h-32 overflow-y-auto">
-                {availableTags.map((tag) => (
-                  <Button
-                    key={tag}
-                    variant="ghost"
-                    onClick={() => handleToggleTag(tag)}
-                    className="w-full justify-start text-sm font-normal h-8 px-2"
-                  >
-                    <span 
-                      className={`px-2 py-1 rounded-md text-xs font-medium mr-2 ${
-                        getTagColor(tag)
-                      }`}
+              <div className="text-sm font-medium">Existing tags</div>
+              <ScrollArea className="h-32">
+                <div className="space-y-1">
+                  {availableTags.map((tag) => (
+                    <Button
+                      key={tag}
+                      variant="ghost"
+                      onClick={() => handleToggleTag(tag)}
+                      className="w-full justify-start text-sm font-normal h-8 px-2"
                     >
-                      {tag}
-                    </span>
-                  </Button>
-                ))}
-              </div>
+                      <span
+                        className={`px-2 py-1 rounded-md text-xs font-medium mr-2 ${
+                          getTagColor(tag)
+                        }`}
+                      >
+                        {tag}
+                      </span>
+                    </Button>
+                  ))}
+                </div>
+              </ScrollArea>
             </div>
           )}
 
           {/* Add new tag */}
           <div className="space-y-2">
             {(value.length > 0 || availableTags.length > 0) && <div className="border-t pt-3" />}
-            <div className="text-sm font-medium text-foreground">Add new tag</div>
+            <div className="text-sm font-medium">Add new tag</div>
             <div className="flex gap-2">
               <Input
                 value={newTagInput}
@@ -172,8 +175,8 @@ export function TagSelector({ value, onChange, placeholder = 'Tags' }: TagSelect
                 placeholder="Type tag name..."
                 className="text-sm"
               />
-              <Button 
-                variant="ghost" 
+              <Button
+                variant="ghost"
                 size="icon"
                 onClick={handleAddNewTag}
                 disabled={!newTagInput.trim()}

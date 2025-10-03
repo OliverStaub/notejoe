@@ -25,6 +25,7 @@ export default function TasksPage() {
   const [selectedCollectionId, setSelectedCollectionId] = useState<string>();
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
   const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
+  const [backlogCollectionId, setBacklogCollectionId] = useState<string>();
   const { fetchCollections } = useCollections();
 
   // Load collections and auto-select backlog
@@ -36,11 +37,14 @@ export default function TasksPage() {
       try {
         const cols = await fetchCollections();
         setCollections(cols);
-        
-        // Auto-select backlog collection if no collection is selected
-        if (!selectedCollectionId) {
-          const backlogCollection = cols.find(c => c.collection_key === 'backlog');
-          if (backlogCollection) {
+
+        // Find and store backlog collection
+        const backlogCollection = cols.find(c => c.collection_key === 'backlog');
+        if (backlogCollection) {
+          setBacklogCollectionId(backlogCollection.$id);
+
+          // Auto-select backlog collection if no collection is selected
+          if (!selectedCollectionId) {
             setSelectedCollectionId(backlogCollection.$id);
           }
         }
@@ -130,10 +134,11 @@ export default function TasksPage() {
         }}
         onTaskAdded={handleTaskAdded}
         editingTask={editingTask}
+        backlogCollectionId={backlogCollectionId}
       />
-      
+
       {/* Desktop popup */}
-      <AddTaskPopup 
+      <AddTaskPopup
         open={isAddTaskPopupOpen}
         onOpenChange={(open) => {
           setIsAddTaskPopupOpen(open);
@@ -141,6 +146,7 @@ export default function TasksPage() {
         }}
         onTaskAdded={handleTaskAdded}
         editingTask={editingTask}
+        backlogCollectionId={backlogCollectionId}
       />
       
       {/* Collection Dialog */}

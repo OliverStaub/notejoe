@@ -20,9 +20,10 @@ interface MobileAddTaskSheetProps {
   onOpenChange: (open: boolean) => void;
   onTaskAdded: () => void;
   editingTask?: Task | null;
+  backlogCollectionId?: string;
 }
 
-export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTask }: MobileAddTaskSheetProps) {
+export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTask, backlogCollectionId }: MobileAddTaskSheetProps) {
   const {
     formData,
     tagList,
@@ -38,6 +39,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
     onTaskAdded,
     onClose: () => onOpenChange(false),
     editingTask,
+    backlogCollectionId,
   });
 
   // Reset form when sheet opens for new task creation

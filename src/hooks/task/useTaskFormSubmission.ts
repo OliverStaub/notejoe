@@ -3,17 +3,20 @@
 import { useState } from 'react';
 import { useTaskOperations } from './useTaskOperations';
 import { useTaskForm } from './useTaskForm';
+import { useCollections } from '../useCollections';
 import { Task } from '@/types/task';
 
 interface UseTaskFormSubmissionOptions {
   onTaskAdded: () => void;
   onClose: () => void;
   editingTask?: Task | null;
+  backlogCollectionId?: string;
 }
 
-export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask }: UseTaskFormSubmissionOptions) {
+export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, backlogCollectionId }: UseTaskFormSubmissionOptions) {
   const [loading, setLoading] = useState(false);
   const { createTask, updateTask } = useTaskOperations();
+  const { addTaskToCollection } = useCollections();
   const taskForm = useTaskForm(editingTask);
   const { validateForm, getFormDataForSubmit, resetForm } = taskForm;
 
@@ -38,7 +41,12 @@ export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask }: Use
       } else {
         // Create new task
         const taskData = getFormDataForSubmit();
-        await createTask(taskData);
+        const newTask = await createTask(taskData);
+
+        // Add task to Backlog collection
+        if (backlogCollectionId) {
+          await addTaskToCollection(newTask.$id, backlogCollectionId);
+        }
       }
 
       // Reset form and close

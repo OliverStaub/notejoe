@@ -13,6 +13,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Minimal changes: Add minimum needed to make it work
 - User interaction required: No complex automatic workflows
 
+## Screenshot Testing Tool
+
+When debugging web apps, use the screenshot tool at ./app-screenshot-tester/:
+
+- Capture: `npm run capture -- <URL>`
+- Analyze: `npm run analyze -- ../.claude-screenshots/<project>/<capture-id>`
+- Test with auto-start: `npm run test-app -- --start-command "npm run dev" --url <URL>`
+- View screenshots: Use Read tool on PNG files in .claude-screenshots/
+
+Example: `npm run capture -- http://localhost:3000 --duration 3000`
+
 ## Tech Stack
 
 - Next.js (App Router)

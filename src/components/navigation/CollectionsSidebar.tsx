@@ -80,6 +80,7 @@ function CollectionItem({
           isSelected && "bg-accent text-accent-foreground",
           level > 0 && "ml-4"
         )}
+        onClick={() => onSelect(collection.$id)}
       >
         {/* Expand/Collapse button */}
         {hasChildren && (
@@ -100,12 +101,9 @@ function CollectionItem({
           </Button>
         )}
         {!hasChildren && <div className="w-4" />}
-        
+
         {/* Collection name and icon */}
-        <div
-          className="flex items-center gap-2 flex-1"
-          onClick={() => onSelect(collection.$id)}
-        >
+        <div className="flex items-center gap-2 flex-1">
           <IconComponent className="h-4 w-4" />
           <span className="truncate">{collection.name}</span>
         </div>
