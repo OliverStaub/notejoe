@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTaskFormSubmission } from '@/hooks';
+import { useCollections } from '@/hooks/useCollections';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { DateSelector } from '@/components/DateSelector';
@@ -20,10 +21,12 @@ interface MobileAddTaskSheetProps {
   onTaskAdded: () => void;
   editingTask?: Task | null;
   backlogCollectionId?: string;
+  currentCollectionId?: string;
 }
 
-export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTask, backlogCollectionId }: MobileAddTaskSheetProps) {
+export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTask, backlogCollectionId, currentCollectionId }: MobileAddTaskSheetProps) {
   const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
+  const { getTaskCollections } = useCollections();
 
   const {
     formData,
@@ -44,13 +47,33 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
     selectedCollections,
   });
 
-  // Reset form when sheet opens for new task creation
+  // Load collections when editing a task
+  useEffect(() => {
+    const loadTaskCollections = async () => {
+      if (open && editingTask) {
+        try {
+          const collections = await getTaskCollections(editingTask.$id);
+          setSelectedCollections(collections);
+        } catch (error) {
+          console.error('Failed to load task collections:', error);
+        }
+      }
+    };
+    loadTaskCollections();
+  }, [open, editingTask, getTaskCollections]);
+
+  // Reset form and preselect current collection for new tasks
   useEffect(() => {
     if (open && !editingTask) {
       resetForm();
-      setSelectedCollections([]);
+      // Preselect the current collection
+      if (currentCollectionId) {
+        setSelectedCollections([currentCollectionId]);
+      } else {
+        setSelectedCollections([]);
+      }
     }
-  }, [open, editingTask, resetForm]);
+  }, [open, editingTask, resetForm, currentCollectionId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     await baseHandleSubmit(e);
@@ -85,7 +108,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
           />
           
           {/* Date and time selectors */}
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex items-start gap-2 flex-wrap">
             <DateSelector
               value={formData.deadline}
               onChange={(value) => updateFormField('deadline', value)}

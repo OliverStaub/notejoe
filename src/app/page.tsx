@@ -13,7 +13,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Task } from '@/types/task';
 import { KEYBOARD_SHORTCUTS, UI_CONSTANTS } from '@/lib/constants';
 import { CollectionDialog } from '@/components/collections/CollectionDialog';
-import { CollectionWithChildren } from '@/types/collection';
+import { DeleteCollectionDialog } from '@/components/collections/DeleteCollectionDialog';
+import { CollectionWithChildren, Collection } from '@/types/collection';
 import { useCollections } from '@/hooks/useCollections';
 
 export default function TasksPage() {
@@ -24,16 +25,19 @@ export default function TasksPage() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [selectedCollectionId, setSelectedCollectionId] = useState<string>();
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [collectionToDelete, setCollectionToDelete] = useState<Collection | null>(null);
+  const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
   const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
   const [backlogCollectionId, setBacklogCollectionId] = useState<string>();
-  const { fetchCollections } = useCollections();
+  const { fetchCollections, deleteCollectionWithTasks } = useCollections();
 
-  // Load collections and auto-select backlog
+  // Load collections and auto-select this sprint
   useEffect(() => {
     const loadCollections = async () => {
       // Wait for user to be authenticated
       if (!user) return;
-      
+
       try {
         const cols = await fetchCollections();
         setCollections(cols);
@@ -42,9 +46,14 @@ export default function TasksPage() {
         const backlogCollection = cols.find(c => c.collection_key === 'backlog');
         if (backlogCollection) {
           setBacklogCollectionId(backlogCollection.$id);
+        }
 
-          // Auto-select backlog collection if no collection is selected
-          if (!selectedCollectionId) {
+        // Auto-select This Sprint collection if no collection is selected
+        if (!selectedCollectionId) {
+          const sprintCollection = cols.find(c => c.collection_key === 'this_sprint');
+          if (sprintCollection) {
+            setSelectedCollectionId(sprintCollection.$id);
+          } else if (backlogCollection) {
             setSelectedCollectionId(backlogCollection.$id);
           }
         }
@@ -84,6 +93,7 @@ export default function TasksPage() {
     try {
       const cols = await fetchCollections();
       setCollections(cols);
+      setEditingCollection(null); // Reset editing state
     } catch (error) {
       console.error('Failed to reload collections:', error);
     }
@@ -99,6 +109,46 @@ export default function TasksPage() {
     }
   };
 
+  const handleEditCollectionClick = (collection: Collection) => {
+    setEditingCollection(collection);
+    setIsCollectionDialogOpen(true);
+  };
+
+  const handleDeleteCollectionClick = (collection: Collection) => {
+    setCollectionToDelete(collection);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async (moveToBacklog: boolean) => {
+    if (!collectionToDelete) return;
+
+    try {
+      await deleteCollectionWithTasks(collectionToDelete.$id, moveToBacklog);
+
+      // Reload collections
+      const cols = await fetchCollections();
+      setCollections(cols);
+
+      // If the deleted collection was selected, select the first collection
+      if (selectedCollectionId === collectionToDelete.$id) {
+        const sprintCollection = cols.find(c => c.collection_key === 'this_sprint');
+        if (sprintCollection) {
+          setSelectedCollectionId(sprintCollection.$id);
+        } else if (cols.length > 0) {
+          setSelectedCollectionId(cols[0].$id);
+        } else {
+          setSelectedCollectionId(undefined);
+        }
+      }
+
+      // Reload tasks
+      setTaskListKey(prev => prev + 1);
+    } catch (error) {
+      console.error('Failed to delete collection:', error);
+      alert(error instanceof Error ? error.message : 'Failed to delete collection');
+    }
+  };
+
   const welcomeMessage = user ? `Welcome back, ${user.name || user.email}!` : undefined;
 
   return (
@@ -108,7 +158,12 @@ export default function TasksPage() {
       onAddTaskClick={() => setIsAddTaskPopupOpen(true)}
       selectedCollectionId={selectedCollectionId}
       onCollectionSelect={setSelectedCollectionId}
-      onAddCollection={() => setIsCollectionDialogOpen(true)}
+      onAddCollection={() => {
+        setEditingCollection(null);
+        setIsCollectionDialogOpen(true);
+      }}
+      onEditCollection={handleEditCollectionClick}
+      onDeleteCollection={handleDeleteCollectionClick}
     >
       <TaskList
         key={taskListKey}
@@ -116,9 +171,9 @@ export default function TasksPage() {
         selectedCollectionId={selectedCollectionId}
       />
       
-      {/* Floating add button for mobile - positioned above bottom nav */}
+      {/* Floating add button for mobile */}
       <Button
-        className="md:hidden fixed bottom-20 right-4 w-14 h-14 rounded-full shadow-lg z-10"
+        className="md:hidden fixed bottom-4 right-4 w-14 h-14 rounded-full shadow-lg z-10"
         size="icon"
         onClick={() => setIsMobileSheetOpen(true)}
       >
@@ -135,6 +190,7 @@ export default function TasksPage() {
         onTaskAdded={handleTaskAdded}
         editingTask={editingTask}
         backlogCollectionId={backlogCollectionId}
+        currentCollectionId={selectedCollectionId}
       />
 
       {/* Desktop popup */}
@@ -147,14 +203,27 @@ export default function TasksPage() {
         onTaskAdded={handleTaskAdded}
         editingTask={editingTask}
         backlogCollectionId={backlogCollectionId}
+        currentCollectionId={selectedCollectionId}
       />
       
       {/* Collection Dialog */}
       <CollectionDialog
         open={isCollectionDialogOpen}
-        onOpenChange={setIsCollectionDialogOpen}
+        onOpenChange={(open) => {
+          setIsCollectionDialogOpen(open);
+          if (!open) setEditingCollection(null); // Reset when closing
+        }}
+        collection={editingCollection || undefined}
         collections={collections}
         onSuccess={handleCollectionDialogSuccess}
+      />
+
+      {/* Delete Collection Dialog */}
+      <DeleteCollectionDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        collection={collectionToDelete}
+        onConfirmDelete={handleConfirmDelete}
       />
     </AuthenticatedLayout>
   );

@@ -1,11 +1,12 @@
 'use client';
 
 import { ReactNode } from 'react';
-import { Sidebar, CollectionsSidebar, BottomNav } from '@/components/navigation';
+import { Sidebar, CollectionsSidebar } from '@/components/navigation';
 import { LoginForm } from '@/components/LoginForm';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { Collection } from '@/types/collection';
 
 interface AuthenticatedLayoutProps {
   children: ReactNode;
@@ -16,6 +17,8 @@ interface AuthenticatedLayoutProps {
   selectedCollectionId?: string;
   onCollectionSelect?: (collectionId: string) => void;
   onAddCollection?: () => void;
+  onEditCollection?: (collection: Collection) => void;
+  onDeleteCollection?: (collection: Collection) => void;
 }
 
 /**
@@ -30,6 +33,8 @@ export function AuthenticatedLayout({
   selectedCollectionId,
   onCollectionSelect,
   onAddCollection,
+  onEditCollection,
+  onDeleteCollection,
 }: AuthenticatedLayoutProps) {
   const { user, loading, logout } = useAuth();
   
@@ -58,6 +63,8 @@ export function AuthenticatedLayout({
           selectedCollectionId={selectedCollectionId}
           onCollectionSelect={onCollectionSelect!}
           onAddCollection={onAddCollection}
+          onEditCollection={onEditCollection}
+          onDeleteCollection={onDeleteCollection}
           onAddTaskClick={onAddTaskClick}
         />
       ) : (
@@ -91,16 +98,13 @@ export function AuthenticatedLayout({
           </div>
         </div>
         
-        {/* Scrollable content area - add padding bottom on mobile for bottom nav */}
-        <div className="flex-1 overflow-y-auto pb-16 md:pb-0">
+        {/* Scrollable content area */}
+        <div className="flex-1 overflow-y-auto">
           <div className="container mx-auto px-3 py-4 max-w-2xl md:max-w-4xl">
             {children}
           </div>
         </div>
       </div>
-      
-      {/* Bottom navigation for mobile */}
-      <BottomNav />
     </div>
   );
 }

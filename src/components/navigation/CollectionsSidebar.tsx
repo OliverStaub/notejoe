@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,14 +26,13 @@ import {
 import { useCollections } from '@/hooks/useCollections';
 import { Collection, CollectionWithChildren } from '@/types/collection';
 import { cn } from '@/lib/utils';
-import { usePathname } from 'next/navigation';
-import Link from 'next/link';
-import { NAV_ITEMS, isActiveRoute } from '@/lib/navigation';
 
 interface CollectionsSidebarProps {
   selectedCollectionId?: string;
   onCollectionSelect: (collectionId: string) => void;
   onAddCollection?: () => void;
+  onEditCollection?: (collection: Collection) => void;
+  onDeleteCollection?: (collection: Collection) => void;
   className?: string;
   onAddTaskClick?: () => void;
 }
@@ -163,12 +162,13 @@ export function CollectionsSidebar({
   selectedCollectionId,
   onCollectionSelect,
   onAddCollection,
+  onEditCollection,
+  onDeleteCollection,
   className,
   onAddTaskClick
 }: CollectionsSidebarProps) {
   const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
   const [expandedCollections, setExpandedCollections] = useState<Set<string>>(new Set());
-  const pathname = usePathname();
   const { 
     fetchCollections, 
     updateCollection,
@@ -197,9 +197,9 @@ export function CollectionsSidebar({
       
       // Select the first collection if none selected
       if (!selectedCollectionId && cols.length > 0) {
-        // Try to select "Today" by default, otherwise select first
-        const todayCollection = cols.find(c => c.collection_key === 'today');
-        onCollectionSelect(todayCollection ? todayCollection.$id : cols[0].$id);
+        // Try to select "This Sprint" by default, otherwise select first
+        const sprintCollection = cols.find(c => c.collection_key === 'this_sprint');
+        onCollectionSelect(sprintCollection ? sprintCollection.$id : cols[0].$id);
       }
     } catch (error) {
       console.error('Failed to load collections:', error);
@@ -257,19 +257,11 @@ export function CollectionsSidebar({
   };
   
   const handleEditCollection = (collection: Collection) => {
-    // TODO: Open edit dialog
-    console.log('Edit collection:', collection);
+    onEditCollection?.(collection);
   };
-  
-  const handleDeleteCollection = async (collection: Collection) => {
-    if (confirm(`Are you sure you want to delete "${collection.name}"?`)) {
-      try {
-        await deleteCollection(collection.$id);
-        await loadCollections();
-      } catch (error) {
-        alert(`Failed to delete collection: ${error}`);
-      }
-    }
+
+  const handleDeleteCollection = (collection: Collection) => {
+    onDeleteCollection?.(collection);
   };
   
   const sidebarContent = (
@@ -319,26 +311,6 @@ export function CollectionsSidebar({
           ))}
         </div>
       </ScrollArea>
-      
-      {/* Navigation */}
-      <nav className="p-2 border-t">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = isActiveRoute(pathname, item.href);
-          
-          return (
-            <Link key={item.id} href={item.href}>
-              <Button
-                variant={isActive ? 'secondary' : 'ghost'}
-                className="w-full justify-start gap-2"
-              >
-                <Icon className="h-4 w-4" />
-                {item.label}
-              </Button>
-            </Link>
-          );
-        })}
-      </nav>
     </div>
   );
   
@@ -355,6 +327,7 @@ export function CollectionsSidebar({
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="w-72 p-0">
+        <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
         {sidebarContent}
       </SheetContent>
     </Sheet>

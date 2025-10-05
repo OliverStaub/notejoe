@@ -33,12 +33,16 @@ export function useTaskForm(initialTask?: Task | null) {
       });
       setTagList(initialTask.tags ? initialTask.tags.split(',') : []);
     } else {
-      // Reset form when not editing
+      // Reset form when not editing - set default deadline to one week from now
+      const oneWeekFromNow = new Date();
+      oneWeekFromNow.setDate(oneWeekFromNow.getDate() + 7);
+      const defaultDeadline = oneWeekFromNow.toISOString();
+
       setFormData({
         title: '',
         description: '',
         estimatedTime: '',
-        deadline: ''
+        deadline: defaultDeadline
       });
       setTagList([]);
     }
@@ -97,11 +101,16 @@ export function useTaskForm(initialTask?: Task | null) {
   }, []);
 
   const resetForm = useCallback(() => {
+    // Calculate one week from now
+    const oneWeekFromNow = new Date();
+    oneWeekFromNow.setDate(oneWeekFromNow.getDate() + 7);
+    const defaultDeadline = oneWeekFromNow.toISOString();
+
     setFormData({
       title: '',
       description: '',
       estimatedTime: '',
-      deadline: ''
+      deadline: defaultDeadline
     });
     setTagList([]);
     setCurrentTag('');

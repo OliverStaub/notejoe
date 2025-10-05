@@ -220,7 +220,6 @@
                     "array": false,
                     "elements": [
                         "backlog",
-                        "today",
                         "this_sprint"
                     ],
                     "format": "enum",

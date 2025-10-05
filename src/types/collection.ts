@@ -4,7 +4,7 @@ export interface Collection {
   user_id: string;
   parent_id?: string;
   collection_type: 'system' | 'user';
-  collection_key?: 'backlog' | 'today' | 'this_sprint';
+  collection_key?: 'backlog' | 'this_sprint';
   display_order: number;
   color?: string;
   icon?: string;

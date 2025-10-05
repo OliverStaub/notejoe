@@ -135,7 +135,7 @@ When making changes, follow the target architecture pattern. Services should be 
 
 - `name`, `color`, `icon`
 - `collection_type`: 'system' | 'user'
-- `collection_key`: 'backlog' | 'today' | 'this_sprint' (only for system collections)
+- `collection_key`: 'backlog' | 'this_sprint' (only for system collections)
 - `display_order` - sort order in sidebar
 - `parent_id` - for nested collections (1 level deep)
 - `is_expanded` - sidebar UI state
@@ -149,10 +149,12 @@ When making changes, follow the target architecture pattern. Services should be 
 
 ### Key Relationships
 
-1. Every task must be in the **Backlog** collection (collection_key='backlog')
-2. Tasks can be in multiple collections simultaneously
-3. System collections (Backlog, Today, This Sprint) cannot be deleted
+1. Tasks are only in the collections explicitly selected by the user
+2. Tasks can be in multiple collections simultaneously (including zero collections)
+3. System collections (Backlog, This Sprint) cannot be deleted
 4. Collections can have 1 level of nesting (parent_id)
+5. When creating a task, the currently active collection is preselected
+6. Default deadline for new tasks is set to one week from creation date
 
 ## Critical Patterns
 
@@ -167,11 +169,10 @@ When creating a task, calculate the next `global_order` by querying max order + 
 
 ### Collection Initialization
 
-New users get 3 system collections auto-created:
+New users get 2 system collections auto-created:
 
 - Backlog (order: 0, key: 'backlog')
-- Today (order: 1, key: 'today')
-- This Sprint (order: 2, key: 'this_sprint')
+- This Sprint (order: 1, key: 'this_sprint')
 
 User-created collections start at order: 10+
 

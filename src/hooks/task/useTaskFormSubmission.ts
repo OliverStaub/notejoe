@@ -17,7 +17,7 @@ interface UseTaskFormSubmissionOptions {
 export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, backlogCollectionId, selectedCollections = [] }: UseTaskFormSubmissionOptions) {
   const [loading, setLoading] = useState(false);
   const { createTask, updateTask } = useTaskOperations();
-  const { addTaskToCollection } = useCollections();
+  const { addTaskToCollection, syncTaskCollections } = useCollections();
   const taskForm = useTaskForm(editingTask);
   const { validateForm, getFormDataForSubmit, resetForm } = taskForm;
 
@@ -39,21 +39,17 @@ export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, backl
         // Update existing task
         const taskData = getFormDataForSubmit();
         await updateTask(editingTask.$id, taskData);
+
+        // Sync collections for the edited task
+        await syncTaskCollections(editingTask.$id, selectedCollections);
       } else {
         // Create new task
         const taskData = getFormDataForSubmit();
         const newTask = await createTask(taskData);
 
-        // Add task to Backlog collection
-        if (backlogCollectionId) {
-          await addTaskToCollection(newTask.$id, backlogCollectionId);
-        }
-
-        // Add task to selected collections
+        // Add task to selected collections only
         for (const collectionId of selectedCollections) {
-          if (collectionId !== backlogCollectionId) {
-            await addTaskToCollection(newTask.$id, collectionId);
-          }
+          await addTaskToCollection(newTask.$id, collectionId);
         }
       }
 

@@ -25,7 +25,7 @@ export function CollectionSelector({ value, onChange, placeholder = 'Collections
   const [collections, setCollections] = useState<Collection[]>([]);
   const { fetchCollections } = useCollections();
 
-  // Fetch collections when popover opens
+  // Fetch collections when component mounts or value changes
   const loadCollections = useCallback(async () => {
     try {
       const data = await fetchCollections();
@@ -43,6 +43,12 @@ export function CollectionSelector({ value, onChange, placeholder = 'Collections
     }
   }, [fetchCollections]);
 
+  // Load collections on mount and when value changes
+  useEffect(() => {
+    loadCollections();
+  }, [loadCollections]);
+
+  // Reload collections when popover opens to get latest data
   useEffect(() => {
     if (isOpen) {
       loadCollections();
@@ -114,7 +120,7 @@ export function CollectionSelector({ value, onChange, placeholder = 'Collections
                       <button
                         type="button"
                         onClick={() => handleRemoveCollection(collection.$id)}
-                        className="hover:bg-black/10 rounded-full p-0.5 transition-colors"
+                        className="hover:bg-black/10 dark:hover:bg-white/10 rounded-full p-0.5 transition-colors"
                       >
                         <X className="h-2.5 w-2.5" />
                       </button>

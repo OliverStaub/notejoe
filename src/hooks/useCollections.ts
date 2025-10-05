@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo } from 'react';
 import { Collection, TaskCollection, CollectionWithChildren } from '@/types/collection';
 import { useAuth } from '@/contexts/AuthContext';
 import { CollectionService, CreateCollectionData as ServiceCreateCollectionData } from '@/lib/services';
-import { CollectionRepository, TaskCollectionRepository } from '@/lib/repositories';
+import { CollectionRepository, TaskCollectionRepository, TaskRepository } from '@/lib/repositories';
 
 // Re-export for backward compatibility
 export type CreateCollectionData = ServiceCreateCollectionData;
@@ -20,7 +20,8 @@ export function useCollections() {
   const collectionService = useMemo(() => {
     const collectionRepo = new CollectionRepository();
     const taskCollectionRepo = new TaskCollectionRepository();
-    return new CollectionService(collectionRepo, taskCollectionRepo);
+    const taskRepo = new TaskRepository();
+    return new CollectionService(collectionRepo, taskCollectionRepo, taskRepo);
   }, []);
 
   /**
@@ -105,6 +106,31 @@ export function useCollections() {
       setLoading(false);
     }
   }, [collectionService]);
+
+  /**
+   * Delete a collection with task cleanup options
+   */
+  const deleteCollectionWithTasks = useCallback(async (
+    collectionId: string,
+    moveToBacklog: boolean
+  ): Promise<void> => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+
+      await collectionService.deleteCollectionWithTasks(collectionId, user.$id, moveToBacklog);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to delete collection';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, [user, collectionService]);
 
   /**
    * Add a task to a collection
@@ -203,6 +229,53 @@ export function useCollections() {
     }
   }, [user, collectionService]);
 
+  /**
+   * Get collections that a task belongs to
+   */
+  const getTaskCollections = useCallback(async (taskId: string): Promise<string[]> => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+
+      return await collectionService.getTaskCollections(taskId, user.$id);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to get task collections';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, [user, collectionService]);
+
+  /**
+   * Sync task collections during edit
+   */
+  const syncTaskCollections = useCallback(async (
+    taskId: string,
+    collectionIds: string[]
+  ): Promise<void> => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      if (!user) {
+        throw new Error('User not authenticated');
+      }
+
+      await collectionService.syncTaskCollections(taskId, collectionIds, user.$id);
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to sync task collections';
+      setError(errorMessage);
+      throw new Error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }, [user, collectionService]);
+
   return {
     loading,
     error,
@@ -210,9 +283,12 @@ export function useCollections() {
     createCollection,
     updateCollection,
     deleteCollection,
+    deleteCollectionWithTasks,
     addTaskToCollection,
     removeTaskFromCollection,
     reorderTasksInCollection,
-    initializeUserCollections
+    initializeUserCollections,
+    getTaskCollections,
+    syncTaskCollections
   };
 }

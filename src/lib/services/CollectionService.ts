@@ -1,6 +1,7 @@
 import { Collection, TaskCollection, CollectionWithChildren } from '@/types/collection';
 import { ICollectionRepository } from '../repositories/interfaces/ICollectionRepository';
 import { ITaskCollectionRepository } from '../repositories/interfaces/ITaskCollectionRepository';
+import { ITaskRepository } from '../repositories/interfaces/ITaskRepository';
 
 export interface CreateCollectionData {
   name: string;
@@ -16,7 +17,8 @@ export interface CreateCollectionData {
 export class CollectionService {
   constructor(
     private collectionRepo: ICollectionRepository,
-    private taskCollectionRepo: ITaskCollectionRepository
+    private taskCollectionRepo: ITaskCollectionRepository,
+    private taskRepo?: ITaskRepository
   ) {}
 
   /**
@@ -154,6 +156,74 @@ export class CollectionService {
   }
 
   /**
+   * Delete a collection with task cleanup options
+   * Business rules:
+   * - Cannot delete system collections
+   * - Cannot delete collections with subcollections
+   * - Tasks ONLY in this collection are either moved to Backlog or deleted
+   * - Tasks in multiple collections remain in their other collections
+   */
+  async deleteCollectionWithTasks(
+    collectionId: string,
+    userId: string,
+    moveToBacklog: boolean
+  ): Promise<void> {
+    // Get the collection to check if it's a system collection
+    const collection = await this.collectionRepo.findById(collectionId);
+
+    // Prevent deletion of system collections
+    if (collection.collection_type === 'system') {
+      throw new Error('Cannot delete system collections');
+    }
+
+    // Check if collection has subcollections
+    const subcollections = await this.collectionRepo.findByParentId(collectionId);
+    if (subcollections.length > 0) {
+      throw new Error('Cannot delete collection with subcollections. Delete subcollections first.');
+    }
+
+    // Get all tasks in this collection
+    const taskCollections = await this.taskCollectionRepo.findByCollectionId(collectionId, userId);
+    const taskIds = taskCollections.map(tc => tc.task_id);
+
+    // For each task, check if it's ONLY in this collection
+    for (const taskId of taskIds) {
+      const taskInCollections = await this.taskCollectionRepo.findByTaskId(taskId, userId);
+
+      // If task is ONLY in this collection
+      if (taskInCollections.length === 1) {
+        if (moveToBacklog) {
+          // Move to Backlog
+          const backlogCollection = await this.getBacklogCollection(userId);
+          // Remove from current collection
+          await this.taskCollectionRepo.delete(taskId, collectionId);
+          // Add to Backlog (if not already there)
+          try {
+            await this.addTaskToCollection(taskId, backlogCollection.$id, userId);
+          } catch (err) {
+            // Ignore if already in Backlog
+            if (err instanceof Error && !err.message.includes('already in this collection')) {
+              throw err;
+            }
+          }
+        } else {
+          // Delete the task entirely
+          if (this.taskRepo) {
+            await this.taskRepo.delete(taskId);
+            // This will also cascade delete task_collections entries
+          }
+        }
+      } else {
+        // Task is in multiple collections, just remove from this collection
+        await this.taskCollectionRepo.delete(taskId, collectionId);
+      }
+    }
+
+    // Delete the collection itself
+    await this.collectionRepo.delete(collectionId);
+  }
+
+  /**
    * Add a task to a collection
    * Business rules:
    * - Task cannot be added to same collection twice
@@ -186,19 +256,11 @@ export class CollectionService {
 
   /**
    * Remove a task from a collection
-   * Business rule: Cannot remove task from Backlog (it's the default)
    */
   async removeTaskFromCollection(
     taskId: string,
     collectionId: string
   ): Promise<void> {
-    // Get the collection to check if it's Backlog
-    const collection = await this.collectionRepo.findById(collectionId);
-
-    if (collection.collection_key === 'backlog') {
-      throw new Error('Cannot remove task from Backlog. Tasks must always be in Backlog.');
-    }
-
     await this.taskCollectionRepo.delete(taskId, collectionId);
   }
 
@@ -232,8 +294,53 @@ export class CollectionService {
   }
 
   /**
+   * Get collections that a task belongs to
+   */
+  async getTaskCollections(taskId: string, userId: string): Promise<string[]> {
+    const taskCollections = await this.taskCollectionRepo.findByTaskId(taskId, userId);
+    return taskCollections.map(tc => tc.collection_id);
+  }
+
+  /**
+   * Sync task collections - add to new collections, remove from old ones
+   */
+  async syncTaskCollections(
+    taskId: string,
+    newCollectionIds: string[],
+    userId: string
+  ): Promise<void> {
+    // Get current collections
+    const currentCollectionIds = await this.getTaskCollections(taskId, userId);
+
+    // Find collections to add (in new but not in current)
+    const toAdd = newCollectionIds.filter(id => !currentCollectionIds.includes(id));
+
+    // Find collections to remove (in current but not in new)
+    const toRemove = currentCollectionIds.filter(
+      id => !newCollectionIds.includes(id)
+    );
+
+    // Add to new collections
+    for (const collectionId of toAdd) {
+      try {
+        await this.addTaskToCollection(taskId, collectionId, userId);
+      } catch (err) {
+        // Ignore if already exists
+        if (err instanceof Error && !err.message.includes('already in this collection')) {
+          throw err;
+        }
+      }
+    }
+
+    // Remove from old collections
+    for (const collectionId of toRemove) {
+      await this.removeTaskFromCollection(taskId, collectionId);
+    }
+  }
+
+  /**
    * Initialize default collections for a new user
-   * Business rule: Create 3 system collections (Backlog, Today, This Sprint)
+   * Business rule: Create 2 system collections (Backlog, This Sprint)
    */
   async initializeUserCollections(userId: string): Promise<void> {
     // Check if user already has collections
@@ -245,8 +352,7 @@ export class CollectionService {
     // Create system collections
     const systemCollections = [
       { key: 'backlog' as const, name: 'Backlog', order: 0 },
-      { key: 'today' as const, name: 'Today', order: 1 },
-      { key: 'this_sprint' as const, name: 'This Sprint', order: 2 },
+      { key: 'this_sprint' as const, name: 'This Sprint', order: 1 },
     ];
 
     const createPromises = systemCollections.map(col =>
