@@ -29,8 +29,7 @@ export default function TasksPage() {
   const [collectionToDelete, setCollectionToDelete] = useState<Collection | null>(null);
   const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
   const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
-  const [backlogCollectionId, setBacklogCollectionId] = useState<string>();
-  const { fetchCollections, deleteCollectionWithTasks } = useCollections();
+  const { fetchCollections, deleteCollectionWithTasks, updateCollection } = useCollections();
 
   // Load collections and auto-select this sprint
   useEffect(() => {
@@ -42,15 +41,10 @@ export default function TasksPage() {
         const cols = await fetchCollections();
         setCollections(cols);
 
-        // Find and store backlog collection
-        const backlogCollection = cols.find(c => c.collection_key === 'backlog');
-        if (backlogCollection) {
-          setBacklogCollectionId(backlogCollection.$id);
-        }
-
         // Auto-select This Sprint collection if no collection is selected
         if (!selectedCollectionId) {
           const sprintCollection = cols.find(c => c.collection_key === 'this_sprint');
+          const backlogCollection = cols.find(c => c.collection_key === 'backlog');
           if (sprintCollection) {
             setSelectedCollectionId(sprintCollection.$id);
           } else if (backlogCollection) {
@@ -119,6 +113,20 @@ export default function TasksPage() {
     setIsDeleteDialogOpen(true);
   };
 
+  const handleToggleExpanded = async (collectionId: string) => {
+    const collection = collections.find(c => c.$id === collectionId);
+    if (!collection) return;
+
+    try {
+      await updateCollection(collectionId, { is_expanded: !collection.is_expanded });
+      // Reload collections to reflect the change
+      const cols = await fetchCollections();
+      setCollections(cols);
+    } catch (error) {
+      console.error('Failed to update collection:', error);
+    }
+  };
+
   const handleConfirmDelete = async (moveToBacklog: boolean) => {
     if (!collectionToDelete) return;
 
@@ -156,6 +164,7 @@ export default function TasksPage() {
       title="notejoe"
       subtitle={welcomeMessage}
       onAddTaskClick={() => setIsAddTaskPopupOpen(true)}
+      collections={collections}
       selectedCollectionId={selectedCollectionId}
       onCollectionSelect={setSelectedCollectionId}
       onAddCollection={() => {
@@ -164,6 +173,7 @@ export default function TasksPage() {
       }}
       onEditCollection={handleEditCollectionClick}
       onDeleteCollection={handleDeleteCollectionClick}
+      onToggleExpanded={handleToggleExpanded}
     >
       <TaskList
         key={taskListKey}
@@ -173,7 +183,7 @@ export default function TasksPage() {
       
       {/* Floating add button for mobile */}
       <Button
-        className="md:hidden fixed bottom-4 right-4 w-14 h-14 rounded-full shadow-lg z-10"
+        className="md:hidden fixed bottom-20 right-4 w-14 h-14 rounded-full shadow-lg z-10"
         size="icon"
         onClick={() => setIsMobileSheetOpen(true)}
       >
@@ -189,7 +199,6 @@ export default function TasksPage() {
         }}
         onTaskAdded={handleTaskAdded}
         editingTask={editingTask}
-        backlogCollectionId={backlogCollectionId}
         currentCollectionId={selectedCollectionId}
       />
 
@@ -202,7 +211,6 @@ export default function TasksPage() {
         }}
         onTaskAdded={handleTaskAdded}
         editingTask={editingTask}
-        backlogCollectionId={backlogCollectionId}
         currentCollectionId={selectedCollectionId}
       />
       

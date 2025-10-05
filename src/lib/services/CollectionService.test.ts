@@ -213,7 +213,7 @@ describe('CollectionService', () => {
 
       // Assert
       expect(mockCollectionRepo.hasCollections).toHaveBeenCalledWith(userId);
-      expect(mockCollectionRepo.create).toHaveBeenCalledTimes(3); // Backlog, Today, This Sprint
+      expect(mockCollectionRepo.create).toHaveBeenCalledTimes(2); // Backlog, This Sprint
 
       // Verify Backlog was created with correct data
       expect(mockCollectionRepo.create).toHaveBeenCalledWith(

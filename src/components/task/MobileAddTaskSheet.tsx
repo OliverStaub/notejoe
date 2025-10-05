@@ -13,6 +13,7 @@ import { Task } from '@/types/task';
 import {
   Sheet,
   SheetContent,
+  SheetTitle,
 } from '@/components/ui/sheet';
 
 interface MobileAddTaskSheetProps {
@@ -20,11 +21,10 @@ interface MobileAddTaskSheetProps {
   onOpenChange: (open: boolean) => void;
   onTaskAdded: () => void;
   editingTask?: Task | null;
-  backlogCollectionId?: string;
   currentCollectionId?: string;
 }
 
-export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTask, backlogCollectionId, currentCollectionId }: MobileAddTaskSheetProps) {
+export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTask, currentCollectionId }: MobileAddTaskSheetProps) {
   const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
   const { getTaskCollections } = useCollections();
 
@@ -43,7 +43,6 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
     onTaskAdded,
     onClose: () => onOpenChange(false),
     editingTask,
-    backlogCollectionId,
     selectedCollections,
   });
 
@@ -89,6 +88,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
         side="bottom"
         className="h-auto max-h-[90vh] overflow-y-auto rounded-t-xl border-0 p-4 [&>button]:hidden"
       >
+        <SheetTitle className="sr-only">{editingTask ? 'Edit Task' : 'Add Task'}</SheetTitle>
         <form onSubmit={handleSubmit} className="space-y-2">
           {/* Task name */}
           <Input

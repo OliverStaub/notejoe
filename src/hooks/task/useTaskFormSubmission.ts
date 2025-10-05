@@ -10,11 +10,10 @@ interface UseTaskFormSubmissionOptions {
   onTaskAdded: () => void;
   onClose: () => void;
   editingTask?: Task | null;
-  backlogCollectionId?: string;
   selectedCollections?: string[];
 }
 
-export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, backlogCollectionId, selectedCollections = [] }: UseTaskFormSubmissionOptions) {
+export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, selectedCollections = [] }: UseTaskFormSubmissionOptions) {
   const [loading, setLoading] = useState(false);
   const { createTask, updateTask } = useTaskOperations();
   const { addTaskToCollection, syncTaskCollections } = useCollections();

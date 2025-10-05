@@ -2,11 +2,12 @@
 
 import { ReactNode } from 'react';
 import { Sidebar, CollectionsSidebar } from '@/components/navigation';
+import { BottomNav } from '@/components/BottomNav';
 import { LoginForm } from '@/components/LoginForm';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Collection } from '@/types/collection';
+import { Collection, CollectionWithChildren } from '@/types/collection';
 
 interface AuthenticatedLayoutProps {
   children: ReactNode;
@@ -14,11 +15,13 @@ interface AuthenticatedLayoutProps {
   subtitle?: string;
   onAddTaskClick?: () => void;
   // Collections support (for tasks page)
+  collections?: CollectionWithChildren[];
   selectedCollectionId?: string;
   onCollectionSelect?: (collectionId: string) => void;
   onAddCollection?: () => void;
   onEditCollection?: (collection: Collection) => void;
   onDeleteCollection?: (collection: Collection) => void;
+  onToggleExpanded?: (collectionId: string) => void;
 }
 
 /**
@@ -30,11 +33,13 @@ export function AuthenticatedLayout({
   title,
   subtitle,
   onAddTaskClick,
+  collections,
   selectedCollectionId,
   onCollectionSelect,
   onAddCollection,
   onEditCollection,
   onDeleteCollection,
+  onToggleExpanded,
 }: AuthenticatedLayoutProps) {
   const { user, loading, logout } = useAuth();
   
@@ -70,7 +75,7 @@ export function AuthenticatedLayout({
       ) : (
         <Sidebar onAddTaskClick={onAddTaskClick} />
       )}
-      
+
       {/* Main content area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Fixed header */}
@@ -84,7 +89,7 @@ export function AuthenticatedLayout({
                 )}
               </div>
               <div className="flex gap-2 w-full sm:w-auto">
-                <Button 
+                <Button
                   variant="outline"
                   size="sm"
                   onClick={logout}
@@ -97,14 +102,27 @@ export function AuthenticatedLayout({
             </div>
           </div>
         </div>
-        
+
         {/* Scrollable content area */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto pb-20 md:pb-0">
           <div className="container mx-auto px-3 py-4 max-w-2xl md:max-w-4xl">
             {children}
           </div>
         </div>
       </div>
+
+      {/* Bottom navigation for mobile */}
+      {showCollectionsSidebar && (
+        <BottomNav
+          collections={collections}
+          selectedCollectionId={selectedCollectionId}
+          onCollectionSelect={onCollectionSelect}
+          onAddCollection={onAddCollection}
+          onEditCollection={onEditCollection}
+          onDeleteCollection={onDeleteCollection}
+          onToggleExpanded={onToggleExpanded}
+        />
+      )}
     </div>
   );
 }

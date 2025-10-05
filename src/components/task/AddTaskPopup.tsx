@@ -17,11 +17,10 @@ interface AddTaskPopupProps {
   onOpenChange: (open: boolean) => void;
   onTaskAdded: () => void;
   editingTask?: Task | null;
-  backlogCollectionId?: string;
   currentCollectionId?: string;
 }
 
-export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask, backlogCollectionId, currentCollectionId }: AddTaskPopupProps) {
+export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask, currentCollectionId }: AddTaskPopupProps) {
   const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
   const { getTaskCollections } = useCollections();
 
@@ -40,7 +39,6 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask, bac
     onTaskAdded,
     onClose: () => onOpenChange(false),
     editingTask,
-    backlogCollectionId,
     selectedCollections,
   });
 

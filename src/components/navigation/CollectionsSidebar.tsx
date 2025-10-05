@@ -3,19 +3,17 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { 
-  Plus, 
-  ChevronRight, 
-  ChevronDown, 
+import {
+  Plus,
+  ChevronRight,
+  ChevronDown,
   MoreVertical,
-  Menu,
   Inbox,
   Calendar,
   Target,
@@ -169,11 +167,10 @@ export function CollectionsSidebar({
 }: CollectionsSidebarProps) {
   const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
   const [expandedCollections, setExpandedCollections] = useState<Set<string>>(new Set());
-  const { 
-    fetchCollections, 
+  const {
+    fetchCollections,
     updateCollection,
-    deleteCollection,
-    initializeUserCollections 
+    initializeUserCollections
   } = useCollections();
   
   // Load collections on mount
@@ -264,8 +261,12 @@ export function CollectionsSidebar({
     onDeleteCollection?.(collection);
   };
   
-  const sidebarContent = (
-    <div className="flex flex-col h-full">
+  // Desktop version only
+  return (
+    <aside className={cn(
+      "hidden md:flex w-64 bg-card border-r border-border flex-col",
+      className
+    )}>
       {/* Action Buttons */}
       <div className="p-4 border-b space-y-2">
         {/* Add Task Button */}
@@ -278,7 +279,7 @@ export function CollectionsSidebar({
             Add task
           </Button>
         )}
-        
+
         {/* Add Collection Button */}
         <Button
           onClick={onAddCollection}
@@ -289,12 +290,12 @@ export function CollectionsSidebar({
           Add Collection
         </Button>
       </div>
-      
+
       {/* Collections Header */}
       <div className="px-4 pt-4 pb-2">
         <h2 className="text-sm font-semibold text-muted-foreground">COLLECTIONS</h2>
       </div>
-      
+
       {/* Collections list */}
       <ScrollArea className="flex-1 px-2">
         <div className="space-y-1">
@@ -311,42 +312,6 @@ export function CollectionsSidebar({
           ))}
         </div>
       </ScrollArea>
-    </div>
-  );
-  
-  // Mobile version - Sheet trigger button (always rendered)
-  const mobileButton = (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          className="md:hidden fixed top-4 left-4 z-50"
-        >
-          <Menu className="h-5 w-5" />
-        </Button>
-      </SheetTrigger>
-      <SheetContent side="left" className="w-72 p-0">
-        <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-        {sidebarContent}
-      </SheetContent>
-    </Sheet>
-  );
-  
-  // Desktop version
-  const desktopSidebar = (
-    <aside className={cn(
-      "hidden md:flex w-64 bg-card border-r border-border",
-      className
-    )}>
-      {sidebarContent}
     </aside>
-  );
-  
-  return (
-    <>
-      {mobileButton}
-      {desktopSidebar}
-    </>
   );
 }
