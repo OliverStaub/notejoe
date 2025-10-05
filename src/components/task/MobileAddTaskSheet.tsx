@@ -12,8 +12,6 @@ import { Task } from '@/types/task';
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
-  SheetTitle,
 } from '@/components/ui/sheet';
 
 interface MobileAddTaskSheetProps {
@@ -64,35 +62,27 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent 
-        side="bottom" 
-        className="h-auto max-h-[90vh] overflow-y-auto rounded-t-xl border-0 [&>button]:hidden"
+      <SheetContent
+        side="bottom"
+        className="h-auto max-h-[90vh] overflow-y-auto rounded-t-xl border-0 p-4 [&>button]:hidden"
       >
-        <SheetHeader>
-          <SheetTitle>{editingTask ? 'Edit Task' : 'Add Task'}</SheetTitle>
-        </SheetHeader>
-        
-        <form onSubmit={handleSubmit} className="space-y-4 p-4">
+        <form onSubmit={handleSubmit} className="space-y-2">
           {/* Task name */}
-          <div>
-            <Input
-              value={formData.title}
-              onChange={(e) => updateFormField('title', e.target.value)}
-              placeholder="Task name"
-              className="border-none shadow-none text-lg font-medium px-0 h-auto py-2 placeholder:text-muted-foreground/60 focus-visible:ring-0"
-              autoFocus
-            />
-          </div>
+          <Input
+            value={formData.title}
+            onChange={(e) => updateFormField('title', e.target.value)}
+            placeholder="Task name"
+            className="border-none shadow-none text-2xl font-medium px-0 h-auto py-0 leading-tight placeholder:text-muted-foreground/60 focus-visible:ring-0"
+            autoFocus
+          />
 
           {/* Description */}
-          <div>
-            <Input
-              value={formData.description}
-              onChange={(e) => updateFormField('description', e.target.value)}
-              placeholder="Description"
-              className="border-none shadow-none text-sm px-0 h-auto py-1 placeholder:text-muted-foreground/60 focus-visible:ring-0"
-            />
-          </div>
+          <Input
+            value={formData.description}
+            onChange={(e) => updateFormField('description', e.target.value)}
+            placeholder="Description"
+            className="border-none shadow-none text-sm px-0 h-auto py-0 placeholder:text-muted-foreground/60 focus-visible:ring-0"
+          />
           
           {/* Date and time selectors */}
           <div className="flex gap-2 flex-wrap">
@@ -119,7 +109,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
           </div>
 
           {/* Action buttons */}
-          <div className="flex gap-2 pt-4">
+          <div className="flex gap-2 pt-2">
             <Button
               type="button"
               variant="outline"

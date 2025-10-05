@@ -53,28 +53,24 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask, bac
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg p-0 gap-0 bg-card">
         <DialogTitle className="sr-only">{editingTask ? 'Edit Task' : 'Add Task'}</DialogTitle>
-        <div className="p-6 space-y-4">
-          <div>
-            <Input
-              value={formData.title}
-              onChange={(e) => updateFormField('title', e.target.value)}
-              placeholder="Task name"
-              className="border-none shadow-none text-2xl font-semibold px-0 h-auto py-2 placeholder:text-muted-foreground/60 focus-visible:ring-0"
-              autoFocus
-            />
-          </div>
-          
-          <div>
-            <Input
-              value={formData.description}
-              onChange={(e) => updateFormField('description', e.target.value)}
-              placeholder="Description"
-              className="border-none shadow-none text-sm px-0 h-auto py-1 placeholder:text-muted-foreground/60 focus-visible:ring-0"
-            />
-          </div>
+        <div className="p-4 space-y-2">
+          <Input
+            value={formData.title}
+            onChange={(e) => updateFormField('title', e.target.value)}
+            placeholder="Task name"
+            className="border-none shadow-none text-2xl font-semibold px-0 h-auto py-0 leading-tight placeholder:text-muted-foreground/60 focus-visible:ring-0"
+            autoFocus
+          />
+
+          <Input
+            value={formData.description}
+            onChange={(e) => updateFormField('description', e.target.value)}
+            placeholder="Description"
+            className="border-none shadow-none text-sm px-0 h-auto py-0 placeholder:text-muted-foreground/60 focus-visible:ring-0"
+          />
 
           {/* Quick action buttons */}
-          <div className="flex items-center gap-1 pt-2 flex-wrap">
+          <div className="flex items-center gap-1 pt-1 flex-wrap">
             <DateSelector
               value={formData.deadline}
               onChange={(value) => updateFormField('deadline', value)}
@@ -98,7 +94,7 @@ export function AddTaskPopup({ open, onOpenChange, onTaskAdded, editingTask, bac
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end gap-2 pt-4 border-t border-border">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
             <Button
               type="button"
               variant="ghost"

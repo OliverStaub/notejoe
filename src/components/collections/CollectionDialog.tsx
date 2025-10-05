@@ -143,8 +143,8 @@ export function CollectionDialog({
                 <FormItem>
                   <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder="Collection name" 
+                    <Input
+                      placeholder="Collection name"
                       {...field}
                       autoFocus
                     />
