@@ -24,6 +24,7 @@ import {
 import { useCollections } from '@/hooks/useCollections';
 import { Collection, CollectionWithChildren } from '@/types/collection';
 import { cn } from '@/lib/utils';
+import { useDroppable } from '@dnd-kit/core';
 
 interface CollectionsSidebarProps {
   selectedCollectionId?: string;
@@ -44,8 +45,8 @@ const COLLECTION_ICONS = {
   default: Folder
 };
 
-function CollectionItem({ 
-  collection, 
+function CollectionItem({
+  collection,
   level = 0,
   selectedId,
   onSelect,
@@ -64,19 +65,29 @@ function CollectionItem({
   const isSelected = collection.$id === selectedId;
   const hasChildren = collection.children && collection.children.length > 0;
   const isSystem = collection.collection_type === 'system';
-  
+
   // Get appropriate icon
-  const IconComponent = collection.collection_key 
-    ? COLLECTION_ICONS[collection.collection_key] 
+  const IconComponent = collection.collection_key
+    ? COLLECTION_ICONS[collection.collection_key]
     : COLLECTION_ICONS.default;
-  
+
+  // Make this collection droppable (except success collection which is for successes, not tasks)
+  const isDropDisabled = collection.collection_key === 'success';
+  const { setNodeRef, isOver } = useDroppable({
+    id: `collection-${collection.$id}`,
+    disabled: isDropDisabled,
+  });
+
   return (
     <div>
       <div
+        ref={setNodeRef}
         className={cn(
           "group flex items-center gap-1 rounded-md px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground cursor-pointer",
           isSelected && "bg-accent text-accent-foreground",
-          level > 0 && "ml-4"
+          level > 0 && "ml-4",
+          isOver && !isDropDisabled && "bg-accent/50 ring-2 ring-primary",
+          isOver && isDropDisabled && "opacity-50 cursor-not-allowed"
         )}
         onClick={() => onSelect(collection.$id)}
       >
@@ -301,8 +312,29 @@ export function CollectionsSidebar({
       {/* Collections list */}
       <ScrollArea className="flex-1 px-2">
         <div className="space-y-1">
-          {/* System Collections */}
-          {['backlog', 'this_sprint', 'success'].map((key) => {
+          {/* System Collections - Tasks */}
+          {['backlog', 'this_sprint'].map((key) => {
+            const collection = collections.find(c => c.collection_key === key);
+            return collection ? (
+              <CollectionItem
+                key={collection.$id}
+                collection={collection}
+                selectedId={selectedCollectionId}
+                onSelect={onCollectionSelect}
+                onToggle={handleToggleExpanded}
+                onEdit={handleEditCollection}
+                onDelete={handleDeleteCollection}
+              />
+            ) : null;
+          })}
+
+          {/* Divider before Success */}
+          {collections.some(c => c.collection_key === 'success') && (
+            <div className="my-2 border-t border-border" />
+          )}
+
+          {/* System Collections - Successes */}
+          {['success'].map((key) => {
             const collection = collections.find(c => c.collection_key === key);
             return collection ? (
               <CollectionItem

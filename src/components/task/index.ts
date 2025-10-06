@@ -4,6 +4,7 @@
  */
 
 export { TaskList } from './TaskList';
+export type { TaskListRef } from './TaskList';
 export { TaskItem } from './TaskItem';
 export { AddTaskPopup } from './AddTaskPopup';
 export { MobileAddTaskSheet } from './MobileAddTaskSheet';

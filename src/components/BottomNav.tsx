@@ -258,23 +258,80 @@ export function BottomNav({
             {/* Collections List */}
             <ScrollArea className="flex-1 px-2">
               <div className="space-y-1 py-2">
-                {collections.map((collection) => (
-                  <CollectionItem
-                    key={collection.$id}
-                    collection={collection}
-                    selectedId={selectedCollectionId}
-                    onSelect={handleCollectionClick}
-                    onToggle={onToggleExpanded}
-                    onEdit={(col) => {
-                      onEditCollection?.(col);
-                      setIsCollectionsOpen(false);
-                    }}
-                    onDelete={(col) => {
-                      onDeleteCollection?.(col);
-                      setIsCollectionsOpen(false);
-                    }}
-                  />
-                ))}
+                {/* System Collections - Tasks */}
+                {['backlog', 'this_sprint'].map((key) => {
+                  const collection = collections.find(c => c.collection_key === key);
+                  return collection ? (
+                    <CollectionItem
+                      key={collection.$id}
+                      collection={collection}
+                      selectedId={selectedCollectionId}
+                      onSelect={handleCollectionClick}
+                      onToggle={onToggleExpanded}
+                      onEdit={(col) => {
+                        onEditCollection?.(col);
+                        setIsCollectionsOpen(false);
+                      }}
+                      onDelete={(col) => {
+                        onDeleteCollection?.(col);
+                        setIsCollectionsOpen(false);
+                      }}
+                    />
+                  ) : null;
+                })}
+
+                {/* Divider before Success */}
+                {collections.some(c => c.collection_key === 'success') && (
+                  <div className="my-2 border-t border-border" />
+                )}
+
+                {/* System Collections - Successes */}
+                {['success'].map((key) => {
+                  const collection = collections.find(c => c.collection_key === key);
+                  return collection ? (
+                    <CollectionItem
+                      key={collection.$id}
+                      collection={collection}
+                      selectedId={selectedCollectionId}
+                      onSelect={handleCollectionClick}
+                      onToggle={onToggleExpanded}
+                      onEdit={(col) => {
+                        onEditCollection?.(col);
+                        setIsCollectionsOpen(false);
+                      }}
+                      onDelete={(col) => {
+                        onDeleteCollection?.(col);
+                        setIsCollectionsOpen(false);
+                      }}
+                    />
+                  ) : null;
+                })}
+
+                {/* Separator before user collections */}
+                {collections.some(c => c.collection_type === 'user') && (
+                  <div className="my-2 border-t border-border" />
+                )}
+
+                {/* User Collections */}
+                {collections
+                  .filter(c => c.collection_type === 'user')
+                  .map((collection) => (
+                    <CollectionItem
+                      key={collection.$id}
+                      collection={collection}
+                      selectedId={selectedCollectionId}
+                      onSelect={handleCollectionClick}
+                      onToggle={onToggleExpanded}
+                      onEdit={(col) => {
+                        onEditCollection?.(col);
+                        setIsCollectionsOpen(false);
+                      }}
+                      onDelete={(col) => {
+                        onDeleteCollection?.(col);
+                        setIsCollectionsOpen(false);
+                      }}
+                    />
+                  ))}
               </div>
             </ScrollArea>
           </div>

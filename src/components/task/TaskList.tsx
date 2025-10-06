@@ -1,23 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useImperativeHandle, forwardRef } from 'react';
 import { Task } from '@/types/task';
 import { TaskItem } from './TaskItem';
 import { useTaskOperations } from '@/hooks';
 import { useCollections } from '@/hooks/useCollections';
 import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-} from '@dnd-kit/core';
-import {
-  arrayMove,
   SortableContext,
-  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 
@@ -26,25 +15,36 @@ interface TaskListProps {
   selectedCollectionId?: string;
 }
 
+export interface TaskListRef {
+  getTasks: () => Task[];
+  reorderTasks: (taskIds: string[]) => Promise<void>;
+}
+
 /**
  * Main task list component
  * Displays all active tasks in a clean list format with drag and drop reordering
  */
-export function TaskList({ onEditTask, selectedCollectionId }: TaskListProps) {
+export const TaskList = forwardRef<TaskListRef, TaskListProps>(function TaskList(
+  { onEditTask, selectedCollectionId },
+  ref
+) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const { loading, error, fetchTasksByCollection, markTaskAsDone } = useTaskOperations();
   const { reorderTasksInCollection } = useCollections();
-  
-  const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: {
-        distance: 8,
-      },
-    }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
+
+  // Expose methods to parent
+  useImperativeHandle(ref, () => ({
+    getTasks: () => tasks,
+    reorderTasks: async (taskIds: string[]) => {
+      const taskMap = new Map(tasks.map(t => [t.$id, t]));
+      const newTasks = taskIds.map(id => taskMap.get(id)).filter((t): t is Task => t !== undefined);
+      setTasks(newTasks);
+
+      if (selectedCollectionId) {
+        await reorderTasksInCollection(selectedCollectionId, taskIds);
+      }
+    },
+  }), [tasks, selectedCollectionId, reorderTasksInCollection]);
 
   useEffect(() => {
     loadTasks();
@@ -91,39 +91,6 @@ export function TaskList({ onEditTask, selectedCollectionId }: TaskListProps) {
     onEditTask?.(task);
   };
 
-  /**
-   * Handle drag end - reorder tasks within collection
-   */
-  const handleDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event;
-
-    if (!over || active.id === over.id || !selectedCollectionId) {
-      return;
-    }
-
-    const oldIndex = tasks.findIndex((task) => task.$id === active.id);
-    const newIndex = tasks.findIndex((task) => task.$id === over.id);
-
-    if (oldIndex === -1 || newIndex === -1) {
-      return;
-    }
-
-    // Update local state immediately for smooth UX
-    const newTasks = arrayMove(tasks, oldIndex, newIndex);
-    setTasks(newTasks);
-
-    try {
-      // Reorder tasks in the collection using the service layer
-      const taskIds = newTasks.map(task => task.$id);
-      await reorderTasksInCollection(selectedCollectionId, taskIds);
-    } catch (error) {
-      console.error('Error reordering tasks:', error);
-      // Reload tasks to sync with server state
-      loadTasks();
-      alert('Failed to reorder tasks. Please try again.');
-    }
-  };
-
   // Loading state
   if (loading) {
     return (
@@ -156,26 +123,20 @@ export function TaskList({ onEditTask, selectedCollectionId }: TaskListProps) {
 
   // Task list
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragEnd={handleDragEnd}
+    <SortableContext
+      items={tasks.map(task => task.$id)}
+      strategy={verticalListSortingStrategy}
     >
-      <SortableContext
-        items={tasks.map(task => task.$id)}
-        strategy={verticalListSortingStrategy}
-      >
-        <div className="divide-y divide-border" role="list">
-          {tasks.map((task) => (
-            <TaskItem
-              key={task.$id}
-              task={task}
-              onMarkComplete={handleMarkComplete}
-              onEdit={handleEditTask}
-            />
-          ))}
-        </div>
-      </SortableContext>
-    </DndContext>
+      <div className="divide-y divide-border" role="list">
+        {tasks.map((task) => (
+          <TaskItem
+            key={task.$id}
+            task={task}
+            onMarkComplete={handleMarkComplete}
+            onEdit={handleEditTask}
+          />
+        ))}
+      </div>
+    </SortableContext>
   );
-}
+});

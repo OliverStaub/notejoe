@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { FolderOpen, X, Inbox, Calendar, Target, Folder, LucideIcon } from 'lucide-react';
+import { FolderOpen, X, Inbox, Calendar, Target, Folder, Trophy, LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -11,6 +11,7 @@ const COLLECTION_ICONS: Record<string, LucideIcon> = {
   backlog: Inbox,
   today: Calendar,
   this_sprint: Target,
+  success: Trophy,
   default: Folder
 };
 
@@ -84,9 +85,10 @@ export function CollectionSelector({ value, onChange, placeholder = 'Collections
 
   // Get icon component for a collection
   const getCollectionIcon = (collection: Collection) => {
-    return collection.collection_key
-      ? COLLECTION_ICONS[collection.collection_key]
-      : COLLECTION_ICONS.default;
+    if (collection.collection_key && COLLECTION_ICONS[collection.collection_key]) {
+      return COLLECTION_ICONS[collection.collection_key];
+    }
+    return COLLECTION_ICONS.default;
   };
 
   return (

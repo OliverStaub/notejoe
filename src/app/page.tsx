@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AuthenticatedLayout } from '@/components/layout/AuthenticatedLayout';
 import {
   TaskList,
+  TaskListRef,
   MobileAddTaskSheet,
   AddTaskPopup
 } from '@/components/task';
@@ -22,9 +23,22 @@ import { CollectionDialog } from '@/components/collections/CollectionDialog';
 import { DeleteCollectionDialog } from '@/components/collections/DeleteCollectionDialog';
 import { CollectionWithChildren, Collection } from '@/types/collection';
 import { useCollections } from '@/hooks/useCollections';
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+  DragStartEvent,
+  DragOverlay,
+  pointerWithin,
+} from '@dnd-kit/core';
+import { arrayMove } from '@dnd-kit/sortable';
 
 export default function TasksPage() {
   const { user } = useAuth();
+  const taskListRef = useRef<TaskListRef>(null);
   const [taskListKey, setTaskListKey] = useState(0);
   const [successListKey, setSuccessListKey] = useState(0);
   const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
@@ -37,7 +51,22 @@ export default function TasksPage() {
   const [collectionToDelete, setCollectionToDelete] = useState<Collection | null>(null);
   const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
   const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
-  const { fetchCollections, deleteCollectionWithTasks, updateCollection } = useCollections();
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const { fetchCollections, deleteCollectionWithTasks, updateCollection, addTaskToCollection, removeTaskFromCollection } = useCollections();
+
+  // DnD sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor)
+  );
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveTaskId(event.active.id.toString());
+  };
 
   // Determine if we're in the success collection
   const selectedCollection = collections.find(c => c.$id === selectedCollectionId);
@@ -183,10 +212,96 @@ export default function TasksPage() {
     }
   };
 
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveTaskId(null);
+
+    if (!over || active.id === over.id) {
+      return;
+    }
+
+    const overId = over.id.toString();
+
+    // Check if we're dropping onto a collection
+    if (overId.startsWith('collection-')) {
+      const targetCollectionId = overId.replace('collection-', '');
+      const taskId = active.id.toString();
+
+      // Check if target collection is the success collection
+      const targetCollection = collections.find(c => c.$id === targetCollectionId);
+      if (targetCollection?.collection_key === 'success') {
+        // Don't allow tasks to be dropped into success collection
+        return;
+      }
+
+      // Only move if dropping onto a different collection
+      if (targetCollectionId !== selectedCollectionId) {
+        try {
+          // Add to new collection (ignore if already there)
+          try {
+            await addTaskToCollection(taskId, targetCollectionId);
+          } catch (addError) {
+            // Ignore "already in collection" errors - task is already where we want it
+            if (!(addError instanceof Error && addError.message.includes('already in this collection'))) {
+              throw addError;
+            }
+          }
+
+          // Remove from current collection if one is selected
+          if (selectedCollectionId) {
+            await removeTaskFromCollection(taskId, selectedCollectionId);
+          }
+
+          // Refresh the task list to show updated state
+          setTaskListKey(prev => prev + 1);
+        } catch (error) {
+          console.error('Failed to move task to collection:', error);
+          alert('Failed to move task to collection');
+        }
+      }
+    } else {
+      // Reordering tasks within the list
+      if (!taskListRef.current) return;
+
+      const tasks = taskListRef.current.getTasks();
+      const oldIndex = tasks.findIndex(t => t.$id === active.id);
+      const newIndex = tasks.findIndex(t => t.$id === over.id);
+
+      if (oldIndex !== -1 && newIndex !== -1) {
+        const newTasks = arrayMove(tasks, oldIndex, newIndex);
+        const taskIds = newTasks.map(t => t.$id);
+
+        try {
+          await taskListRef.current.reorderTasks(taskIds);
+        } catch (error) {
+          console.error('Failed to reorder tasks:', error);
+          alert('Failed to reorder tasks. Please try again.');
+          setTaskListKey(prev => prev + 1); // Reload tasks
+        }
+      }
+    }
+  };
+
+  const handleDragCancel = () => {
+    setActiveTaskId(null);
+  };
+
+  // Get the active task for the drag overlay
+  const activeTask = activeTaskId && taskListRef.current
+    ? taskListRef.current.getTasks().find(t => t.$id === activeTaskId)
+    : null;
+
   const welcomeMessage = user ? `Welcome back, ${user.name || user.email}!` : undefined;
 
   return (
-    <AuthenticatedLayout
+    <DndContext
+      sensors={sensors}
+      collisionDetection={pointerWithin}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      onDragCancel={handleDragCancel}
+    >
+      <AuthenticatedLayout
       title="notejoe"
       subtitle={welcomeMessage}
       onAddTaskClick={() => setIsAddPopupOpen(true)}
@@ -211,6 +326,7 @@ export default function TasksPage() {
         />
       ) : (
         <TaskList
+          ref={taskListRef}
           key={taskListKey}
           onEditTask={handleEditTask}
           selectedCollectionId={selectedCollectionId}
@@ -294,5 +410,17 @@ export default function TasksPage() {
         onConfirmDelete={handleConfirmDelete}
       />
     </AuthenticatedLayout>
+
+    <DragOverlay>
+      {activeTask ? (
+        <div className="bg-card border border-border rounded-lg p-4 shadow-lg opacity-90">
+          <h3 className="font-medium">{activeTask.title}</h3>
+          {activeTask.description && (
+            <p className="text-sm text-muted-foreground mt-1">{activeTask.description}</p>
+          )}
+        </div>
+      ) : null}
+    </DragOverlay>
+    </DndContext>
   );
 }
