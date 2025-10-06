@@ -32,7 +32,7 @@ export class CollectionRepository implements ICollectionRepository {
 
   async findSystemCollection(
     userId: string,
-    key: 'backlog' | 'today' | 'this_sprint'
+    key: 'backlog' | 'this_sprint' | 'success'
   ): Promise<Collection | null> {
     const response = await databases.listDocuments(
       DATABASE_ID,
@@ -100,7 +100,7 @@ export class CollectionRepository implements ICollectionRepository {
     name: string;
     user_id: string;
     collection_type: 'system' | 'user';
-    collection_key?: 'backlog' | 'today' | 'this_sprint';
+    collection_key?: 'backlog' | 'this_sprint' | 'success';
     display_order: number;
     parent_id?: string;
     color?: string;

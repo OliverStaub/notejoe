@@ -220,7 +220,8 @@
                     "array": false,
                     "elements": [
                         "backlog",
-                        "this_sprint"
+                        "this_sprint",
+                        "success"
                     ],
                     "format": "enum",
                     "default": null
@@ -362,6 +363,73 @@
                     "status": "available",
                     "attributes": ["user_id"],
                     "orders": ["ASC"]
+                }
+            ]
+        },
+        {
+            "$id": "successes",
+            "$permissions": [
+                "create(\"users\")",
+                "read(\"users\")",
+                "update(\"users\")",
+                "delete(\"users\")"
+            ],
+            "databaseId": "notejoe",
+            "name": "Successes",
+            "enabled": true,
+            "columns": [
+                {
+                    "key": "title",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "tags",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 500,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "success_date",
+                    "type": "datetime",
+                    "required": true,
+                    "array": false,
+                    "format": "",
+                    "default": null
+                },
+                {
+                    "key": "display_order",
+                    "type": "integer",
+                    "required": false,
+                    "array": false,
+                    "min": 0,
+                    "max": 999999,
+                    "default": null
+                },
+                {
+                    "key": "user_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "idx_user_date",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": ["user_id", "success_date"],
+                    "orders": ["ASC", "ASC"]
                 }
             ]
         }

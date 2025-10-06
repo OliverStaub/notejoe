@@ -14,6 +14,7 @@ interface AuthenticatedLayoutProps {
   title: string;
   subtitle?: string;
   onAddTaskClick?: () => void;
+  addButtonText?: string;
   // Collections support (for tasks page)
   collections?: CollectionWithChildren[];
   selectedCollectionId?: string;
@@ -33,6 +34,7 @@ export function AuthenticatedLayout({
   title,
   subtitle,
   onAddTaskClick,
+  addButtonText = 'Add task',
   collections,
   selectedCollectionId,
   onCollectionSelect,
@@ -71,6 +73,7 @@ export function AuthenticatedLayout({
           onEditCollection={onEditCollection}
           onDeleteCollection={onDeleteCollection}
           onAddTaskClick={onAddTaskClick}
+          addButtonText={addButtonText}
         />
       ) : (
         <Sidebar onAddTaskClick={onAddTaskClick} />

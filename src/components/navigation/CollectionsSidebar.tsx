@@ -15,11 +15,11 @@ import {
   ChevronDown,
   MoreVertical,
   Inbox,
-  Calendar,
   Target,
   Folder,
   Edit,
-  Trash
+  Trash,
+  Trophy
 } from 'lucide-react';
 import { useCollections } from '@/hooks/useCollections';
 import { Collection, CollectionWithChildren } from '@/types/collection';
@@ -33,13 +33,14 @@ interface CollectionsSidebarProps {
   onDeleteCollection?: (collection: Collection) => void;
   className?: string;
   onAddTaskClick?: () => void;
+  addButtonText?: string;
 }
 
 // Icon mapping for collections
 const COLLECTION_ICONS = {
   backlog: Inbox,
-  today: Calendar,
   this_sprint: Target,
+  success: Trophy,
   default: Folder
 };
 
@@ -163,7 +164,8 @@ export function CollectionsSidebar({
   onEditCollection,
   onDeleteCollection,
   className,
-  onAddTaskClick
+  onAddTaskClick,
+  addButtonText = 'Add task'
 }: CollectionsSidebarProps) {
   const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
   const [expandedCollections, setExpandedCollections] = useState<Set<string>>(new Set());
@@ -269,14 +271,14 @@ export function CollectionsSidebar({
     )}>
       {/* Action Buttons */}
       <div className="p-4 border-b space-y-2">
-        {/* Add Task Button */}
+        {/* Add Task/Success Button */}
         {onAddTaskClick && (
           <Button
             onClick={onAddTaskClick}
             className="w-full justify-start gap-2"
           >
             <Plus className="h-4 w-4" />
-            Add task
+            {addButtonText}
           </Button>
         )}
 
@@ -299,17 +301,41 @@ export function CollectionsSidebar({
       {/* Collections list */}
       <ScrollArea className="flex-1 px-2">
         <div className="space-y-1">
-          {collections.map((collection) => (
-            <CollectionItem
-              key={collection.$id}
-              collection={collection}
-              selectedId={selectedCollectionId}
-              onSelect={onCollectionSelect}
-              onToggle={handleToggleExpanded}
-              onEdit={handleEditCollection}
-              onDelete={handleDeleteCollection}
-            />
-          ))}
+          {/* System Collections */}
+          {['backlog', 'this_sprint', 'success'].map((key) => {
+            const collection = collections.find(c => c.collection_key === key);
+            return collection ? (
+              <CollectionItem
+                key={collection.$id}
+                collection={collection}
+                selectedId={selectedCollectionId}
+                onSelect={onCollectionSelect}
+                onToggle={handleToggleExpanded}
+                onEdit={handleEditCollection}
+                onDelete={handleDeleteCollection}
+              />
+            ) : null;
+          })}
+
+          {/* Separator */}
+          {collections.some(c => c.collection_type === 'user') && (
+            <div className="my-2 border-t border-border" />
+          )}
+
+          {/* User Collections */}
+          {collections
+            .filter(c => c.collection_type === 'user')
+            .map((collection) => (
+              <CollectionItem
+                key={collection.$id}
+                collection={collection}
+                selectedId={selectedCollectionId}
+                onSelect={onCollectionSelect}
+                onToggle={handleToggleExpanded}
+                onEdit={handleEditCollection}
+                onDelete={handleDeleteCollection}
+              />
+            ))}
         </div>
       </ScrollArea>
     </aside>

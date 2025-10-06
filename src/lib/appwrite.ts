@@ -20,7 +20,8 @@ export const DATABASE_ID = "notejoe";
 export const TABLES = {
   TASKS: "tasks",
   COLLECTIONS: "collections",
-  TASK_COLLECTIONS: "task_collections"
+  TASK_COLLECTIONS: "task_collections",
+  SUCCESSES: "successes"
 } as const;
 
 // For backward compatibility during migration

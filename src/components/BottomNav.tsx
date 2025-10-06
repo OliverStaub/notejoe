@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Inbox, Folder, ChevronRight, ChevronDown, Plus, Edit, Trash, Target } from 'lucide-react';
+import { Inbox, Folder, ChevronRight, ChevronDown, Plus, Edit, Trash, Target, Trophy } from 'lucide-react';
 import { CollectionWithChildren, Collection } from '@/types/collection';
 import { cn } from '@/lib/utils';
 import {
@@ -28,6 +28,7 @@ interface BottomNavProps {
 const COLLECTION_ICONS = {
   backlog: Inbox,
   this_sprint: Target,
+  success: Trophy,
   default: Folder
 };
 
@@ -158,6 +159,7 @@ export function BottomNav({
   // Find system collections
   const todayCollection = collections.find(c => c.collection_key === 'this_sprint');
   const backlogCollection = collections.find(c => c.collection_key === 'backlog');
+  const successCollection = collections.find(c => c.collection_key === 'success');
 
   const handleCollectionClick = (collectionId: string) => {
     onCollectionSelect?.(collectionId);
@@ -173,6 +175,12 @@ export function BottomNav({
   const handleBacklogClick = () => {
     if (backlogCollection) {
       onCollectionSelect?.(backlogCollection.$id);
+    }
+  };
+
+  const handleSuccessClick = () => {
+    if (successCollection) {
+      onCollectionSelect?.(successCollection.$id);
     }
   };
 
@@ -198,6 +206,16 @@ export function BottomNav({
           >
             <Inbox className="h-5 w-5" />
             <span className="text-xs">Backlog</span>
+          </Button>
+
+          {/* Success Button */}
+          <Button
+            variant={selectedCollectionId === successCollection?.$id ? 'secondary' : 'ghost'}
+            className="flex-1 h-full rounded-none flex flex-col gap-1 py-2"
+            onClick={handleSuccessClick}
+          >
+            <Trophy className="h-5 w-5" />
+            <span className="text-xs">Success</span>
           </Button>
 
           {/* Collections Button */}

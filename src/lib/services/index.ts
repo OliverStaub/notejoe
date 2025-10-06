@@ -7,3 +7,6 @@ export type { CreateTaskData } from './TaskService';
 
 export { CollectionService } from './CollectionService';
 export type { CreateCollectionData } from './CollectionService';
+
+export { SuccessService } from './SuccessService';
+export type { CreateSuccessData } from './SuccessService';

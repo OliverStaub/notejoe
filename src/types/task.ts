@@ -1,15 +1,13 @@
-export interface Task {
-  $id: string;
+import { NotejoeItem } from './common';
+
+export interface Task extends NotejoeItem {
   title: string;
   description?: string;
   estimated_time: number; // Minutes
   deadline: string; // Date string (YYYY-MM-DD)
   tags?: string;
   state: 'new' | 'done';
-  user_id: string; // ID of the user who created this task
   global_order: number; // Global order for drag and drop sorting
-  $createdAt: string;
-  $updatedAt: string;
 }
 
 // For backward compatibility during migration

@@ -340,31 +340,34 @@ export class CollectionService {
 
   /**
    * Initialize default collections for a new user
-   * Business rule: Create 2 system collections (Backlog, This Sprint)
+   * Business rule: Create 3 system collections (Backlog, This Sprint, Success)
+   * If user already has some collections, only create missing system collections
    */
   async initializeUserCollections(userId: string): Promise<void> {
-    // Check if user already has collections
-    const hasCollections = await this.collectionRepo.hasCollections(userId);
-    if (hasCollections) {
-      return; // Already initialized
-    }
-
-    // Create system collections
+    // Define all required system collections
     const systemCollections = [
       { key: 'backlog' as const, name: 'Backlog', order: 0 },
       { key: 'this_sprint' as const, name: 'This Sprint', order: 1 },
+      { key: 'success' as const, name: 'Success', order: 2 },
     ];
 
-    const createPromises = systemCollections.map(col =>
-      this.collectionRepo.create({
-        name: col.name,
-        user_id: userId,
-        collection_type: 'system',
-        collection_key: col.key,
-        display_order: col.order,
-        is_expanded: true,
-      })
-    );
+    // Check which system collections already exist
+    const createPromises = systemCollections.map(async (col) => {
+      const existing = await this.collectionRepo.findSystemCollection(userId, col.key);
+
+      // Only create if doesn't exist
+      if (!existing) {
+        return this.collectionRepo.create({
+          name: col.name,
+          user_id: userId,
+          collection_type: 'system',
+          collection_key: col.key,
+          display_order: col.order,
+          is_expanded: true,
+        });
+      }
+      return null;
+    });
 
     await Promise.all(createPromises);
   }

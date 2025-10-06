@@ -6,3 +6,4 @@
 export type { ITaskRepository } from './ITaskRepository';
 export type { ICollectionRepository } from './ICollectionRepository';
 export type { ITaskCollectionRepository } from './ITaskCollectionRepository';
+export type { ISuccessRepository } from './ISuccessRepository';

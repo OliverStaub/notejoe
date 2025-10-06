@@ -2,15 +2,21 @@
 
 import { useState, useEffect } from 'react';
 import { AuthenticatedLayout } from '@/components/layout/AuthenticatedLayout';
-import { 
+import {
   TaskList,
   MobileAddTaskSheet,
-  AddTaskPopup 
+  AddTaskPopup
 } from '@/components/task';
+import {
+  SuccessList,
+  MobileAddSuccessSheet,
+  AddSuccessPopup
+} from '@/components/success';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Task } from '@/types/task';
+import { Success } from '@/types/success';
 import { KEYBOARD_SHORTCUTS, UI_CONSTANTS } from '@/lib/constants';
 import { CollectionDialog } from '@/components/collections/CollectionDialog';
 import { DeleteCollectionDialog } from '@/components/collections/DeleteCollectionDialog';
@@ -20,9 +26,11 @@ import { useCollections } from '@/hooks/useCollections';
 export default function TasksPage() {
   const { user } = useAuth();
   const [taskListKey, setTaskListKey] = useState(0);
-  const [isAddTaskPopupOpen, setIsAddTaskPopupOpen] = useState(false);
+  const [successListKey, setSuccessListKey] = useState(0);
+  const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [editingSuccess, setEditingSuccess] = useState<Success | null>(null);
   const [selectedCollectionId, setSelectedCollectionId] = useState<string>();
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -30,6 +38,10 @@ export default function TasksPage() {
   const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
   const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
   const { fetchCollections, deleteCollectionWithTasks, updateCollection } = useCollections();
+
+  // Determine if we're in the success collection
+  const selectedCollection = collections.find(c => c.$id === selectedCollectionId);
+  const isSuccessCollection = selectedCollection?.collection_key === 'success';
 
   // Load collections and auto-select this sprint
   useEffect(() => {
@@ -68,7 +80,7 @@ export default function TasksPage() {
           // Check if we're on desktop
           if (window.innerWidth >= UI_CONSTANTS.MOBILE_BREAKPOINT) {
             e.preventDefault();
-            setIsAddTaskPopupOpen(true);
+            setIsAddPopupOpen(true);
           }
         }
       }
@@ -80,6 +92,10 @@ export default function TasksPage() {
 
   const handleTaskAdded = () => {
     setTaskListKey(prev => prev + 1);
+  };
+
+  const handleSuccessAdded = () => {
+    setSuccessListKey(prev => prev + 1);
   };
 
   const handleCollectionDialogSuccess = async () => {
@@ -99,7 +115,17 @@ export default function TasksPage() {
     if (window.innerWidth < UI_CONSTANTS.MOBILE_BREAKPOINT) {
       setIsMobileSheetOpen(true);
     } else {
-      setIsAddTaskPopupOpen(true);
+      setIsAddPopupOpen(true);
+    }
+  };
+
+  const handleEditSuccess = (success: Success) => {
+    setEditingSuccess(success);
+    // Check if we're on mobile to open appropriate dialog
+    if (window.innerWidth < UI_CONSTANTS.MOBILE_BREAKPOINT) {
+      setIsMobileSheetOpen(true);
+    } else {
+      setIsAddPopupOpen(true);
     }
   };
 
@@ -163,7 +189,8 @@ export default function TasksPage() {
     <AuthenticatedLayout
       title="notejoe"
       subtitle={welcomeMessage}
-      onAddTaskClick={() => setIsAddTaskPopupOpen(true)}
+      onAddTaskClick={() => setIsAddPopupOpen(true)}
+      addButtonText={isSuccessCollection ? 'Add success' : 'Add task'}
       collections={collections}
       selectedCollectionId={selectedCollectionId}
       onCollectionSelect={setSelectedCollectionId}
@@ -175,12 +202,21 @@ export default function TasksPage() {
       onDeleteCollection={handleDeleteCollectionClick}
       onToggleExpanded={handleToggleExpanded}
     >
-      <TaskList
-        key={taskListKey}
-        onEditTask={handleEditTask}
-        selectedCollectionId={selectedCollectionId}
-      />
-      
+      {/* Conditionally render TaskList or SuccessList */}
+      {isSuccessCollection ? (
+        <SuccessList
+          key={successListKey}
+          onEditSuccess={handleEditSuccess}
+          refreshKey={successListKey}
+        />
+      ) : (
+        <TaskList
+          key={taskListKey}
+          onEditTask={handleEditTask}
+          selectedCollectionId={selectedCollectionId}
+        />
+      )}
+
       {/* Floating add button for mobile */}
       <Button
         className="md:hidden fixed bottom-20 right-4 w-14 h-14 rounded-full shadow-lg z-10"
@@ -189,30 +225,54 @@ export default function TasksPage() {
       >
         <Plus className="h-6 w-6" />
       </Button>
-      
-      {/* Mobile sheet */}
-      <MobileAddTaskSheet
-        open={isMobileSheetOpen}
-        onOpenChange={(open) => {
-          setIsMobileSheetOpen(open);
-          if (!open) setEditingTask(null);
-        }}
-        onTaskAdded={handleTaskAdded}
-        editingTask={editingTask}
-        currentCollectionId={selectedCollectionId}
-      />
 
-      {/* Desktop popup */}
-      <AddTaskPopup
-        open={isAddTaskPopupOpen}
-        onOpenChange={(open) => {
-          setIsAddTaskPopupOpen(open);
-          if (!open) setEditingTask(null);
-        }}
-        onTaskAdded={handleTaskAdded}
-        editingTask={editingTask}
-        currentCollectionId={selectedCollectionId}
-      />
+      {/* Mobile sheets - conditional based on collection type */}
+      {isSuccessCollection ? (
+        <MobileAddSuccessSheet
+          open={isMobileSheetOpen}
+          onOpenChange={(open) => {
+            setIsMobileSheetOpen(open);
+            if (!open) setEditingSuccess(null);
+          }}
+          onSuccessAdded={handleSuccessAdded}
+          editingSuccess={editingSuccess}
+        />
+      ) : (
+        <MobileAddTaskSheet
+          open={isMobileSheetOpen}
+          onOpenChange={(open) => {
+            setIsMobileSheetOpen(open);
+            if (!open) setEditingTask(null);
+          }}
+          onTaskAdded={handleTaskAdded}
+          editingTask={editingTask}
+          currentCollectionId={selectedCollectionId}
+        />
+      )}
+
+      {/* Desktop popups - conditional based on collection type */}
+      {isSuccessCollection ? (
+        <AddSuccessPopup
+          open={isAddPopupOpen}
+          onOpenChange={(open) => {
+            setIsAddPopupOpen(open);
+            if (!open) setEditingSuccess(null);
+          }}
+          onSuccessAdded={handleSuccessAdded}
+          editingSuccess={editingSuccess}
+        />
+      ) : (
+        <AddTaskPopup
+          open={isAddPopupOpen}
+          onOpenChange={(open) => {
+            setIsAddPopupOpen(open);
+            if (!open) setEditingTask(null);
+          }}
+          onTaskAdded={handleTaskAdded}
+          editingTask={editingTask}
+          currentCollectionId={selectedCollectionId}
+        />
+      )}
       
       {/* Collection Dialog */}
       <CollectionDialog

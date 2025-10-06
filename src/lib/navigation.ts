@@ -3,7 +3,7 @@
  * Centralized route definitions to ensure consistency across the app
  */
 
-import { PenTool, LucideIcon } from 'lucide-react';
+import { PenTool, Trophy, LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   id: string;
@@ -17,6 +17,7 @@ export interface NavItem {
 export const ROUTES = {
   HOME: '/',
   TASKS: '/',  // Tasks is our home page
+  SUCCESS: '/success',
   AUTH: {
     LOGIN: '/auth/login',
     REGISTER: '/auth/register',
@@ -31,6 +32,13 @@ export const NAV_ITEMS: NavItem[] = [
     href: ROUTES.TASKS,
     icon: PenTool,
     description: 'Manage your tasks',
+  },
+  {
+    id: 'success',
+    label: 'Success',
+    href: ROUTES.SUCCESS,
+    icon: Trophy,
+    description: 'Track your achievements',
   },
 ];
 

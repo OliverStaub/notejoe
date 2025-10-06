@@ -200,7 +200,9 @@ describe('CollectionService', () => {
     it('should create 3 system collections for new user', async () => {
       // Arrange
       const userId = 'newuser123';
-      vi.mocked(mockCollectionRepo.hasCollections).mockResolvedValue(false); // New user
+
+      // Mock: no existing system collections
+      vi.mocked(mockCollectionRepo.findSystemCollection).mockResolvedValue(null);
       vi.mocked(mockCollectionRepo.create).mockImplementation(async (data) => ({
         $id: 'col_' + data.collection_key,
         ...data,
@@ -212,8 +214,10 @@ describe('CollectionService', () => {
       await collectionService.initializeUserCollections(userId);
 
       // Assert
-      expect(mockCollectionRepo.hasCollections).toHaveBeenCalledWith(userId);
-      expect(mockCollectionRepo.create).toHaveBeenCalledTimes(2); // Backlog, This Sprint
+      expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'backlog');
+      expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'this_sprint');
+      expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'success');
+      expect(mockCollectionRepo.create).toHaveBeenCalledTimes(3); // Backlog, This Sprint, Success
 
       // Verify Backlog was created with correct data
       expect(mockCollectionRepo.create).toHaveBeenCalledWith(
@@ -224,18 +228,118 @@ describe('CollectionService', () => {
           display_order: 0,
         })
       );
+
+      // Verify This Sprint was created
+      expect(mockCollectionRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'This Sprint',
+          collection_type: 'system',
+          collection_key: 'this_sprint',
+          display_order: 1,
+        })
+      );
+
+      // Verify Success was created
+      expect(mockCollectionRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Success',
+          collection_type: 'system',
+          collection_key: 'success',
+          display_order: 2,
+        })
+      );
     });
 
-    it('should skip initialization if user already has collections', async () => {
+    it('should skip collections that already exist', async () => {
       // Arrange
       const userId = 'existinguser123';
-      vi.mocked(mockCollectionRepo.hasCollections).mockResolvedValue(true); // Already has collections
+
+      // Mock: user has Backlog and This Sprint, but no Success
+      vi.mocked(mockCollectionRepo.findSystemCollection).mockImplementation(
+        async (uid, key) => {
+          if (key === 'backlog') {
+            return {
+              $id: 'col_backlog',
+              name: 'Backlog',
+              user_id: uid,
+              collection_type: 'system',
+              collection_key: 'backlog',
+              display_order: 0,
+              is_expanded: true,
+              $createdAt: '2025-10-03',
+              $updatedAt: '2025-10-03',
+            } as Collection;
+          }
+          if (key === 'this_sprint') {
+            return {
+              $id: 'col_sprint',
+              name: 'This Sprint',
+              user_id: uid,
+              collection_type: 'system',
+              collection_key: 'this_sprint',
+              display_order: 1,
+              is_expanded: true,
+              $createdAt: '2025-10-03',
+              $updatedAt: '2025-10-03',
+            } as Collection;
+          }
+          // Success doesn't exist
+          return null;
+        }
+      );
+
+      vi.mocked(mockCollectionRepo.create).mockImplementation(async (data) => ({
+        $id: 'col_' + data.collection_key,
+        ...data,
+        $createdAt: '2025-10-03',
+        $updatedAt: '2025-10-03',
+      } as Collection));
 
       // Act
       await collectionService.initializeUserCollections(userId);
 
       // Assert
-      expect(mockCollectionRepo.hasCollections).toHaveBeenCalledWith(userId);
+      // Should check for all 3 system collections
+      expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'backlog');
+      expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'this_sprint');
+      expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'success');
+
+      // Should only create Success (the missing one)
+      expect(mockCollectionRepo.create).toHaveBeenCalledTimes(1);
+      expect(mockCollectionRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Success',
+          collection_type: 'system',
+          collection_key: 'success',
+          display_order: 2,
+        })
+      );
+    });
+
+    it('should not create any collections if all already exist', async () => {
+      // Arrange
+      const userId = 'fullyinitializeduser123';
+
+      // Mock: all system collections already exist
+      vi.mocked(mockCollectionRepo.findSystemCollection).mockImplementation(
+        async (uid, key) => ({
+          $id: 'col_' + key,
+          name: key,
+          user_id: uid,
+          collection_type: 'system',
+          collection_key: key,
+          display_order: 0,
+          is_expanded: true,
+          $createdAt: '2025-10-03',
+          $updatedAt: '2025-10-03',
+        } as Collection)
+      );
+
+      // Act
+      await collectionService.initializeUserCollections(userId);
+
+      // Assert
+      expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledTimes(3);
       expect(mockCollectionRepo.create).not.toHaveBeenCalled(); // Should not create new ones
     });
   });
