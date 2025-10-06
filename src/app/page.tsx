@@ -8,6 +8,8 @@ import {
   MobileAddTaskSheet,
   AddTaskPopup
 } from '@/components/task';
+import { AddNotePopup } from '@/components/note/AddNotePopup';
+import { MobileAddNoteSheet } from '@/components/note/MobileAddNoteSheet';
 import {
   SuccessList,
   MobileAddSuccessSheet,
@@ -17,12 +19,14 @@ import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Task } from '@/types/task';
+import { Note } from '@/types/note';
 import { Success } from '@/types/success';
 import { KEYBOARD_SHORTCUTS, UI_CONSTANTS } from '@/lib/constants';
 import { CollectionDialog } from '@/components/collections/CollectionDialog';
 import { DeleteCollectionDialog } from '@/components/collections/DeleteCollectionDialog';
 import { CollectionWithChildren, Collection } from '@/types/collection';
 import { useCollections } from '@/hooks/useCollections';
+import { useNoteOperations } from '@/hooks/note/useNoteOperations';
 import {
   DndContext,
   KeyboardSensor,
@@ -42,9 +46,13 @@ export default function TasksPage() {
   const [taskListKey, setTaskListKey] = useState(0);
   const [successListKey, setSuccessListKey] = useState(0);
   const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
+  const [openInNoteMode, setOpenInNoteMode] = useState(false);
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [editingSuccess, setEditingSuccess] = useState<Success | null>(null);
+  const [isAddNotePopupOpen, setIsAddNotePopupOpen] = useState(false);
+  const [isMobileNoteSheetOpen, setIsMobileNoteSheetOpen] = useState(false);
   const [selectedCollectionId, setSelectedCollectionId] = useState<string>();
   const [isCollectionDialogOpen, setIsCollectionDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -52,7 +60,9 @@ export default function TasksPage() {
   const [editingCollection, setEditingCollection] = useState<Collection | null>(null);
   const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
+  const [draggingItemType, setDraggingItemType] = useState<'task' | 'note' | null>(null);
   const { fetchCollections, deleteCollectionWithTasks, updateCollection, addTaskToCollection, removeTaskFromCollection } = useCollections();
+  const { addNoteToCollections, removeNoteFromCollection } = useNoteOperations();
 
   // DnD sensors
   const sensors = useSensors(
@@ -65,12 +75,26 @@ export default function TasksPage() {
   );
 
   const handleDragStart = (event: DragStartEvent) => {
-    setActiveTaskId(event.active.id.toString());
+    const id = event.active.id.toString();
+    setActiveTaskId(id);
+
+    // Determine if dragging a task or note based on ID prefix
+    if (id.startsWith('task-')) {
+      setDraggingItemType('task');
+    } else if (id.startsWith('note-')) {
+      setDraggingItemType('note');
+    }
   };
 
   // Determine if we're in the success collection
   const selectedCollection = collections.find(c => c.$id === selectedCollectionId);
   const isSuccessCollection = selectedCollection?.collection_key === 'success';
+
+  // Determine if we should show "Add note" button (only for user collections, not system collections)
+  const isSystemCollection = selectedCollection?.collection_key === 'backlog' ||
+                             selectedCollection?.collection_key === 'this_sprint' ||
+                             selectedCollection?.collection_key === 'success';
+  const showAddNoteButton = !isSystemCollection && selectedCollection?.collection_type === 'user';
 
   // Load collections and auto-select this sprint
   useEffect(() => {
@@ -123,8 +147,21 @@ export default function TasksPage() {
     setTaskListKey(prev => prev + 1);
   };
 
+  const handleNoteAdded = () => {
+    setTaskListKey(prev => prev + 1);
+  };
+
   const handleSuccessAdded = () => {
     setSuccessListKey(prev => prev + 1);
+  };
+
+  const handleAddNoteClick = () => {
+    setOpenInNoteMode(true);
+    if (window.innerWidth < UI_CONSTANTS.MOBILE_BREAKPOINT) {
+      setIsMobileSheetOpen(true);
+    } else {
+      setIsAddPopupOpen(true);
+    }
   };
 
   const handleCollectionDialogSuccess = async () => {
@@ -145,6 +182,16 @@ export default function TasksPage() {
       setIsMobileSheetOpen(true);
     } else {
       setIsAddPopupOpen(true);
+    }
+  };
+
+  const handleEditNote = (note: Note) => {
+    setEditingNote(note);
+    // Check if we're on mobile to open appropriate dialog
+    if (window.innerWidth < UI_CONSTANTS.MOBILE_BREAKPOINT) {
+      setIsMobileNoteSheetOpen(true);
+    } else {
+      setIsAddNotePopupOpen(true);
     }
   };
 
@@ -215,22 +262,28 @@ export default function TasksPage() {
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveTaskId(null);
+    setDraggingItemType(null);
 
     if (!over || active.id === over.id) {
       return;
     }
 
+    const activeId = active.id.toString();
     const overId = over.id.toString();
+
+    // Determine item type and actual ID (strip prefix)
+    const isTask = activeId.startsWith('task-');
+    const isNote = activeId.startsWith('note-');
+    const actualItemId = activeId.replace(/^(task|note)-/, '');
 
     // Check if we're dropping onto a collection
     if (overId.startsWith('collection-')) {
       const targetCollectionId = overId.replace('collection-', '');
-      const taskId = active.id.toString();
-
-      // Check if target collection is the success collection
       const targetCollection = collections.find(c => c.$id === targetCollectionId);
+
+      // Validate drop target
       if (targetCollection?.collection_key === 'success') {
-        // Don't allow tasks to be dropped into success collection
+        // Don't allow tasks/notes to be dropped into success collection
         return;
       }
 
@@ -239,9 +292,13 @@ export default function TasksPage() {
         try {
           // Add to new collection (ignore if already there)
           try {
-            await addTaskToCollection(taskId, targetCollectionId);
+            if (isTask) {
+              await addTaskToCollection(actualItemId, targetCollectionId);
+            } else if (isNote) {
+              await addNoteToCollections(actualItemId, [targetCollectionId]);
+            }
           } catch (addError) {
-            // Ignore "already in collection" errors - task is already where we want it
+            // Ignore "already in collection" errors
             if (!(addError instanceof Error && addError.message.includes('already in this collection'))) {
               throw addError;
             }
@@ -249,41 +306,50 @@ export default function TasksPage() {
 
           // Remove from current collection if one is selected
           if (selectedCollectionId) {
-            await removeTaskFromCollection(taskId, selectedCollectionId);
+            if (isTask) {
+              await removeTaskFromCollection(actualItemId, selectedCollectionId);
+            } else if (isNote) {
+              await removeNoteFromCollection(actualItemId, selectedCollectionId);
+            }
           }
 
           // Refresh the task list to show updated state
           setTaskListKey(prev => prev + 1);
         } catch (error) {
-          console.error('Failed to move task to collection:', error);
-          alert('Failed to move task to collection');
+          console.error('Failed to move item to collection:', error);
+          alert('Failed to move item to collection');
         }
       }
     } else {
-      // Reordering tasks within the list
+      // Reordering items within the list
       if (!taskListRef.current) return;
 
-      const tasks = taskListRef.current.getTasks();
-      const oldIndex = tasks.findIndex(t => t.$id === active.id);
-      const newIndex = tasks.findIndex(t => t.$id === over.id);
+      // The reorderTasks method now expects prefixed IDs
+      try {
+        const tasks = taskListRef.current.getTasks();
+        const oldIndex = tasks.findIndex(t => `task-${t.$id}` === activeId);
+        const newIndex = tasks.findIndex(t => `task-${t.$id}` === overId || `note-${t.$id}` === overId);
 
-      if (oldIndex !== -1 && newIndex !== -1) {
-        const newTasks = arrayMove(tasks, oldIndex, newIndex);
-        const taskIds = newTasks.map(t => t.$id);
-
-        try {
+        if (oldIndex !== -1 && newIndex !== -1) {
+          const newTasks = arrayMove(tasks, oldIndex, newIndex);
+          // Convert back to prefixed IDs for reorderTasks
+          const taskIds = newTasks.map(t => `task-${t.$id}`);
           await taskListRef.current.reorderTasks(taskIds);
-        } catch (error) {
-          console.error('Failed to reorder tasks:', error);
-          alert('Failed to reorder tasks. Please try again.');
-          setTaskListKey(prev => prev + 1); // Reload tasks
+        } else {
+          // Try to reorder using the active and over IDs directly
+          await taskListRef.current.reorderTasks([activeId, overId]);
         }
+      } catch (error) {
+        console.error('Failed to reorder items:', error);
+        alert('Failed to reorder items. Please try again.');
+        setTaskListKey(prev => prev + 1); // Reload tasks
       }
     }
   };
 
   const handleDragCancel = () => {
     setActiveTaskId(null);
+    setDraggingItemType(null);
   };
 
   // Get the active task for the drag overlay
@@ -304,8 +370,11 @@ export default function TasksPage() {
       <AuthenticatedLayout
       title="notejoe"
       subtitle={welcomeMessage}
-      onAddTaskClick={() => setIsAddPopupOpen(true)}
+      onAddTaskClick={() => { setOpenInNoteMode(false); setIsAddPopupOpen(true); }}
+      onAddNoteClick={handleAddNoteClick}
       addButtonText={isSuccessCollection ? 'Add success' : 'Add task'}
+      showAddNoteButton={showAddNoteButton}
+      draggingItemType={draggingItemType}
       collections={collections}
       selectedCollectionId={selectedCollectionId}
       onCollectionSelect={setSelectedCollectionId}
@@ -329,6 +398,7 @@ export default function TasksPage() {
           ref={taskListRef}
           key={taskListKey}
           onEditTask={handleEditTask}
+          onEditNote={handleEditNote}
           selectedCollectionId={selectedCollectionId}
         />
       )}
@@ -358,11 +428,15 @@ export default function TasksPage() {
           open={isMobileSheetOpen}
           onOpenChange={(open) => {
             setIsMobileSheetOpen(open);
-            if (!open) setEditingTask(null);
+            if (!open) {
+              setEditingTask(null);
+              setOpenInNoteMode(false);
+            }
           }}
           onTaskAdded={handleTaskAdded}
           editingTask={editingTask}
           currentCollectionId={selectedCollectionId}
+          openInNoteMode={openInNoteMode}
         />
       )}
 
@@ -382,14 +456,41 @@ export default function TasksPage() {
           open={isAddPopupOpen}
           onOpenChange={(open) => {
             setIsAddPopupOpen(open);
-            if (!open) setEditingTask(null);
+            if (!open) {
+              setEditingTask(null);
+              setOpenInNoteMode(false);
+            }
           }}
           onTaskAdded={handleTaskAdded}
           editingTask={editingTask}
           currentCollectionId={selectedCollectionId}
+          openInNoteMode={openInNoteMode}
         />
       )}
-      
+
+      {/* Note editing popups */}
+      <AddNotePopup
+        open={isAddNotePopupOpen}
+        onOpenChange={(open) => {
+          setIsAddNotePopupOpen(open);
+          if (!open) setEditingNote(null);
+        }}
+        onNoteAdded={handleNoteAdded}
+        editingNote={editingNote}
+        currentCollectionId={selectedCollectionId}
+      />
+
+      <MobileAddNoteSheet
+        open={isMobileNoteSheetOpen}
+        onOpenChange={(open) => {
+          setIsMobileNoteSheetOpen(open);
+          if (!open) setEditingNote(null);
+        }}
+        onNoteAdded={handleNoteAdded}
+        editingNote={editingNote}
+        currentCollectionId={selectedCollectionId}
+      />
+
       {/* Collection Dialog */}
       <CollectionDialog
         open={isCollectionDialogOpen}

@@ -57,11 +57,11 @@ export function AddSuccessPopup({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg p-0 gap-0 bg-card">
+      <DialogContent className="sm:max-w-lg p-0 gap-0 bg-card" showCloseButton={false}>
         <DialogTitle className="sr-only">
           {editingSuccess ? 'Edit Success' : 'Add Success'}
         </DialogTitle>
-        <div className="p-4">
+        <div className="p-4 space-y-2">
           <SuccessForm
             onSubmit={handleSubmit}
             onCancel={handleCancel}

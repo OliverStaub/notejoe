@@ -58,18 +58,17 @@ export function SuccessForm({ onSubmit, onCancel, editingSuccess, loading }: Suc
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-2">
-        <Input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="What did you accomplish?"
-          className="border-none shadow-none text-2xl font-semibold px-0 h-auto py-0 leading-tight placeholder:text-muted-foreground/60 focus-visible:ring-0"
-          autoFocus
-        />
+    <form onSubmit={handleSubmit} className="space-y-2">
+      <Input
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        placeholder="What did you accomplish?"
+        className="border-none shadow-none text-2xl font-semibold px-0 h-auto py-0 leading-tight placeholder:text-muted-foreground/60 focus-visible:ring-0"
+        autoFocus
+      />
 
-        {/* Quick action buttons */}
-        <div className="flex items-start gap-1 pt-1 flex-wrap">
+      {/* Quick action buttons */}
+      <div className="flex items-start gap-1 pt-1 flex-wrap">
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -90,26 +89,26 @@ export function SuccessForm({ onSubmit, onCancel, editingSuccess, loading }: Suc
             </PopoverContent>
           </Popover>
 
-          <TagSelector
-            value={tagList}
-            onChange={setTagList}
-            placeholder="+ Tags"
-          />
-        </div>
+        <TagSelector
+          value={tagList}
+          onChange={setTagList}
+          placeholder="+ Tags"
+        />
       </div>
 
       {/* Action buttons */}
-      <div className="flex justify-end gap-2 pt-2">
+      <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
         <Button
           type="button"
           variant="ghost"
           size="sm"
           onClick={onCancel}
           disabled={loading}
+          className="h-8 px-3 text-xs"
         >
           Cancel
         </Button>
-        <Button type="submit" size="sm" disabled={loading}>
+        <Button type="submit" size="sm" disabled={loading} className="h-8 px-4 text-xs">
           {loading ? 'Saving...' : editingSuccess ? 'Update' : 'Add Success'}
         </Button>
       </div>

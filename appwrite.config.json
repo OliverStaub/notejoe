@@ -432,6 +432,128 @@
                     "orders": ["ASC", "ASC"]
                 }
             ]
+        },
+        {
+            "$id": "notes",
+            "$permissions": [
+                "create(\"users\")",
+                "read(\"users\")",
+                "update(\"users\")",
+                "delete(\"users\")"
+            ],
+            "databaseId": "notejoe",
+            "name": "Notes",
+            "enabled": true,
+            "columns": [
+                {
+                    "key": "content",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 2000,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "user_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "idx_user_notes",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": ["user_id"],
+                    "orders": ["ASC"]
+                }
+            ]
+        },
+        {
+            "$id": "note_collections",
+            "$permissions": [
+                "create(\"users\")",
+                "read(\"users\")",
+                "update(\"users\")",
+                "delete(\"users\")"
+            ],
+            "databaseId": "notejoe",
+            "name": "NoteCollections",
+            "enabled": true,
+            "columns": [
+                {
+                    "key": "note_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "collection_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "display_order",
+                    "type": "integer",
+                    "required": false,
+                    "array": false,
+                    "min": 0,
+                    "max": 999999,
+                    "default": null
+                },
+                {
+                    "key": "user_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "added_at",
+                    "type": "datetime",
+                    "required": false,
+                    "array": false,
+                    "format": "",
+                    "default": null
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "idx_note_collection",
+                    "type": "unique",
+                    "status": "available",
+                    "attributes": ["note_id", "collection_id"],
+                    "orders": ["ASC", "ASC"]
+                },
+                {
+                    "key": "idx_collection_notes",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": ["collection_id", "display_order"],
+                    "orders": ["ASC", "ASC"]
+                },
+                {
+                    "key": "idx_user_notes",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": ["user_id"],
+                    "orders": ["ASC"]
+                }
+            ]
         }
     ]
 }

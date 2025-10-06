@@ -42,7 +42,9 @@ export function useTaskOperations() {
     } finally {
       setLoading(false);
     }
-  }, [user, taskService]);
+    // taskService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const fetchTasksByCollection = useCallback(async (collectionId: string): Promise<Task[]> => {
     try {
@@ -61,7 +63,9 @@ export function useTaskOperations() {
     } finally {
       setLoading(false);
     }
-  }, [user, taskService]);
+    // taskService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const createTask = useCallback(async (taskData: CreateTaskData): Promise<Task> => {
     try {
@@ -84,7 +88,9 @@ export function useTaskOperations() {
     } finally {
       setLoading(false);
     }
-  }, [user, taskService]);
+    // taskService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const updateTask = useCallback(async (taskId: string, updates: Partial<Task>): Promise<Task> => {
     try {
@@ -99,7 +105,9 @@ export function useTaskOperations() {
     } finally {
       setLoading(false);
     }
-  }, [taskService]);
+    // taskService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const markTaskAsDone = useCallback(async (taskId: string): Promise<void> => {
     try {
@@ -114,7 +122,9 @@ export function useTaskOperations() {
     } finally {
       setLoading(false);
     }
-  }, [taskService]);
+    // taskService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return {
     loading,

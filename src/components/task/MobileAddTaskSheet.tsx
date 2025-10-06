@@ -3,13 +3,18 @@
 import { useEffect, useState } from 'react';
 import { useTaskFormSubmission } from '@/hooks';
 import { useCollections } from '@/hooks/useCollections';
+import { useNoteOperations } from '@/hooks/note/useNoteOperations';
+import { useNoteForm } from '@/hooks/note/useNoteForm';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { DateSelector } from '@/components/DateSelector';
 import { TimeSelector } from '@/components/TimeSelector';
 import { TagSelector } from './TagSelector';
 import { CollectionSelector } from './CollectionSelector';
 import { Task } from '@/types/task';
+import ReactMarkdown from 'react-markdown';
 import {
   Sheet,
   SheetContent,
@@ -22,11 +27,40 @@ interface MobileAddTaskSheetProps {
   onTaskAdded: () => void;
   editingTask?: Task | null;
   currentCollectionId?: string;
+  openInNoteMode?: boolean;
 }
 
-export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTask, currentCollectionId }: MobileAddTaskSheetProps) {
+export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTask, currentCollectionId, openInNoteMode = false }: MobileAddTaskSheetProps) {
   const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
-  const { getTaskCollections } = useCollections();
+  const [activeTab, setActiveTab] = useState<'task' | 'note'>('task');
+  const [showPreview, setShowPreview] = useState(false);
+  const [noteLoading, setNoteLoading] = useState(false);
+  const [collections, setCollections] = useState<import('@/types/collection').Collection[]>([]);
+  const { getTaskCollections, fetchCollections } = useCollections();
+  const { createNote } = useNoteOperations();
+  const noteForm = useNoteForm();
+
+  // Load collections on mount
+  useEffect(() => {
+    const loadCollections = async () => {
+      try {
+        const data = await fetchCollections();
+        const flatCollections: import('@/types/collection').Collection[] = [];
+        data.forEach((collection) => {
+          flatCollections.push(collection);
+          if (collection.children) {
+            flatCollections.push(...collection.children);
+          }
+        });
+        setCollections(flatCollections);
+      } catch (error) {
+        console.error('Failed to load collections:', error);
+      }
+    };
+    if (open) {
+      loadCollections();
+    }
+  }, [open, fetchCollections]);
 
   const {
     formData,
@@ -65,14 +99,32 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
   useEffect(() => {
     if (open && !editingTask) {
       resetForm();
-      // Preselect the current collection
+      noteForm.resetForm();
+      // Set initial tab based on openInNoteMode
+      setActiveTab(openInNoteMode ? 'note' : 'task');
       if (currentCollectionId) {
         setSelectedCollections([currentCollectionId]);
       } else {
         setSelectedCollections([]);
       }
     }
-  }, [open, editingTask, resetForm, currentCollectionId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, editingTask, resetForm, currentCollectionId, openInNoteMode]);
+
+  // Filter collections for notes (only user collections)
+  const filterUserCollections = (collectionIds: string[]) => {
+    return collectionIds.filter(id => {
+      const collection = collections.find((c: import('@/types/collection').Collection) => c.$id === id);
+      return collection && (collection.collection_type === 'user' || collection.collection_key === 'success');
+    });
+  };
+
+  // Check if current collection allows notes (not backlog, this_sprint, or success)
+  const currentCollection = collections.find(c => c.$id === currentCollectionId);
+  const isSystemCollection = currentCollection?.collection_key === 'backlog' ||
+                             currentCollection?.collection_key === 'this_sprint' ||
+                             currentCollection?.collection_key === 'success';
+  const showNotesTab = !editingTask && !isSystemCollection;
 
   const handleSubmit = async (e: React.FormEvent) => {
     await baseHandleSubmit(e);
@@ -82,75 +134,223 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
     baseHandleCancel();
   };
 
+  const handleNoteSubmit = async () => {
+    const validation = noteForm.validateForm();
+    if (!validation.isValid) {
+      alert(validation.error);
+      return;
+    }
+
+    try {
+      setNoteLoading(true);
+      const noteData = noteForm.getFormDataForSubmit();
+      const filteredCollections = filterUserCollections(selectedCollections);
+
+      await createNote(noteData, filteredCollections);
+
+      onTaskAdded();
+      onOpenChange(false);
+      noteForm.resetForm();
+      setSelectedCollections([]);
+    } catch (error) {
+      console.error('Failed to save note:', error);
+      alert(error instanceof Error ? error.message : 'Failed to save note');
+    } finally {
+      setNoteLoading(false);
+    }
+  };
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="bottom"
         className="h-auto max-h-[90vh] overflow-y-auto rounded-t-xl border-0 p-4 [&>button]:hidden"
       >
-        <SheetTitle className="sr-only">{editingTask ? 'Edit Task' : 'Add Task'}</SheetTitle>
-        <form onSubmit={handleSubmit} className="space-y-2">
-          {/* Task name */}
-          <Input
-            value={formData.title}
-            onChange={(e) => updateFormField('title', e.target.value)}
-            placeholder="Task name"
-            className="border-none shadow-none text-2xl font-medium px-0 h-auto py-0 leading-tight placeholder:text-muted-foreground/60 focus-visible:ring-0"
-            autoFocus
-          />
+        <SheetTitle className="sr-only">{editingTask ? 'Edit Task' : 'Add Item'}</SheetTitle>
 
-          {/* Description */}
-          <Input
-            value={formData.description}
-            onChange={(e) => updateFormField('description', e.target.value)}
-            placeholder="Description"
-            className="border-none shadow-none text-sm px-0 h-auto py-0 placeholder:text-muted-foreground/60 focus-visible:ring-0"
-          />
-          
-          {/* Date and time selectors */}
-          <div className="flex items-start gap-2 flex-wrap">
-            <DateSelector
-              value={formData.deadline}
-              onChange={(value) => updateFormField('deadline', value)}
-              placeholder="Today"
-            />
-            <TimeSelector
-              value={formData.estimatedTime ? parseInt(formData.estimatedTime) : undefined}
-              onChange={(value) => handleEstimatedTimeChange(value.toString())}
-              placeholder="Time"
-            />
-            <TagSelector
-              value={tagList}
-              onChange={setTagList}
-              placeholder="Tags"
-            />
-            <CollectionSelector
-              value={selectedCollections}
-              onChange={setSelectedCollections}
-              placeholder="Collections"
-            />
-          </div>
+        {showNotesTab ? (
+          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'task' | 'note')} className="w-full">
+            <TabsList className="w-full grid grid-cols-2 mb-2">
+              <TabsTrigger value="task">Task</TabsTrigger>
+              <TabsTrigger value="note">Note</TabsTrigger>
+            </TabsList>
 
-          {/* Action buttons */}
-          <div className="flex gap-2 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleCancel}
-              disabled={loading}
-              className="flex-1"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={!formData.title.trim() || !formData.estimatedTime || !formData.deadline || loading || !!estimatedTimeError}
-              className="flex-1"
-            >
-              {loading ? (editingTask ? 'Updating...' : 'Creating...') : (editingTask ? 'Update task' : 'Add task')}
-            </Button>
-          </div>
-        </form>
+            <TabsContent value="task" className="space-y-2 mt-0">
+              <form onSubmit={handleSubmit} className="space-y-2">
+                <Input
+                  value={formData.title}
+                  onChange={(e) => updateFormField('title', e.target.value)}
+                  placeholder="Task name"
+                  className="border-none shadow-none text-2xl font-medium px-0 h-auto py-0 leading-tight placeholder:text-muted-foreground/60 focus-visible:ring-0"
+                  autoFocus={activeTab === 'task'}
+                />
+
+                <Input
+                  value={formData.description}
+                  onChange={(e) => updateFormField('description', e.target.value)}
+                  placeholder="Description"
+                  className="border-none shadow-none text-sm px-0 h-auto py-0 placeholder:text-muted-foreground/60 focus-visible:ring-0"
+                />
+
+                <div className="flex items-start gap-2 flex-wrap">
+                  <DateSelector
+                    value={formData.deadline}
+                    onChange={(value) => updateFormField('deadline', value)}
+                    placeholder="Today"
+                  />
+                  <TimeSelector
+                    value={formData.estimatedTime ? parseInt(formData.estimatedTime) : undefined}
+                    onChange={(value) => handleEstimatedTimeChange(value.toString())}
+                    placeholder="Time"
+                  />
+                  <TagSelector
+                    value={tagList}
+                    onChange={setTagList}
+                    placeholder="Tags"
+                  />
+                  <CollectionSelector
+                    value={selectedCollections}
+                    onChange={setSelectedCollections}
+                    placeholder="Collections"
+                  />
+                </div>
+
+                <div className="flex gap-2 pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleCancel}
+                    disabled={loading}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={!formData.title.trim() || !formData.estimatedTime || !formData.deadline || loading || !!estimatedTimeError}
+                    className="flex-1"
+                  >
+                    {loading ? 'Creating...' : 'Add task'}
+                  </Button>
+                </div>
+              </form>
+            </TabsContent>
+
+            <TabsContent value="note" className="space-y-2 mt-0">
+              <div className="flex items-center justify-end gap-2 mb-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowPreview(!showPreview)}
+                  className="h-8 px-3 text-xs"
+                >
+                  {showPreview ? 'Edit' : 'Preview'}
+                </Button>
+              </div>
+
+              {showPreview ? (
+                <div className="prose prose-sm max-w-none min-h-[200px] p-4 border rounded-md">
+                  <ReactMarkdown>{noteForm.formData.content || '*No content*'}</ReactMarkdown>
+                </div>
+              ) : (
+                <Textarea
+                  value={noteForm.formData.content}
+                  onChange={(e) => noteForm.updateContent(e.target.value)}
+                  placeholder="Write your note in markdown..."
+                  className="min-h-[200px] resize-none font-mono text-sm"
+                  autoFocus={activeTab === 'note'}
+                />
+              )}
+
+              <div className="flex items-start gap-2 flex-wrap">
+                <CollectionSelector
+                  value={selectedCollections}
+                  onChange={setSelectedCollections}
+                  placeholder="Collections"
+                />
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleCancel}
+                  disabled={noteLoading}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleNoteSubmit}
+                  disabled={!noteForm.formData.content.trim() || noteLoading}
+                  className="flex-1"
+                >
+                  {noteLoading ? 'Creating...' : 'Add note'}
+                </Button>
+              </div>
+            </TabsContent>
+          </Tabs>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-2">
+            <Input
+              value={formData.title}
+              onChange={(e) => updateFormField('title', e.target.value)}
+              placeholder="Task name"
+              className="border-none shadow-none text-2xl font-medium px-0 h-auto py-0 leading-tight placeholder:text-muted-foreground/60 focus-visible:ring-0"
+              autoFocus
+            />
+
+            <Input
+              value={formData.description}
+              onChange={(e) => updateFormField('description', e.target.value)}
+              placeholder="Description"
+              className="border-none shadow-none text-sm px-0 h-auto py-0 placeholder:text-muted-foreground/60 focus-visible:ring-0"
+            />
+
+            <div className="flex items-start gap-2 flex-wrap">
+              <DateSelector
+                value={formData.deadline}
+                onChange={(value) => updateFormField('deadline', value)}
+                placeholder="Today"
+              />
+              <TimeSelector
+                value={formData.estimatedTime ? parseInt(formData.estimatedTime) : undefined}
+                onChange={(value) => handleEstimatedTimeChange(value.toString())}
+                placeholder="Time"
+              />
+              <TagSelector
+                value={tagList}
+                onChange={setTagList}
+                placeholder="Tags"
+              />
+              <CollectionSelector
+                value={selectedCollections}
+                onChange={setSelectedCollections}
+                placeholder="Collections"
+              />
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCancel}
+                disabled={loading}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={!formData.title.trim() || !formData.estimatedTime || !formData.deadline || loading || !!estimatedTimeError}
+                className="flex-1"
+              >
+                {loading ? (editingTask ? 'Updating...' : 'Creating...') : (editingTask ? 'Update task' : 'Add task')}
+              </Button>
+            </div>
+          </form>
+        )}
       </SheetContent>
     </Sheet>
   );

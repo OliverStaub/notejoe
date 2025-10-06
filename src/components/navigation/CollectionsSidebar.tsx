@@ -34,7 +34,10 @@ interface CollectionsSidebarProps {
   onDeleteCollection?: (collection: Collection) => void;
   className?: string;
   onAddTaskClick?: () => void;
+  onAddNoteClick?: () => void;
   addButtonText?: string;
+  showAddNoteButton?: boolean;
+  draggingItemType?: 'task' | 'note' | null;
 }
 
 // Icon mapping for collections
@@ -52,7 +55,8 @@ function CollectionItem({
   onSelect,
   onToggle,
   onEdit,
-  onDelete
+  onDelete,
+  draggingItemType
 }: {
   collection: CollectionWithChildren;
   level?: number;
@@ -61,6 +65,7 @@ function CollectionItem({
   onToggle: (id: string) => void;
   onEdit?: (collection: Collection) => void;
   onDelete?: (collection: Collection) => void;
+  draggingItemType?: 'task' | 'note' | null;
 }) {
   const isSelected = collection.$id === selectedId;
   const hasChildren = collection.children && collection.children.length > 0;
@@ -71,8 +76,17 @@ function CollectionItem({
     ? COLLECTION_ICONS[collection.collection_key]
     : COLLECTION_ICONS.default;
 
-  // Make this collection droppable (except success collection which is for successes, not tasks)
-  const isDropDisabled = collection.collection_key === 'success';
+  // Determine if drop is disabled
+  // - Success collection is only for successes
+  // - Notes cannot be dropped into system collections (backlog, this_sprint, success)
+  const isDropDisabled =
+    collection.collection_key === 'success' ||
+    (draggingItemType === 'note' && (
+      collection.collection_key === 'backlog' ||
+      collection.collection_key === 'this_sprint' ||
+      collection.collection_key === 'success'
+    ));
+
   const { setNodeRef, isOver } = useDroppable({
     id: `collection-${collection.$id}`,
     disabled: isDropDisabled,
@@ -160,6 +174,7 @@ function CollectionItem({
               onToggle={onToggle}
               onEdit={onEdit}
               onDelete={onDelete}
+              draggingItemType={draggingItemType}
             />
           ))}
         </div>
@@ -176,7 +191,10 @@ export function CollectionsSidebar({
   onDeleteCollection,
   className,
   onAddTaskClick,
-  addButtonText = 'Add task'
+  onAddNoteClick,
+  addButtonText = 'Add task',
+  showAddNoteButton = false,
+  draggingItemType
 }: CollectionsSidebarProps) {
   const [collections, setCollections] = useState<CollectionWithChildren[]>([]);
   const [expandedCollections, setExpandedCollections] = useState<Set<string>>(new Set());
@@ -293,6 +311,18 @@ export function CollectionsSidebar({
           </Button>
         )}
 
+        {/* Add Note Button - only show for user collections */}
+        {showAddNoteButton && onAddNoteClick && (
+          <Button
+            onClick={onAddNoteClick}
+            className="w-full justify-start gap-2"
+            variant="outline"
+          >
+            <Plus className="h-4 w-4" />
+            Add note
+          </Button>
+        )}
+
         {/* Add Collection Button */}
         <Button
           onClick={onAddCollection}
@@ -324,6 +354,7 @@ export function CollectionsSidebar({
                 onToggle={handleToggleExpanded}
                 onEdit={handleEditCollection}
                 onDelete={handleDeleteCollection}
+                draggingItemType={draggingItemType}
               />
             ) : null;
           })}
@@ -345,6 +376,7 @@ export function CollectionsSidebar({
                 onToggle={handleToggleExpanded}
                 onEdit={handleEditCollection}
                 onDelete={handleDeleteCollection}
+                draggingItemType={draggingItemType}
               />
             ) : null;
           })}
@@ -366,6 +398,7 @@ export function CollectionsSidebar({
                 onToggle={handleToggleExpanded}
                 onEdit={handleEditCollection}
                 onDelete={handleDeleteCollection}
+                draggingItemType={draggingItemType}
               />
             ))}
         </div>

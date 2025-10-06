@@ -44,7 +44,9 @@ export function useCollections() {
     } finally {
       setLoading(false);
     }
-  }, [user, collectionService]);
+    // collectionService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   /**
    * Create a new collection
@@ -66,7 +68,9 @@ export function useCollections() {
     } finally {
       setLoading(false);
     }
-  }, [user, collectionService]);
+    // collectionService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   /**
    * Update a collection
@@ -87,7 +91,9 @@ export function useCollections() {
     } finally {
       setLoading(false);
     }
-  }, [collectionService]);
+    // collectionService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /**
    * Delete a collection (only if it's empty and user-created)
@@ -105,7 +111,9 @@ export function useCollections() {
     } finally {
       setLoading(false);
     }
-  }, [collectionService]);
+    // collectionService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /**
    * Delete a collection with task cleanup options
@@ -130,7 +138,9 @@ export function useCollections() {
     } finally {
       setLoading(false);
     }
-  }, [user, collectionService]);
+    // collectionService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   /**
    * Add a task to a collection
@@ -155,7 +165,9 @@ export function useCollections() {
     } finally {
       setLoading(false);
     }
-  }, [user, collectionService]);
+    // collectionService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   /**
    * Remove a task from a collection
@@ -180,7 +192,9 @@ export function useCollections() {
     } finally {
       setLoading(false);
     }
-  }, [user, collectionService]);
+    // collectionService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   /**
    * Reorder tasks within a collection
@@ -205,7 +219,9 @@ export function useCollections() {
     } finally {
       setLoading(false);
     }
-  }, [user, collectionService]);
+    // collectionService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   /**
    * Initialize default collections for a new user
@@ -227,7 +243,9 @@ export function useCollections() {
     } finally {
       setLoading(false);
     }
-  }, [user, collectionService]);
+    // collectionService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   /**
    * Get collections that a task belongs to
@@ -249,7 +267,9 @@ export function useCollections() {
     } finally {
       setLoading(false);
     }
-  }, [user, collectionService]);
+    // collectionService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   /**
    * Sync task collections during edit
@@ -274,7 +294,9 @@ export function useCollections() {
     } finally {
       setLoading(false);
     }
-  }, [user, collectionService]);
+    // collectionService is stable (useMemo with no deps), safe to omit
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   return {
     loading,
