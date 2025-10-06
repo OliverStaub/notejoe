@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Inbox, Folder, ChevronRight, ChevronDown, Plus, Edit, Trash, Target, Trophy } from 'lucide-react';
+import { Inbox, Folder, ChevronRight, ChevronDown, Plus, Edit, Trash, Target, Trophy, Sparkles } from 'lucide-react';
 import { CollectionWithChildren, Collection } from '@/types/collection';
 import { cn } from '@/lib/utils';
 import {
@@ -29,6 +29,7 @@ const COLLECTION_ICONS = {
   backlog: Inbox,
   this_sprint: Target,
   success: Trophy,
+  activity: Sparkles,
   default: Folder
 };
 
@@ -160,6 +161,7 @@ export function BottomNav({
   const todayCollection = collections.find(c => c.collection_key === 'this_sprint');
   const backlogCollection = collections.find(c => c.collection_key === 'backlog');
   const successCollection = collections.find(c => c.collection_key === 'success');
+  const activityCollection = collections.find(c => c.collection_key === 'activity');
 
   const handleCollectionClick = (collectionId: string) => {
     onCollectionSelect?.(collectionId);
@@ -181,6 +183,12 @@ export function BottomNav({
   const handleSuccessClick = () => {
     if (successCollection) {
       onCollectionSelect?.(successCollection.$id);
+    }
+  };
+
+  const handleActivityClick = () => {
+    if (activityCollection) {
+      onCollectionSelect?.(activityCollection.$id);
     }
   };
 
@@ -216,6 +224,16 @@ export function BottomNav({
           >
             <Trophy className="h-5 w-5" />
             <span className="text-xs">Success</span>
+          </Button>
+
+          {/* Activity Button */}
+          <Button
+            variant={selectedCollectionId === activityCollection?.$id ? 'secondary' : 'ghost'}
+            className="flex-1 h-full rounded-none flex flex-col gap-1 py-2"
+            onClick={handleActivityClick}
+          >
+            <Sparkles className="h-5 w-5" />
+            <span className="text-xs">Activity</span>
           </Button>
 
           {/* Collections Button */}
@@ -287,6 +305,28 @@ export function BottomNav({
 
                 {/* System Collections - Successes */}
                 {['success'].map((key) => {
+                  const collection = collections.find(c => c.collection_key === key);
+                  return collection ? (
+                    <CollectionItem
+                      key={collection.$id}
+                      collection={collection}
+                      selectedId={selectedCollectionId}
+                      onSelect={handleCollectionClick}
+                      onToggle={onToggleExpanded}
+                      onEdit={(col) => {
+                        onEditCollection?.(col);
+                        setIsCollectionsOpen(false);
+                      }}
+                      onDelete={(col) => {
+                        onDeleteCollection?.(col);
+                        setIsCollectionsOpen(false);
+                      }}
+                    />
+                  ) : null;
+                })}
+
+                {/* System Collections - Activities */}
+                {['activity'].map((key) => {
                   const collection = collections.find(c => c.collection_key === key);
                   return collection ? (
                     <CollectionItem

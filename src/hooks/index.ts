@@ -8,3 +8,6 @@ export { useCollections } from './useCollections';
 
 // Success hooks
 export { useSuccessOperations } from './success/useSuccessOperations';
+
+// Activity hooks
+export { useActivityOperations } from './activity/useActivityOperations';

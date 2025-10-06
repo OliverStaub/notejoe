@@ -3,7 +3,7 @@
  */
 
 // Interfaces
-export type { ITaskRepository, ICollectionRepository, ITaskCollectionRepository, ISuccessRepository, INoteRepository, INoteCollectionRepository } from './interfaces';
+export type { ITaskRepository, ICollectionRepository, ITaskCollectionRepository, ISuccessRepository, INoteRepository, INoteCollectionRepository, IActivityRepository, IActivityPlanRepository } from './interfaces';
 
 // Implementations
 export { TaskRepository } from './TaskRepository';
@@ -12,3 +12,5 @@ export { TaskCollectionRepository } from './TaskCollectionRepository';
 export { SuccessRepository } from './SuccessRepository';
 export { NoteRepository } from './NoteRepository';
 export { NoteCollectionRepository } from './NoteCollectionRepository';
+export { ActivityRepository } from './ActivityRepository';
+export { ActivityPlanRepository } from './ActivityPlanRepository';

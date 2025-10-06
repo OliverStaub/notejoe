@@ -13,3 +13,6 @@ export type { CreateSuccessData } from './SuccessService';
 
 export { NoteService } from './NoteService';
 export type { CreateNoteData } from './NoteService';
+
+export { ActivityService } from './ActivityService';
+export type { CreateActivityData } from './ActivityService';

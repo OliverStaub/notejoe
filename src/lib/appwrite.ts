@@ -23,7 +23,9 @@ export const TABLES = {
   TASK_COLLECTIONS: "task_collections",
   SUCCESSES: "successes",
   NOTES: "notes",
-  NOTE_COLLECTIONS: "note_collections"
+  NOTE_COLLECTIONS: "note_collections",
+  ACTIVITIES: "activities",
+  ACTIVITY_PLANS: "activity_plans"
 } as const;
 
 // For backward compatibility during migration

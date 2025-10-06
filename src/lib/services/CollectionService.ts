@@ -340,7 +340,7 @@ export class CollectionService {
 
   /**
    * Initialize default collections for a new user
-   * Business rule: Create 3 system collections (Backlog, This Sprint, Success)
+   * Business rule: Create 4 system collections (Backlog, This Sprint, Success, Activity)
    * If user already has some collections, only create missing system collections
    */
   async initializeUserCollections(userId: string): Promise<void> {
@@ -349,6 +349,7 @@ export class CollectionService {
       { key: 'backlog' as const, name: 'Backlog', order: 0 },
       { key: 'this_sprint' as const, name: 'This Sprint', order: 1 },
       { key: 'success' as const, name: 'Success', order: 2 },
+      { key: 'activity' as const, name: 'Activity', order: 3 },
     ];
 
     // Check which system collections already exist

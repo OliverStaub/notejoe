@@ -19,9 +19,9 @@ export interface ICollectionRepository {
   /**
    * Find a system collection by its key
    * @param userId - User ID
-   * @param key - Collection key ('backlog' | 'this_sprint' | 'success')
+   * @param key - Collection key ('backlog' | 'this_sprint' | 'success' | 'activity')
    */
-  findSystemCollection(userId: string, key: 'backlog' | 'this_sprint' | 'success'): Promise<Collection | null>;
+  findSystemCollection(userId: string, key: 'backlog' | 'this_sprint' | 'success' | 'activity'): Promise<Collection | null>;
 
   /**
    * Find subcollections of a parent collection
@@ -48,7 +48,7 @@ export interface ICollectionRepository {
     name: string;
     user_id: string;
     collection_type: 'system' | 'user';
-    collection_key?: 'backlog' | 'this_sprint' | 'success';
+    collection_key?: 'backlog' | 'this_sprint' | 'success' | 'activity';
     display_order: number;
     parent_id?: string;
     color?: string;

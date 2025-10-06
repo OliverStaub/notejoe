@@ -157,8 +157,14 @@
                     "key": "idx_user_state",
                     "type": "key",
                     "status": "available",
-                    "attributes": ["user_id", "state"],
-                    "orders": ["ASC", "ASC"]
+                    "attributes": [
+                        "user_id",
+                        "state"
+                    ],
+                    "orders": [
+                        "ASC",
+                        "ASC"
+                    ]
                 }
             ]
         },
@@ -221,7 +227,8 @@
                     "elements": [
                         "backlog",
                         "this_sprint",
-                        "success"
+                        "success",
+                        "activity"
                     ],
                     "format": "enum",
                     "default": null
@@ -266,22 +273,36 @@
                     "key": "idx_user_collections",
                     "type": "key",
                     "status": "available",
-                    "attributes": ["user_id"],
-                    "orders": ["ASC"]
+                    "attributes": [
+                        "user_id"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
                 },
                 {
                     "key": "idx_parent",
                     "type": "key",
                     "status": "available",
-                    "attributes": ["parent_id"],
-                    "orders": ["ASC"]
+                    "attributes": [
+                        "parent_id"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
                 },
                 {
                     "key": "idx_user_key",
                     "type": "unique",
                     "status": "available",
-                    "attributes": ["user_id", "collection_key"],
-                    "orders": ["ASC", "ASC"]
+                    "attributes": [
+                        "user_id",
+                        "collection_key"
+                    ],
+                    "orders": [
+                        "ASC",
+                        "ASC"
+                    ]
                 }
             ]
         },
@@ -347,22 +368,38 @@
                     "key": "idx_task_collection",
                     "type": "unique",
                     "status": "available",
-                    "attributes": ["task_id", "collection_id"],
-                    "orders": ["ASC", "ASC"]
+                    "attributes": [
+                        "task_id",
+                        "collection_id"
+                    ],
+                    "orders": [
+                        "ASC",
+                        "ASC"
+                    ]
                 },
                 {
                     "key": "idx_collection_tasks",
                     "type": "key",
                     "status": "available",
-                    "attributes": ["collection_id", "display_order"],
-                    "orders": ["ASC", "ASC"]
+                    "attributes": [
+                        "collection_id",
+                        "display_order"
+                    ],
+                    "orders": [
+                        "ASC",
+                        "ASC"
+                    ]
                 },
                 {
                     "key": "idx_user_tasks",
                     "type": "key",
                     "status": "available",
-                    "attributes": ["user_id"],
-                    "orders": ["ASC"]
+                    "attributes": [
+                        "user_id"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
                 }
             ]
         },
@@ -428,8 +465,14 @@
                     "key": "idx_user_date",
                     "type": "key",
                     "status": "available",
-                    "attributes": ["user_id", "success_date"],
-                    "orders": ["ASC", "ASC"]
+                    "attributes": [
+                        "user_id",
+                        "success_date"
+                    ],
+                    "orders": [
+                        "ASC",
+                        "ASC"
+                    ]
                 }
             ]
         },
@@ -469,8 +512,12 @@
                     "key": "idx_user_notes",
                     "type": "key",
                     "status": "available",
-                    "attributes": ["user_id"],
-                    "orders": ["ASC"]
+                    "attributes": [
+                        "user_id"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
                 }
             ]
         },
@@ -536,22 +583,194 @@
                     "key": "idx_note_collection",
                     "type": "unique",
                     "status": "available",
-                    "attributes": ["note_id", "collection_id"],
-                    "orders": ["ASC", "ASC"]
+                    "attributes": [
+                        "note_id",
+                        "collection_id"
+                    ],
+                    "orders": [
+                        "ASC",
+                        "ASC"
+                    ]
                 },
                 {
                     "key": "idx_collection_notes",
                     "type": "key",
                     "status": "available",
-                    "attributes": ["collection_id", "display_order"],
-                    "orders": ["ASC", "ASC"]
+                    "attributes": [
+                        "collection_id",
+                        "display_order"
+                    ],
+                    "orders": [
+                        "ASC",
+                        "ASC"
+                    ]
                 },
                 {
                     "key": "idx_user_notes",
                     "type": "key",
                     "status": "available",
-                    "attributes": ["user_id"],
-                    "orders": ["ASC"]
+                    "attributes": [
+                        "user_id"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
+                }
+            ]
+        },
+        {
+            "$id": "activities",
+            "$permissions": [
+                "create(\"users\")",
+                "read(\"users\")",
+                "update(\"users\")",
+                "delete(\"users\")"
+            ],
+            "databaseId": "notejoe",
+            "name": "Activities",
+            "enabled": true,
+            "columns": [
+                {
+                    "key": "title",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "description",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 1000,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "location",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 500,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "persons",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 500,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "tags",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 500,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "display_order",
+                    "type": "integer",
+                    "required": false,
+                    "array": false,
+                    "min": 0,
+                    "max": 999999,
+                    "default": null
+                },
+                {
+                    "key": "user_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "idx_user_activities",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": [
+                        "user_id"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
+                }
+            ]
+        },
+        {
+            "$id": "activity_plans",
+            "$permissions": [
+                "create(\"users\")",
+                "read(\"users\")",
+                "update(\"users\")",
+                "delete(\"users\")"
+            ],
+            "databaseId": "notejoe",
+            "name": "ActivityPlans",
+            "enabled": true,
+            "columns": [
+                {
+                    "key": "activity_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "planned_date",
+                    "type": "datetime",
+                    "required": true,
+                    "array": false,
+                    "format": "",
+                    "default": null
+                },
+                {
+                    "key": "user_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "idx_user_plans",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": [
+                        "user_id",
+                        "planned_date"
+                    ],
+                    "orders": [
+                        "ASC",
+                        "ASC"
+                    ]
+                },
+                {
+                    "key": "idx_activity_plans",
+                    "type": "key",
+                    "status": "available",
+                    "attributes": [
+                        "activity_id"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
                 }
             ]
         }

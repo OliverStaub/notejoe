@@ -19,7 +19,8 @@ import {
   Folder,
   Edit,
   Trash,
-  Trophy
+  Trophy,
+  Sparkles
 } from 'lucide-react';
 import { useCollections } from '@/hooks/useCollections';
 import { Collection, CollectionWithChildren } from '@/types/collection';
@@ -45,6 +46,7 @@ const COLLECTION_ICONS = {
   backlog: Inbox,
   this_sprint: Target,
   success: Trophy,
+  activity: Sparkles,
   default: Folder
 };
 
@@ -78,13 +80,16 @@ function CollectionItem({
 
   // Determine if drop is disabled
   // - Success collection is only for successes
-  // - Notes cannot be dropped into system collections (backlog, this_sprint, success)
+  // - Activity collection is only for activities
+  // - Notes cannot be dropped into system collections (backlog, this_sprint, success, activity)
   const isDropDisabled =
     collection.collection_key === 'success' ||
+    collection.collection_key === 'activity' ||
     (draggingItemType === 'note' && (
       collection.collection_key === 'backlog' ||
       collection.collection_key === 'this_sprint' ||
-      collection.collection_key === 'success'
+      collection.collection_key === 'success' ||
+      collection.collection_key === 'activity'
     ));
 
   const { setNodeRef, isOver } = useDroppable({
@@ -366,6 +371,23 @@ export function CollectionsSidebar({
 
           {/* System Collections - Successes */}
           {['success'].map((key) => {
+            const collection = collections.find(c => c.collection_key === key);
+            return collection ? (
+              <CollectionItem
+                key={collection.$id}
+                collection={collection}
+                selectedId={selectedCollectionId}
+                onSelect={onCollectionSelect}
+                onToggle={handleToggleExpanded}
+                onEdit={handleEditCollection}
+                onDelete={handleDeleteCollection}
+                draggingItemType={draggingItemType}
+              />
+            ) : null;
+          })}
+
+          {/* System Collections - Activities */}
+          {['activity'].map((key) => {
             const collection = collections.find(c => c.collection_key === key);
             return collection ? (
               <CollectionItem

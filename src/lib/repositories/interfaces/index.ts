@@ -9,3 +9,5 @@ export type { ITaskCollectionRepository } from './ITaskCollectionRepository';
 export type { ISuccessRepository } from './ISuccessRepository';
 export type { INoteRepository } from './INoteRepository';
 export type { INoteCollectionRepository } from './INoteCollectionRepository';
+export type { IActivityRepository } from './IActivityRepository';
+export type { IActivityPlanRepository } from './IActivityPlanRepository';

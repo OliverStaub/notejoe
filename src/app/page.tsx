@@ -15,12 +15,18 @@ import {
   MobileAddSuccessSheet,
   AddSuccessPopup
 } from '@/components/success';
+import {
+  ActivityTabs,
+  MobileAddActivitySheet,
+  AddActivityPopup
+} from '@/components/activity';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Task } from '@/types/task';
 import { Note } from '@/types/note';
 import { Success } from '@/types/success';
+import { Activity } from '@/types/activity';
 import { KEYBOARD_SHORTCUTS, UI_CONSTANTS } from '@/lib/constants';
 import { CollectionDialog } from '@/components/collections/CollectionDialog';
 import { DeleteCollectionDialog } from '@/components/collections/DeleteCollectionDialog';
@@ -45,12 +51,14 @@ export default function TasksPage() {
   const taskListRef = useRef<TaskListRef>(null);
   const [taskListKey, setTaskListKey] = useState(0);
   const [successListKey, setSuccessListKey] = useState(0);
+  const [activityListKey, setActivityListKey] = useState(0);
   const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
   const [openInNoteMode, setOpenInNoteMode] = useState(false);
   const [isMobileSheetOpen, setIsMobileSheetOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [editingSuccess, setEditingSuccess] = useState<Success | null>(null);
+  const [editingActivity, setEditingActivity] = useState<Activity | null>(null);
   const [isAddNotePopupOpen, setIsAddNotePopupOpen] = useState(false);
   const [isMobileNoteSheetOpen, setIsMobileNoteSheetOpen] = useState(false);
   const [selectedCollectionId, setSelectedCollectionId] = useState<string>();
@@ -86,14 +94,16 @@ export default function TasksPage() {
     }
   };
 
-  // Determine if we're in the success collection
+  // Determine if we're in the success or activity collections
   const selectedCollection = collections.find(c => c.$id === selectedCollectionId);
   const isSuccessCollection = selectedCollection?.collection_key === 'success';
+  const isActivityCollection = selectedCollection?.collection_key === 'activity';
 
   // Determine if we should show "Add note" button (only for user collections, not system collections)
   const isSystemCollection = selectedCollection?.collection_key === 'backlog' ||
                              selectedCollection?.collection_key === 'this_sprint' ||
-                             selectedCollection?.collection_key === 'success';
+                             selectedCollection?.collection_key === 'success' ||
+                             selectedCollection?.collection_key === 'activity';
   const showAddNoteButton = !isSystemCollection && selectedCollection?.collection_type === 'user';
 
   // Load collections and auto-select this sprint
@@ -155,6 +165,10 @@ export default function TasksPage() {
     setSuccessListKey(prev => prev + 1);
   };
 
+  const handleActivityAdded = () => {
+    setActivityListKey(prev => prev + 1);
+  };
+
   const handleAddNoteClick = () => {
     setOpenInNoteMode(true);
     if (window.innerWidth < UI_CONSTANTS.MOBILE_BREAKPOINT) {
@@ -197,6 +211,16 @@ export default function TasksPage() {
 
   const handleEditSuccess = (success: Success) => {
     setEditingSuccess(success);
+    // Check if we're on mobile to open appropriate dialog
+    if (window.innerWidth < UI_CONSTANTS.MOBILE_BREAKPOINT) {
+      setIsMobileSheetOpen(true);
+    } else {
+      setIsAddPopupOpen(true);
+    }
+  };
+
+  const handleEditActivity = (activity: Activity) => {
+    setEditingActivity(activity);
     // Check if we're on mobile to open appropriate dialog
     if (window.innerWidth < UI_CONSTANTS.MOBILE_BREAKPOINT) {
       setIsMobileSheetOpen(true);
@@ -282,8 +306,8 @@ export default function TasksPage() {
       const targetCollection = collections.find(c => c.$id === targetCollectionId);
 
       // Validate drop target
-      if (targetCollection?.collection_key === 'success') {
-        // Don't allow tasks/notes to be dropped into success collection
+      if (targetCollection?.collection_key === 'success' || targetCollection?.collection_key === 'activity') {
+        // Don't allow tasks/notes to be dropped into success or activity collections
         return;
       }
 
@@ -372,7 +396,7 @@ export default function TasksPage() {
       subtitle={welcomeMessage}
       onAddTaskClick={() => { setOpenInNoteMode(false); setIsAddPopupOpen(true); }}
       onAddNoteClick={handleAddNoteClick}
-      addButtonText={isSuccessCollection ? 'Add success' : 'Add task'}
+      addButtonText={isSuccessCollection ? 'Add success' : isActivityCollection ? 'Add activity' : 'Add task'}
       showAddNoteButton={showAddNoteButton}
       draggingItemType={draggingItemType}
       collections={collections}
@@ -386,12 +410,18 @@ export default function TasksPage() {
       onDeleteCollection={handleDeleteCollectionClick}
       onToggleExpanded={handleToggleExpanded}
     >
-      {/* Conditionally render TaskList or SuccessList */}
+      {/* Conditionally render TaskList, SuccessList, or ActivityTabs */}
       {isSuccessCollection ? (
         <SuccessList
           key={successListKey}
           onEditSuccess={handleEditSuccess}
           refreshKey={successListKey}
+        />
+      ) : isActivityCollection ? (
+        <ActivityTabs
+          key={activityListKey}
+          onEditActivity={handleEditActivity}
+          refreshKey={activityListKey}
         />
       ) : (
         <TaskList
@@ -423,6 +453,16 @@ export default function TasksPage() {
           onSuccessAdded={handleSuccessAdded}
           editingSuccess={editingSuccess}
         />
+      ) : isActivityCollection ? (
+        <MobileAddActivitySheet
+          open={isMobileSheetOpen}
+          onOpenChange={(open) => {
+            setIsMobileSheetOpen(open);
+            if (!open) setEditingActivity(null);
+          }}
+          onActivityAdded={handleActivityAdded}
+          editingActivity={editingActivity}
+        />
       ) : (
         <MobileAddTaskSheet
           open={isMobileSheetOpen}
@@ -450,6 +490,16 @@ export default function TasksPage() {
           }}
           onSuccessAdded={handleSuccessAdded}
           editingSuccess={editingSuccess}
+        />
+      ) : isActivityCollection ? (
+        <AddActivityPopup
+          open={isAddPopupOpen}
+          onOpenChange={(open) => {
+            setIsAddPopupOpen(open);
+            if (!open) setEditingActivity(null);
+          }}
+          onActivityAdded={handleActivityAdded}
+          editingActivity={editingActivity}
         />
       ) : (
         <AddTaskPopup
