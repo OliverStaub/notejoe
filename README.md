@@ -1,128 +1,173 @@
-# notejoe - CLI Commands
+# NoteJoe
 
-## 🛡️ APPWRITE BUILT-IN PROTECTION
+[![CI](https://github.com/oliverstaub/notejoe/actions/workflows/ci.yml/badge.svg)](https://github.com/oliverstaub/notejoe/actions/workflows/ci.yml)
+[![Security Review](https://github.com/oliverstaub/notejoe/actions/workflows/security.yml/badge.svg)](https://github.com/oliverstaub/notejoe/actions/workflows/security.yml)
+[![Deploy Production](https://github.com/oliverstaub/notejoe/actions/workflows/deploy-production.yml/badge.svg)](https://github.com/oliverstaub/notejoe/actions/workflows/deploy-production.yml)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5-black.svg)](https://nextjs.org/)
 
-**Best Practice: Use separate API keys with different permissions:**
+A digital bullet journal built with Next.js and Supabase.
 
-### 1. Create API Keys in Appwrite Console
+> 📖 **New to the project?** Start with the [Quick Reference](./QUICK_REFERENCE.md) for common commands and FAQs.
 
-**DEV Project** (`68d0124000216fb66c82`):
+## Features
 
-- API Key Name: "Development - Full Access"
-- Scopes: ✅ All (databases.write, databases.read, etc.)
+- 📝 Task management with drag & drop ordering
+- 📁 Collections for organizing tasks
+- ✅ Success tracking
+- 🎯 Activity planning
+- 📱 Mobile-first responsive design
+- 🔐 Authentication & Row Level Security
 
-**PROD Project** (`68cc06b0001b7d5f8bd2`):
+## Tech Stack
 
-- API Key 1: "Production - Read Only"
-  - Scopes: ✅ databases.read ❌ databases.write
-- API Key 2: "Production - Deploy Only"
-  - Scopes: ✅ databases.write, databases.read (for deployments only)
+- **Frontend**: Next.js 15.5 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS v4, shadcn/ui components
+- **Backend**: Supabase (PostgreSQL) with RLS
+- **Testing**: Vitest, Playwright
+- **Deployment**: Vercel
 
-### 2. Set Environment Variables
+## Getting Started
 
+### Prerequisites
+
+- Node.js 18+
+- Docker (for local Supabase)
+- Supabase CLI
+
+### Local Development
+
+1. **Clone the repository**
 ```bash
-# Add to your ~/.zshrc or ~/.bashrc
-export APPWRITE_DEV_API_KEY="your_dev_key_here"
-export APPWRITE_PROD_READ_KEY="your_prod_read_key_here"
-export APPWRITE_PROD_DEPLOY_KEY="your_prod_deploy_key_here"
+git clone https://github.com/oliverstaub/notejoe.git
+cd notejoe
 ```
 
-### 3. Team Roles (Organization Level)
-
-- Invite yourself as **Editor** role for daily work
-- **Editor** role CANNOT alter tables/databases (built-in protection!)
-- Keep **Owner** role for production schema changes only
-
-## Project Management
-
+2. **Install dependencies**
 ```bash
-# Login to Appwrite
-appwrite login
-
-# Check which project you're currently connected to
-appwrite client --debug
-
-# Check which user is logged in
-appwrite whoami
-
-# Switch to DEV project
-appwrite client --project-id 68d0124000216fb66c82
-
-# Switch to PROD project
-appwrite client --project-id 68cc06b0001b7d5f8bd2
-
-# List all your projects
-appwrite projects list
-
-# Reset CLI configuration if needed
-appwrite client --reset
+npm install
 ```
 
-## Database Work
-
-**Always set your project first, then run database commands:**
-
+3. **Start local Supabase**
 ```bash
-# Set project first
-appwrite client --project-id 68d0124000216fb66c82
-
-# Create database
-appwrite databases create --database-id "notejoe" --name "notejoe"
-
-# Create table
-appwrite tables-db create-table --database-id "notejoe" --table-id "task" --name "Task"
-
-# Create columns
-appwrite tables-db create-string-column --database-id "notejoe" --table-id "task" --key "title" --size 255 --required
-appwrite tables-db create-string-column --database-id "notejoe" --table-id "task" --key "description" --size 1000
-appwrite tables-db create-integer-column --database-id "notejoe" --table-id "task" --key "estimatedTime" --required
-appwrite tables-db create-enum-column --database-id "notejoe" --table-id "task" --key "state" --elements "new,done" --required
-appwrite tables-db create-datetime-column --database-id "notejoe" --table-id "task" --key "deadline" --required
-
-# Sync schema changes
-appwrite push tables    # Deploy local config to Appwrite
-appwrite pull tables    # Get latest from Appwrite to local config
+npx supabase start
 ```
 
-## Development Commands
+4. **Set up environment variables**
 
-### Linting & Type Checking
-
+Create `.env.local`:
 ```bash
-# Quick type check (fastest way to catch TypeScript errors)
-npm run type-check
-
-# Check for ESLint errors (same as build process)
-npm run lint
-
-# Automatically fix fixable ESLint errors
-npm run lint:fix
-
-# Run both type checking and linting
-npm run check-all
-
-# Full build check (most comprehensive, same as remote build)
-npm run build
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key_from_supabase_status
 ```
 
-### Database Migrations
-
+5. **Run the development server**
 ```bash
-# Check if migration is needed
-npm run check-migration
-```
-
-### Development Server
-
-```bash
-# Run development server
 npm run dev
-
-# Build for production
-npm run build
 ```
 
-## Project IDs
+Open [http://localhost:3000](http://localhost:3000) to see the app.
 
-- **DEV**: `68d0124000216fb66c82`
-- **PROD**: `68cc06b0001b7d5f8bd2`
+## Available Scripts
+
+### Development
+```bash
+npm run dev          # Start dev server with Turbopack
+npm run build        # Build for production
+npm run start        # Start production server
+```
+
+### Testing
+```bash
+npm run test              # Run unit tests with Vitest
+npm run test:ui           # Run tests with UI
+npm run test:e2e          # Run Playwright E2E tests
+npm run test:e2e:fresh    # Run E2E tests with fresh database
+npm run test:e2e:ui       # Run Playwright with UI
+npm run test:all          # Run all tests (unit + E2E)
+npm run test:full         # Full test suite: build + unit tests + db reset + E2E
+```
+
+📖 See [Testing Guide](./docs/TESTING.md) for detailed testing instructions
+
+### Code Quality
+```bash
+npm run type-check   # TypeScript type checking
+npm run lint         # ESLint check
+npm run lint:fix     # Auto-fix ESLint errors
+npm run check-all    # Run type-check + lint
+```
+
+### Database
+```bash
+npx supabase start               # Start local Supabase
+npx supabase db reset            # Reset local database
+npx supabase gen types typescript --local > src/types/supabase.ts  # Generate types
+```
+
+## Documentation
+
+- [CLAUDE.md](./CLAUDE.md) - Project overview and guidelines
+- [Database Workflow](./docs/DATABASE_WORKFLOW.md) - **How migrations, seeds, and testing work**
+- [Seed Data Summary](./docs/SEED_DATA_SUMMARY.md) - **Complete list of test data with edge cases**
+- [Testing Guide](./docs/TESTING.md) - Complete testing guide with database seeding
+- [GitHub Actions Setup](./docs/GITHUB_ACTIONS_SETUP.md) - CI/CD configuration
+- [SUPABASE_CHEATSHEET.md](./SUPABASE_CHEATSHEET.md) - Supabase CLI commands
+- [SUPABASE_SETUP.md](./SUPABASE_SETUP.md) - Setup guide
+- [SECURITY.md](./SECURITY.md) - Security features and RLS policies
+
+## Project Structure
+
+```
+notejoe/
+├── src/
+│   ├── app/                    # Next.js app router pages
+│   ├── components/             # React components
+│   │   ├── ui/                # shadcn/ui components
+│   │   └── ...                # Feature components
+│   ├── lib/
+│   │   ├── repositories/      # Data access layer
+│   │   ├── services/          # Business logic layer
+│   │   └── validation/        # Zod schemas
+│   ├── contexts/              # React contexts
+│   └── types/                 # TypeScript types
+├── supabase/
+│   └── migrations/            # Database migrations
+├── e2e/                       # Playwright E2E tests
+└── __tests__/                 # Vitest unit tests
+```
+
+## Architecture
+
+The project follows a 3-layer architecture:
+
+```
+UI/Hooks → Services (business logic) → Repositories (database access)
+```
+
+- **Presentation Layer**: React components + custom hooks
+- **Business Logic Layer**: Services with validation and ordering logic
+- **Data Access Layer**: Repository pattern with Supabase client
+
+## Contributing
+
+1. Create a feature branch from `develop`
+2. Make your changes
+3. Run `npm run check-all` and `npm run build` to verify
+4. Create a pull request
+
+## CI/CD
+
+- **CI**: Runs on all PRs and pushes to `main`/`develop` branches
+- **Security Review**: Automated security scanning with Claude Code (requires CLAUDE_API_KEY)
+- **Production Deploy**: Automatic Supabase migrations on merge to `main` (requires setup)
+
+📖 See [GitHub Actions Setup Guide](./docs/GITHUB_ACTIONS_SETUP.md) for configuration details
+
+## License
+
+Private project - All rights reserved
+
+## Contact
+
+Oliver Staub - [@oliverstaub](https://github.com/oliverstaub)

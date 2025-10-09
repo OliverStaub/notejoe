@@ -66,7 +66,8 @@ npm run start              # Start production server
 ### Testing
 
 ```bash
-npm run test               # Run Vitest tests
+npm run test               # Run Vitest tests once and exit
+npm run test:watch         # Run Vitest in watch mode
 npm run test:ui            # Run Vitest with UI
 npm run test:coverage      # Run tests with coverage report
 ```
@@ -320,7 +321,7 @@ ANTHROPIC_API_KEY  # For AI features (future)
 
 1. Make changes incrementally
 2. Run `npm run type-check` frequently (fastest feedback)
-3. Run `npm run build` before committing (catches all errors)
+3. Run `npm run test:full` before committing (build + tests + E2E)
 4. Test manually in dev server (`npm run dev`)
 5. Write tests for business logic in services layer
 6. For database changes:

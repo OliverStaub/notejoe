@@ -197,7 +197,7 @@ describe('CollectionService', () => {
   });
 
   describe('initializeUserCollections', () => {
-    it('should create 3 system collections for new user', async () => {
+    it('should create 4 system collections for new user', async () => {
       // Arrange
       const userId = 'newuser123';
 
@@ -217,7 +217,8 @@ describe('CollectionService', () => {
       expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'backlog');
       expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'this_sprint');
       expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'success');
-      expect(mockCollectionRepo.create).toHaveBeenCalledTimes(3); // Backlog, This Sprint, Success
+      expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'activity');
+      expect(mockCollectionRepo.create).toHaveBeenCalledTimes(4); // Backlog, This Sprint, Success, Activity
 
       // Verify Backlog was created with correct data
       expect(mockCollectionRepo.create).toHaveBeenCalledWith(
@@ -248,13 +249,23 @@ describe('CollectionService', () => {
           display_order: 2,
         })
       );
+
+      // Verify Activity was created
+      expect(mockCollectionRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Activity',
+          collection_type: 'system',
+          collection_key: 'activity',
+          display_order: 3,
+        })
+      );
     });
 
     it('should skip collections that already exist', async () => {
       // Arrange
       const userId = 'existinguser123';
 
-      // Mock: user has Backlog and This Sprint, but no Success
+      // Mock: user has Backlog and This Sprint, but no Success or Activity
       vi.mocked(mockCollectionRepo.findSystemCollection).mockImplementation(
         async (uid, key) => {
           if (key === 'backlog') {
@@ -283,7 +294,7 @@ describe('CollectionService', () => {
               updated_at: '2025-10-03',
             } as Collection;
           }
-          // Success doesn't exist
+          // Success and Activity don't exist
           return null;
         }
       );
@@ -299,19 +310,28 @@ describe('CollectionService', () => {
       await collectionService.initializeUserCollections(userId);
 
       // Assert
-      // Should check for all 3 system collections
+      // Should check for all 4 system collections
       expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'backlog');
       expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'this_sprint');
       expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'success');
+      expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledWith(userId, 'activity');
 
-      // Should only create Success (the missing one)
-      expect(mockCollectionRepo.create).toHaveBeenCalledTimes(1);
+      // Should create Success and Activity (the missing ones)
+      expect(mockCollectionRepo.create).toHaveBeenCalledTimes(2);
       expect(mockCollectionRepo.create).toHaveBeenCalledWith(
         expect.objectContaining({
           name: 'Success',
           collection_type: 'system',
           collection_key: 'success',
           display_order: 2,
+        })
+      );
+      expect(mockCollectionRepo.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'Activity',
+          collection_type: 'system',
+          collection_key: 'activity',
+          display_order: 3,
         })
       );
     });
@@ -339,7 +359,7 @@ describe('CollectionService', () => {
       await collectionService.initializeUserCollections(userId);
 
       // Assert
-      expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledTimes(3);
+      expect(mockCollectionRepo.findSystemCollection).toHaveBeenCalledTimes(4);
       expect(mockCollectionRepo.create).not.toHaveBeenCalled(); // Should not create new ones
     });
   });
