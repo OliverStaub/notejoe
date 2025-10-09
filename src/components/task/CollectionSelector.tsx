@@ -71,17 +71,17 @@ export function CollectionSelector({ value, onChange, placeholder = 'Collections
   const getDisplayText = () => {
     if (value.length === 0) return placeholder;
     if (value.length === 1) {
-      const collection = collections.find(c => c.$id === value[0]);
+      const collection = collections.find(c => c.id === value[0]);
       return collection?.name || placeholder;
     }
     return `${value.length} collections`;
   };
 
   // Available collections are those not already selected
-  const availableCollections = collections.filter(c => !value.includes(c.$id));
+  const availableCollections = collections.filter(c => !value.includes(c.id));
 
   // Selected collections for display
-  const selectedCollections = collections.filter(c => value.includes(c.$id));
+  const selectedCollections = collections.filter(c => value.includes(c.id));
 
   // Get icon component for a collection
   const getCollectionIcon = (collection: Collection) => {
@@ -114,14 +114,14 @@ export function CollectionSelector({ value, onChange, placeholder = 'Collections
                   const IconComponent = getCollectionIcon(collection);
                   return (
                     <span
-                      key={collection.$id}
+                      key={collection.id}
                       className="px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 bg-secondary text-secondary-foreground"
                     >
                       <IconComponent className="h-3 w-3" />
                       {collection.name}
                       <button
                         type="button"
-                        onClick={() => handleRemoveCollection(collection.$id)}
+                        onClick={() => handleRemoveCollection(collection.id)}
                         className="hover:bg-black/10 dark:hover:bg-white/10 rounded-full p-0.5 transition-colors"
                       >
                         <X className="h-2.5 w-2.5" />
@@ -144,9 +144,9 @@ export function CollectionSelector({ value, onChange, placeholder = 'Collections
                     const IconComponent = getCollectionIcon(collection);
                     return (
                       <Button
-                        key={collection.$id}
+                        key={collection.id}
                         variant="ghost"
-                        onClick={() => handleToggleCollection(collection.$id)}
+                        onClick={() => handleToggleCollection(collection.id)}
                         className="w-full justify-start text-sm font-normal h-8 px-2"
                       >
                         <IconComponent className="h-4 w-4 mr-2" />

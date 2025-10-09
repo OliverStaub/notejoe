@@ -1,64 +1,53 @@
-import { databases, DATABASE_ID, TABLES } from '@/lib/appwrite';
+import { supabase, TABLES } from '@/lib/supabase';
 import { ActivityPlan } from '@/types/activity';
 import { IActivityPlanRepository } from './interfaces/IActivityPlanRepository';
-import { Query } from 'appwrite';
+import type { Database } from '@/types/supabase';
+
+type ActivityPlanInsert = Database['public']['Tables']['activity_plans']['Insert'];
 
 /**
- * Activity Plan Repository - Appwrite Implementation
+ * Activity Plan Repository - Supabase Implementation
  * Handles all database operations for activity plans
  */
 export class ActivityPlanRepository implements IActivityPlanRepository {
   async findByUserAndDate(userId: string, date: string): Promise<ActivityPlan[]> {
-    // Extract just the date part (YYYY-MM-DD) for comparison
-    const startOfDay = new Date(date);
+    const dateObj = new Date(date);
+    const startOfDay = new Date(dateObj);
     startOfDay.setHours(0, 0, 0, 0);
 
-    const endOfDay = new Date(date);
+    const endOfDay = new Date(dateObj);
     endOfDay.setHours(23, 59, 59, 999);
 
-    const queries = [
-      Query.equal('user_id', userId),
-      Query.greaterThanEqual('planned_date', startOfDay.toISOString()),
-      Query.lessThanEqual('planned_date', endOfDay.toISOString())
-    ];
+    const { data, error } = await supabase
+      .from(TABLES.ACTIVITY_PLANS)
+      .select('*')
+      .eq('user_id', userId)
+      .gte('planned_date', startOfDay.toISOString())
+      .lte('planned_date', endOfDay.toISOString());
 
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.ACTIVITY_PLANS,
-      queries
-    );
-
-    return response.documents as unknown as ActivityPlan[];
-  }
-
-  async findByActivityId(activityId: string): Promise<ActivityPlan[]> {
-    const queries = [
-      Query.equal('activity_id', activityId),
-      Query.orderAsc('planned_date')
-    ];
-
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.ACTIVITY_PLANS,
-      queries
-    );
-
-    return response.documents as unknown as ActivityPlan[];
+    if (error) throw error;
+    return (data || []) as ActivityPlan[];
   }
 
   async findByUserId(userId: string): Promise<ActivityPlan[]> {
-    const queries = [
-      Query.equal('user_id', userId),
-      Query.orderAsc('planned_date')
-    ];
+    const { data, error } = await supabase
+      .from(TABLES.ACTIVITY_PLANS)
+      .select('*')
+      .eq('user_id', userId);
 
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.ACTIVITY_PLANS,
-      queries
-    );
+    if (error) throw error;
+    return (data || []) as ActivityPlan[];
+  }
 
-    return response.documents as unknown as ActivityPlan[];
+  async findByActivityId(activityId: string): Promise<ActivityPlan[]> {
+    const { data, error } = await supabase
+      .from(TABLES.ACTIVITY_PLANS)
+      .select('*')
+      .eq('activity_id', activityId)
+      .order('planned_date', { ascending: true });
+
+    if (error) throw error;
+    return (data || []) as ActivityPlan[];
   }
 
   async create(data: {
@@ -66,69 +55,71 @@ export class ActivityPlanRepository implements IActivityPlanRepository {
     planned_date: string;
     user_id: string;
   }): Promise<ActivityPlan> {
-    const response = await databases.createDocument(
-      DATABASE_ID,
-      TABLES.ACTIVITY_PLANS,
-      'unique()',
-      data
-    );
+    const insertData: ActivityPlanInsert = data;
 
-    return response as unknown as ActivityPlan;
+    const { data: activityPlan, error } = await supabase
+      .from(TABLES.ACTIVITY_PLANS)
+      .insert(insertData)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return activityPlan as ActivityPlan;
   }
 
   async delete(planId: string): Promise<void> {
-    await databases.deleteDocument(
-      DATABASE_ID,
-      TABLES.ACTIVITY_PLANS,
-      planId
-    );
+    const { error } = await supabase
+      .from(TABLES.ACTIVITY_PLANS)
+      .delete()
+      .eq('id', planId);
+
+    if (error) throw error;
+  }
+
+  async deleteByActivityId(activityId: string): Promise<void> {
+    const { error } = await supabase
+      .from(TABLES.ACTIVITY_PLANS)
+      .delete()
+      .eq('activity_id', activityId);
+
+    if (error) throw error;
   }
 
   async deleteByActivityAndDate(activityId: string, date: string): Promise<void> {
-    const startOfDay = new Date(date);
+    const dateObj = new Date(date);
+    const startOfDay = new Date(dateObj);
     startOfDay.setHours(0, 0, 0, 0);
 
-    const endOfDay = new Date(date);
+    const endOfDay = new Date(dateObj);
     endOfDay.setHours(23, 59, 59, 999);
 
-    const queries = [
-      Query.equal('activity_id', activityId),
-      Query.greaterThanEqual('planned_date', startOfDay.toISOString()),
-      Query.lessThanEqual('planned_date', endOfDay.toISOString())
-    ];
+    const { error } = await supabase
+      .from(TABLES.ACTIVITY_PLANS)
+      .delete()
+      .eq('activity_id', activityId)
+      .gte('planned_date', startOfDay.toISOString())
+      .lte('planned_date', endOfDay.toISOString());
 
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.ACTIVITY_PLANS,
-      queries
-    );
-
-    // Delete all matching plans
-    await Promise.all(
-      response.documents.map(doc => this.delete(doc.$id))
-    );
+    if (error) throw error;
   }
 
   async exists(activityId: string, date: string): Promise<boolean> {
-    const startOfDay = new Date(date);
+    const dateObj = new Date(date);
+    const startOfDay = new Date(dateObj);
     startOfDay.setHours(0, 0, 0, 0);
 
-    const endOfDay = new Date(date);
+    const endOfDay = new Date(dateObj);
     endOfDay.setHours(23, 59, 59, 999);
 
-    const queries = [
-      Query.equal('activity_id', activityId),
-      Query.greaterThanEqual('planned_date', startOfDay.toISOString()),
-      Query.lessThanEqual('planned_date', endOfDay.toISOString()),
-      Query.limit(1)
-    ];
+    const { data, error } = await supabase
+      .from(TABLES.ACTIVITY_PLANS)
+      .select('id')
+      .eq('activity_id', activityId)
+      .gte('planned_date', startOfDay.toISOString())
+      .lte('planned_date', endOfDay.toISOString())
+      .limit(1);
 
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.ACTIVITY_PLANS,
-      queries
-    );
-
-    return response.documents.length > 0;
+    if (error) throw error;
+    return (data?.length ?? 0) > 0;
   }
 }

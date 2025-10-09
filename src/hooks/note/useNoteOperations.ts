@@ -29,7 +29,7 @@ export function useNoteOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await noteService.getUserNotes(user.$id);
+      return await noteService.getUserNotes(user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch notes';
       setError(errorMessage);
@@ -50,7 +50,7 @@ export function useNoteOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await noteService.getNotesByCollection(collectionId, user.$id);
+      return await noteService.getNotesByCollection(collectionId, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch notes';
       setError(errorMessage);
@@ -68,7 +68,7 @@ export function useNoteOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await noteService.getNoteCollections(noteId, user.$id);
+      return await noteService.getNoteCollections(noteId, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch note collections';
       setError(errorMessage);
@@ -90,7 +90,7 @@ export function useNoteOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await noteService.createNote(noteData, user.$id, collectionIds);
+      return await noteService.createNote(noteData, user.id, collectionIds);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create note';
       setError(errorMessage);
@@ -148,7 +148,7 @@ export function useNoteOperations() {
         throw new Error('User not authenticated');
       }
 
-      await noteService.addNoteToCollections(noteId, collectionIds, user.$id);
+      await noteService.addNoteToCollections(noteId, collectionIds, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to add note to collections';
       setError(errorMessage);

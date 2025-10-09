@@ -36,7 +36,7 @@ export function useCollections() {
         throw new Error('User not authenticated');
       }
 
-      return await collectionService.getUserCollections(user.$id);
+      return await collectionService.getUserCollections(user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch collections';
       setError(errorMessage);
@@ -60,7 +60,7 @@ export function useCollections() {
         throw new Error('User not authenticated');
       }
 
-      return await collectionService.createCollection(data, user.$id);
+      return await collectionService.createCollection(data, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create collection';
       setError(errorMessage);
@@ -130,7 +130,7 @@ export function useCollections() {
         throw new Error('User not authenticated');
       }
 
-      await collectionService.deleteCollectionWithTasks(collectionId, user.$id, moveToBacklog);
+      await collectionService.deleteCollectionWithTasks(collectionId, user.id, moveToBacklog);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to delete collection';
       setError(errorMessage);
@@ -157,7 +157,7 @@ export function useCollections() {
         throw new Error('User not authenticated');
       }
 
-      return await collectionService.addTaskToCollection(taskId, collectionId, user.$id);
+      return await collectionService.addTaskToCollection(taskId, collectionId, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to add task to collection';
       setError(errorMessage);
@@ -211,7 +211,7 @@ export function useCollections() {
         throw new Error('User not authenticated');
       }
 
-      await collectionService.reorderTasksInCollection(collectionId, taskIds, user.$id);
+      await collectionService.reorderTasksInCollection(collectionId, taskIds, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to reorder tasks';
       setError(errorMessage);
@@ -235,7 +235,7 @@ export function useCollections() {
         throw new Error('User not authenticated');
       }
 
-      await collectionService.initializeUserCollections(user.$id);
+      await collectionService.initializeUserCollections(user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to initialize collections';
       setError(errorMessage);
@@ -259,7 +259,7 @@ export function useCollections() {
         throw new Error('User not authenticated');
       }
 
-      return await collectionService.getTaskCollections(taskId, user.$id);
+      return await collectionService.getTaskCollections(taskId, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to get task collections';
       setError(errorMessage);
@@ -286,7 +286,7 @@ export function useCollections() {
         throw new Error('User not authenticated');
       }
 
-      await collectionService.syncTaskCollections(taskId, collectionIds, user.$id);
+      await collectionService.syncTaskCollections(taskId, collectionIds, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to sync task collections';
       setError(errorMessage);

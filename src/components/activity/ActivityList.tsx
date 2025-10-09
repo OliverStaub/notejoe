@@ -68,7 +68,7 @@ export function ActivityList({ onEditActivity, refreshKey }: ActivityListProps) 
     try {
       await deleteActivity(activityId);
       // Remove from local state immediately for better UX
-      setActivities(prevActivities => prevActivities.filter(a => a.$id !== activityId));
+      setActivities(prevActivities => prevActivities.filter(a => a.id !== activityId));
     } catch (err) {
       console.error('Error deleting activity:', err);
       alert('Failed to delete activity. Please try again.');
@@ -92,8 +92,8 @@ export function ActivityList({ onEditActivity, refreshKey }: ActivityListProps) 
       return;
     }
 
-    const oldIndex = activities.findIndex((a) => a.$id === active.id);
-    const newIndex = activities.findIndex((a) => a.$id === over.id);
+    const oldIndex = activities.findIndex((a) => a.id === active.id);
+    const newIndex = activities.findIndex((a) => a.id === over.id);
 
     if (oldIndex === -1 || newIndex === -1) {
       return;
@@ -105,7 +105,7 @@ export function ActivityList({ onEditActivity, refreshKey }: ActivityListProps) 
 
     try {
       // Reorder activities
-      const activityIds = newActivities.map(a => a.$id);
+      const activityIds = newActivities.map(a => a.id);
       await reorderActivities(activityIds);
     } catch (error) {
       console.error('Error reordering activities:', error);
@@ -146,13 +146,13 @@ export function ActivityList({ onEditActivity, refreshKey }: ActivityListProps) 
           onDragEnd={handleDragEnd}
         >
           <SortableContext
-            items={activities.map(a => a.$id)}
+            items={activities.map(a => a.id)}
             strategy={verticalListSortingStrategy}
           >
             <div className="divide-y divide-border" role="list">
               {activities.map((activity) => (
                 <ActivityItem
-                  key={activity.$id}
+                  key={activity.id}
                   activity={activity}
                   onDelete={handleDelete}
                   onEdit={handleEdit}

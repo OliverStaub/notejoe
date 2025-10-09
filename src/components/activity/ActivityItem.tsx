@@ -29,7 +29,7 @@ export function ActivityItem({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: activity.$id });
+  } = useSortable({ id: activity.id });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -113,7 +113,7 @@ export function ActivityItem({
           size="icon"
           onClick={(e) => {
             e.stopPropagation();
-            onDelete(activity.$id);
+            onDelete(activity.id);
           }}
           className="h-8 w-8 text-muted-foreground hover:text-destructive"
         >

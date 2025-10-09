@@ -34,7 +34,7 @@ export function useTaskOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await taskService.getUserTasks(user.$id);
+      return await taskService.getUserTasks(user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch tasks';
       setError(errorMessage);
@@ -55,7 +55,7 @@ export function useTaskOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await taskService.getTasksByCollection(collectionId, user.$id);
+      return await taskService.getTasksByCollection(collectionId, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch tasks';
       setError(errorMessage);
@@ -80,7 +80,7 @@ export function useTaskOperations() {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { state, ...serviceData } = taskData;
 
-      return await taskService.createTask(serviceData, user.$id);
+      return await taskService.createTask(serviceData, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create task';
       setError(errorMessage);

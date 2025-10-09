@@ -64,8 +64,8 @@ export const TaskList = forwardRef<TaskListRef, TaskListProps>(function TaskList
         const notePromises: Promise<unknown>[] = [];
 
         // Get all task-collection and note-collection relationships
-        const taskCollections = await taskCollectionRepo.findByCollectionId(selectedCollectionId, user.$id);
-        const noteCollections = await noteCollectionRepo.findByCollectionId(selectedCollectionId, user.$id);
+        const taskCollections = await taskCollectionRepo.findByCollectionId(selectedCollectionId, user.id);
+        const noteCollections = await noteCollectionRepo.findByCollectionId(selectedCollectionId, user.id);
 
         // Create maps for quick lookup
         const taskCollectionMap = new Map(taskCollections.map(tc => [tc.task_id, tc]));
@@ -74,14 +74,14 @@ export const TaskList = forwardRef<TaskListRef, TaskListProps>(function TaskList
         // Update display_order for each item
         newItems.forEach((item, index) => {
           if (item.type === 'task') {
-            const tc = taskCollectionMap.get(item.data.$id);
+            const tc = taskCollectionMap.get(item.data.id);
             if (tc) {
-              taskPromises.push(taskCollectionRepo.updateDisplayOrder(tc.$id, index));
+              taskPromises.push(taskCollectionRepo.updateDisplayOrder(tc.id, index));
             }
           } else {
-            const nc = noteCollectionMap.get(item.data.$id);
+            const nc = noteCollectionMap.get(item.data.id);
             if (nc) {
-              notePromises.push(noteCollectionRepo.updateDisplayOrder(nc.$id, index));
+              notePromises.push(noteCollectionRepo.updateDisplayOrder(nc.id, index));
             }
           }
         });
@@ -121,8 +121,8 @@ export const TaskList = forwardRef<TaskListRef, TaskListProps>(function TaskList
       const noteCollectionRepo = new NoteCollectionRepository();
 
       const [taskCollections, noteCollections] = await Promise.all([
-        taskCollectionRepo.findByCollectionId(selectedCollectionId, user.$id),
-        noteCollectionRepo.findByCollectionId(selectedCollectionId, user.$id)
+        taskCollectionRepo.findByCollectionId(selectedCollectionId, user.id),
+        noteCollectionRepo.findByCollectionId(selectedCollectionId, user.id)
       ]);
 
       // Create maps for quick lookup
@@ -133,15 +133,15 @@ export const TaskList = forwardRef<TaskListRef, TaskListProps>(function TaskList
       const taskItems: CollectionItem[] = tasks.map(task => ({
         type: 'task' as const,
         data: task,
-        id: `task-${task.$id}`,
-        displayOrder: taskOrderMap.get(task.$id) ?? 0
+        id: `task-${task.id}`,
+        displayOrder: taskOrderMap.get(task.id) ?? 0
       }));
 
       const noteItems: CollectionItem[] = notes.map(note => ({
         type: 'note' as const,
         data: note,
-        id: `note-${note.$id}`,
-        displayOrder: noteOrderMap.get(note.$id) ?? 0
+        id: `note-${note.id}`,
+        displayOrder: noteOrderMap.get(note.id) ?? 0
       }));
 
       // Merge and sort by display_order

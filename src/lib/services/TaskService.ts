@@ -49,7 +49,7 @@ export class TaskService {
     const tasks = await this.taskRepo.findByIds(taskIds, userId, 'new');
 
     // Sort tasks by display_order from task_collections
-    const taskMap = new Map(tasks.map(task => [task.$id, task]));
+    const taskMap = new Map(tasks.map(task => [task.id, task]));
     const orderedTasks = taskCollections
       .map(tc => taskMap.get(tc.task_id))
       .filter((task): task is Task => task !== undefined);

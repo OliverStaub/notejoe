@@ -69,7 +69,7 @@ function CollectionItem({
   onDelete?: (collection: Collection) => void;
   draggingItemType?: 'task' | 'note' | null;
 }) {
-  const isSelected = collection.$id === selectedId;
+  const isSelected = collection.id === selectedId;
   const hasChildren = collection.children && collection.children.length > 0;
   const isSystem = collection.collection_type === 'system';
 
@@ -93,7 +93,7 @@ function CollectionItem({
     ));
 
   const { setNodeRef, isOver } = useDroppable({
-    id: `collection-${collection.$id}`,
+    id: `collection-${collection.id}`,
     disabled: isDropDisabled,
   });
 
@@ -108,7 +108,7 @@ function CollectionItem({
           isOver && !isDropDisabled && "bg-accent/50 ring-2 ring-primary",
           isOver && isDropDisabled && "opacity-50 cursor-not-allowed"
         )}
-        onClick={() => onSelect(collection.$id)}
+        onClick={() => onSelect(collection.id)}
       >
         {/* Expand/Collapse button */}
         {hasChildren && (
@@ -118,7 +118,7 @@ function CollectionItem({
             className="h-4 w-4 p-0 hover:bg-transparent"
             onClick={(e) => {
               e.stopPropagation();
-              onToggle(collection.$id);
+              onToggle(collection.id);
             }}
           >
             {collection.is_expanded ? (
@@ -171,7 +171,7 @@ function CollectionItem({
         <div>
           {collection.children!.map((child) => (
             <CollectionItem
-              key={child.$id}
+              key={child.id}
               collection={child}
               level={level + 1}
               selectedId={selectedId}
@@ -205,39 +205,35 @@ export function CollectionsSidebar({
   const [expandedCollections, setExpandedCollections] = useState<Set<string>>(new Set());
   const {
     fetchCollections,
-    updateCollection,
-    initializeUserCollections
+    updateCollection
   } = useCollections();
-  
+
   // Load collections on mount
   const loadCollections = useCallback(async () => {
     try {
-      // First ensure user has default collections
-      await initializeUserCollections();
-      
-      // Then fetch all collections
+      // Fetch all collections (auto-created by database trigger on signup)
       const cols = await fetchCollections();
       setCollections(cols);
-      
+
       // Expand all collections by default
       const expanded = new Set<string>();
       cols.forEach(col => {
         if (col.is_expanded) {
-          expanded.add(col.$id);
+          expanded.add(col.id);
         }
       });
       setExpandedCollections(expanded);
-      
+
       // Select the first collection if none selected
       if (!selectedCollectionId && cols.length > 0) {
         // Try to select "This Sprint" by default, otherwise select first
         const sprintCollection = cols.find(c => c.collection_key === 'this_sprint');
-        onCollectionSelect(sprintCollection ? sprintCollection.$id : cols[0].$id);
+        onCollectionSelect(sprintCollection ? sprintCollection.id : cols[0].id);
       }
     } catch (error) {
       console.error('Failed to load collections:', error);
     }
-  }, [fetchCollections, initializeUserCollections, selectedCollectionId, onCollectionSelect]);
+  }, [fetchCollections, selectedCollectionId, onCollectionSelect]);
   
   // Load collections on mount
   useEffect(() => {
@@ -275,7 +271,7 @@ export function CollectionsSidebar({
     targetId: string,
     updates: Partial<Collection>
   ): CollectionWithChildren => {
-    if (collection.$id === targetId) {
+    if (collection.id === targetId) {
       return { ...collection, ...updates };
     }
     if (collection.children) {
@@ -352,7 +348,7 @@ export function CollectionsSidebar({
             const collection = collections.find(c => c.collection_key === key);
             return collection ? (
               <CollectionItem
-                key={collection.$id}
+                key={collection.id}
                 collection={collection}
                 selectedId={selectedCollectionId}
                 onSelect={onCollectionSelect}
@@ -374,7 +370,7 @@ export function CollectionsSidebar({
             const collection = collections.find(c => c.collection_key === key);
             return collection ? (
               <CollectionItem
-                key={collection.$id}
+                key={collection.id}
                 collection={collection}
                 selectedId={selectedCollectionId}
                 onSelect={onCollectionSelect}
@@ -391,7 +387,7 @@ export function CollectionsSidebar({
             const collection = collections.find(c => c.collection_key === key);
             return collection ? (
               <CollectionItem
-                key={collection.$id}
+                key={collection.id}
                 collection={collection}
                 selectedId={selectedCollectionId}
                 onSelect={onCollectionSelect}
@@ -413,7 +409,7 @@ export function CollectionsSidebar({
             .filter(c => c.collection_type === 'user')
             .map((collection) => (
               <CollectionItem
-                key={collection.$id}
+                key={collection.id}
                 collection={collection}
                 selectedId={selectedCollectionId}
                 onSelect={onCollectionSelect}

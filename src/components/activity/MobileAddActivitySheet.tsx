@@ -37,7 +37,7 @@ export function MobileAddActivitySheet({
 
       if (editingActivity) {
         // Update existing activity
-        await updateActivity(editingActivity.$id, data);
+        await updateActivity(editingActivity.id, data);
       } else {
         // Create new activity
         await createActivity(data);

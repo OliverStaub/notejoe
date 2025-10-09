@@ -29,7 +29,7 @@ export function TaskItem({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: `task-${task.$id}` });
+  } = useSortable({ id: `task-${task.id}` });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -56,7 +56,7 @@ export function TaskItem({
         
         {/* Completion Circle */}
         <button
-          onClick={() => onMarkComplete(task.$id)}
+          onClick={() => onMarkComplete(task.id)}
           className="mt-0.5 w-5 h-5 rounded-full border-2 border-muted-foreground hover:border-primary hover:bg-primary/10 transition-colors flex items-center justify-center flex-shrink-0 group"
           aria-label={`Mark "${task.title}" as complete`}
         >

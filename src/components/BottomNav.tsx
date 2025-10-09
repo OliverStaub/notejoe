@@ -50,7 +50,7 @@ function CollectionItem({
   onEdit?: (collection: Collection) => void;
   onDelete?: (collection: Collection) => void;
 }) {
-  const isSelected = collection.$id === selectedId;
+  const isSelected = collection.id === selectedId;
   const hasChildren = collection.children && collection.children.length > 0;
   const isSystem = collection.collection_type === 'system';
 
@@ -66,7 +66,7 @@ function CollectionItem({
           isSelected && "bg-accent text-accent-foreground",
           level > 0 && "ml-4"
         )}
-        onClick={() => onSelect(collection.$id)}
+        onClick={() => onSelect(collection.id)}
       >
         {hasChildren && (
           <Button
@@ -75,7 +75,7 @@ function CollectionItem({
             className="h-4 w-4 p-0 hover:bg-transparent"
             onClick={(e) => {
               e.stopPropagation();
-              onToggle?.(collection.$id);
+              onToggle?.(collection.id);
             }}
           >
             {collection.is_expanded ? (
@@ -130,7 +130,7 @@ function CollectionItem({
         <div>
           {collection.children!.map((child) => (
             <CollectionItem
-              key={child.$id}
+              key={child.id}
               collection={child}
               level={level + 1}
               selectedId={selectedId}
@@ -170,25 +170,25 @@ export function BottomNav({
 
   const handleTodayClick = () => {
     if (todayCollection) {
-      onCollectionSelect?.(todayCollection.$id);
+      onCollectionSelect?.(todayCollection.id);
     }
   };
 
   const handleBacklogClick = () => {
     if (backlogCollection) {
-      onCollectionSelect?.(backlogCollection.$id);
+      onCollectionSelect?.(backlogCollection.id);
     }
   };
 
   const handleSuccessClick = () => {
     if (successCollection) {
-      onCollectionSelect?.(successCollection.$id);
+      onCollectionSelect?.(successCollection.id);
     }
   };
 
   const handleActivityClick = () => {
     if (activityCollection) {
-      onCollectionSelect?.(activityCollection.$id);
+      onCollectionSelect?.(activityCollection.id);
     }
   };
 
@@ -198,7 +198,7 @@ export function BottomNav({
         <div className="flex items-center h-16 px-2">
           {/* Current Button */}
           <Button
-            variant={selectedCollectionId === todayCollection?.$id ? 'secondary' : 'ghost'}
+            variant={selectedCollectionId === todayCollection?.id ? 'secondary' : 'ghost'}
             className="flex-1 h-full rounded-none flex flex-col gap-1 py-2"
             onClick={handleTodayClick}
           >
@@ -208,7 +208,7 @@ export function BottomNav({
 
           {/* Backlog Button */}
           <Button
-            variant={selectedCollectionId === backlogCollection?.$id ? 'secondary' : 'ghost'}
+            variant={selectedCollectionId === backlogCollection?.id ? 'secondary' : 'ghost'}
             className="flex-1 h-full rounded-none flex flex-col gap-1 py-2"
             onClick={handleBacklogClick}
           >
@@ -218,7 +218,7 @@ export function BottomNav({
 
           {/* Success Button */}
           <Button
-            variant={selectedCollectionId === successCollection?.$id ? 'secondary' : 'ghost'}
+            variant={selectedCollectionId === successCollection?.id ? 'secondary' : 'ghost'}
             className="flex-1 h-full rounded-none flex flex-col gap-1 py-2"
             onClick={handleSuccessClick}
           >
@@ -228,7 +228,7 @@ export function BottomNav({
 
           {/* Activity Button */}
           <Button
-            variant={selectedCollectionId === activityCollection?.$id ? 'secondary' : 'ghost'}
+            variant={selectedCollectionId === activityCollection?.id ? 'secondary' : 'ghost'}
             className="flex-1 h-full rounded-none flex flex-col gap-1 py-2"
             onClick={handleActivityClick}
           >
@@ -281,7 +281,7 @@ export function BottomNav({
                   const collection = collections.find(c => c.collection_key === key);
                   return collection ? (
                     <CollectionItem
-                      key={collection.$id}
+                      key={collection.id}
                       collection={collection}
                       selectedId={selectedCollectionId}
                       onSelect={handleCollectionClick}
@@ -308,7 +308,7 @@ export function BottomNav({
                   const collection = collections.find(c => c.collection_key === key);
                   return collection ? (
                     <CollectionItem
-                      key={collection.$id}
+                      key={collection.id}
                       collection={collection}
                       selectedId={selectedCollectionId}
                       onSelect={handleCollectionClick}
@@ -330,7 +330,7 @@ export function BottomNav({
                   const collection = collections.find(c => c.collection_key === key);
                   return collection ? (
                     <CollectionItem
-                      key={collection.$id}
+                      key={collection.id}
                       collection={collection}
                       selectedId={selectedCollectionId}
                       onSelect={handleCollectionClick}
@@ -357,7 +357,7 @@ export function BottomNav({
                   .filter(c => c.collection_type === 'user')
                   .map((collection) => (
                     <CollectionItem
-                      key={collection.$id}
+                      key={collection.id}
                       collection={collection}
                       selectedId={selectedCollectionId}
                       onSelect={handleCollectionClick}

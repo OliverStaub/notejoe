@@ -1,99 +1,91 @@
-import { databases, DATABASE_ID, TABLES } from '@/lib/appwrite';
+import { supabase, TABLES } from '@/lib/supabase';
 import { Collection } from '@/types/collection';
 import { ICollectionRepository } from './interfaces/ICollectionRepository';
-import { Query, ID } from 'appwrite';
 
 /**
- * Collection Repository - Appwrite Implementation
+ * Collection Repository - Supabase Implementation
  * Handles all database operations for collections
  */
 export class CollectionRepository implements ICollectionRepository {
   async findById(collectionId: string): Promise<Collection> {
-    const response = await databases.getDocument(
-      DATABASE_ID,
-      TABLES.COLLECTIONS,
-      collectionId
-    );
-    return response as unknown as Collection;
+    const { data, error } = await supabase
+      .from(TABLES.COLLECTIONS)
+      .select('*')
+      .eq('id', collectionId)
+      .single();
+
+    if (error) throw error;
+    return data as Collection;
   }
 
   async findByUserId(userId: string): Promise<Collection[]> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.COLLECTIONS,
-      [
-        Query.equal('user_id', userId),
-        Query.orderAsc('display_order')
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.COLLECTIONS)
+      .select('*')
+      .eq('user_id', userId)
+      .order('display_order', { ascending: true });
 
-    return response.documents as unknown as Collection[];
+    if (error) throw error;
+    return data as Collection[];
   }
 
   async findSystemCollection(
     userId: string,
     key: 'backlog' | 'this_sprint' | 'success' | 'activity'
   ): Promise<Collection | null> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.COLLECTIONS,
-      [
-        Query.equal('user_id', userId),
-        Query.equal('collection_key', key),
-        Query.limit(1)
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.COLLECTIONS)
+      .select('*')
+      .eq('user_id', userId)
+      .eq('collection_key', key)
+      .limit(1);
 
-    if (response.documents.length === 0) {
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
       return null;
     }
 
-    return response.documents[0] as unknown as Collection;
+    return data[0] as Collection;
   }
 
   async findByParentId(parentId: string): Promise<Collection[]> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.COLLECTIONS,
-      [
-        Query.equal('parent_id', parentId),
-        Query.orderAsc('display_order')
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.COLLECTIONS)
+      .select('*')
+      .eq('parent_id', parentId)
+      .order('display_order', { ascending: true });
 
-    return response.documents as unknown as Collection[];
+    if (error) throw error;
+    return data as Collection[];
   }
 
   async getMaxDisplayOrder(userId: string): Promise<number> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.COLLECTIONS,
-      [
-        Query.equal('user_id', userId),
-        Query.orderDesc('display_order'),
-        Query.limit(1)
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.COLLECTIONS)
+      .select('display_order')
+      .eq('user_id', userId)
+      .order('display_order', { ascending: false })
+      .limit(1);
 
-    if (response.documents.length === 0) {
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
       return -1; // No collections yet
     }
 
-    const collection = response.documents[0] as unknown as Collection;
-    return collection.display_order ?? 0;
+    return data[0].display_order ?? 0;
   }
 
   async hasCollections(userId: string): Promise<boolean> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.COLLECTIONS,
-      [
-        Query.equal('user_id', userId),
-        Query.limit(1)
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.COLLECTIONS)
+      .select('id')
+      .eq('user_id', userId)
+      .limit(1);
 
-    return response.total > 0;
+    if (error) throw error;
+    return (data?.length ?? 0) > 0;
   }
 
   async create(data: {
@@ -107,32 +99,34 @@ export class CollectionRepository implements ICollectionRepository {
     icon?: string;
     is_expanded: boolean;
   }): Promise<Collection> {
-    const response = await databases.createDocument(
-      DATABASE_ID,
-      TABLES.COLLECTIONS,
-      ID.unique(),
-      data
-    );
+    const { data: collection, error } = await supabase
+      .from(TABLES.COLLECTIONS)
+      .insert(data)
+      .select()
+      .single();
 
-    return response as unknown as Collection;
+    if (error) throw error;
+    return collection as Collection;
   }
 
   async update(collectionId: string, updates: Partial<Collection>): Promise<Collection> {
-    const response = await databases.updateDocument(
-      DATABASE_ID,
-      TABLES.COLLECTIONS,
-      collectionId,
-      updates
-    );
+    const { data, error } = await supabase
+      .from(TABLES.COLLECTIONS)
+      .update(updates)
+      .eq('id', collectionId)
+      .select()
+      .single();
 
-    return response as unknown as Collection;
+    if (error) throw error;
+    return data as Collection;
   }
 
   async delete(collectionId: string): Promise<void> {
-    await databases.deleteDocument(
-      DATABASE_ID,
-      TABLES.COLLECTIONS,
-      collectionId
-    );
+    const { error } = await supabase
+      .from(TABLES.COLLECTIONS)
+      .delete()
+      .eq('id', collectionId);
+
+    if (error) throw error;
   }
 }

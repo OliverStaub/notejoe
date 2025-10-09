@@ -1,11 +1,11 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Sidebar, CollectionsSidebar } from '@/components/navigation';
 import { BottomNav } from '@/components/BottomNav';
-import { LoginForm } from '@/components/LoginForm';
 import { Button } from '@/components/ui/button';
-import { LogOut } from 'lucide-react';
+import { LogOut, Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Collection, CollectionWithChildren } from '@/types/collection';
 
@@ -49,23 +49,32 @@ export function AuthenticatedLayout({
   onDeleteCollection,
   onToggleExpanded,
 }: AuthenticatedLayoutProps) {
+  const router = useRouter();
   const { user, loading, logout } = useAuth();
-  
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
+
   // Determine if we should show CollectionsSidebar (tasks page) or regular Sidebar (other pages)
   const showCollectionsSidebar = onCollectionSelect && onAddCollection;
 
   // Show loading spinner while checking auth
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-sm text-muted-foreground">Loading...</p>
       </div>
     );
   }
 
-  // Show login form if not authenticated
+  // Return null if not authenticated (router will redirect)
   if (!user) {
-    return <LoginForm />;
+    return null;
   }
 
   return (

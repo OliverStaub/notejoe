@@ -1,54 +1,53 @@
-import { databases, DATABASE_ID, TABLES } from '@/lib/appwrite';
+import { supabase, TABLES } from '@/lib/supabase';
 import { Activity } from '@/types/activity';
 import { IActivityRepository } from './interfaces/IActivityRepository';
-import { Query } from 'appwrite';
+import type { Database } from '@/types/supabase';
+
+type ActivityInsert = Database['public']['Tables']['activities']['Insert'];
+type ActivityUpdate = Database['public']['Tables']['activities']['Update'];
 
 /**
- * Activity Repository - Appwrite Implementation
+ * Activity Repository - Supabase Implementation
  * Handles all database operations for activities
  */
 export class ActivityRepository implements IActivityRepository {
   async findById(activityId: string): Promise<Activity> {
-    const response = await databases.getDocument(
-      DATABASE_ID,
-      TABLES.ACTIVITIES,
-      activityId
-    );
-    return response as unknown as Activity;
+    const { data, error } = await supabase
+      .from(TABLES.ACTIVITIES)
+      .select('*')
+      .eq('id', activityId)
+      .single();
+
+    if (error) throw error;
+    return data as Activity;
   }
 
   async findByUserId(userId: string): Promise<Activity[]> {
-    const queries = [
-      Query.equal('user_id', userId),
-      Query.orderAsc('display_order')
-    ];
+    const { data, error } = await supabase
+      .from(TABLES.ACTIVITIES)
+      .select('*')
+      .eq('user_id', userId)
+      .order('display_order', { ascending: true });
 
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.ACTIVITIES,
-      queries
-    );
-
-    return response.documents as unknown as Activity[];
+    if (error) throw error;
+    return (data || []) as Activity[];
   }
 
   async getMaxDisplayOrder(userId: string): Promise<number> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.ACTIVITIES,
-      [
-        Query.equal('user_id', userId),
-        Query.orderDesc('display_order'),
-        Query.limit(1)
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.ACTIVITIES)
+      .select('display_order')
+      .eq('user_id', userId)
+      .order('display_order', { ascending: false })
+      .limit(1);
 
-    if (response.documents.length === 0) {
-      return -1; // No activities yet, next order will be 0
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      return -1;
     }
 
-    const activity = response.documents[0] as unknown as Activity;
-    return activity.display_order ?? 0;
+    return (data as { display_order: number | null }[])[0].display_order ?? 0;
   }
 
   async create(data: {
@@ -60,41 +59,68 @@ export class ActivityRepository implements IActivityRepository {
     display_order: number;
     user_id: string;
   }): Promise<Activity> {
-    const response = await databases.createDocument(
-      DATABASE_ID,
-      TABLES.ACTIVITIES,
-      'unique()',
-      data
-    );
+    const insertData: ActivityInsert = data;
 
-    return response as unknown as Activity;
+    const { data: activity, error } = await supabase
+      .from(TABLES.ACTIVITIES)
+      .insert(insertData)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return activity as Activity;
   }
 
   async update(activityId: string, updates: Partial<Activity>): Promise<Activity> {
-    const response = await databases.updateDocument(
-      DATABASE_ID,
-      TABLES.ACTIVITIES,
-      activityId,
-      updates
-    );
+    const updateData: ActivityUpdate = updates;
 
-    return response as unknown as Activity;
+    const { data, error } = await supabase
+      .from(TABLES.ACTIVITIES)
+      .update(updateData)
+      .eq('id', activityId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data as Activity;
   }
 
   async delete(activityId: string): Promise<void> {
-    await databases.deleteDocument(
-      DATABASE_ID,
-      TABLES.ACTIVITIES,
-      activityId
-    );
+    const { error } = await supabase
+      .from(TABLES.ACTIVITIES)
+      .delete()
+      .eq('id', activityId);
+
+    if (error) throw error;
   }
 
   async updateDisplayOrder(activityId: string, displayOrder: number): Promise<void> {
-    await databases.updateDocument(
-      DATABASE_ID,
-      TABLES.ACTIVITIES,
-      activityId,
-      { display_order: displayOrder }
-    );
+    const updateData: ActivityUpdate = { display_order: displayOrder };
+
+    const { error } = await supabase
+      .from(TABLES.ACTIVITIES)
+      .update(updateData)
+      .eq('id', activityId);
+
+    if (error) throw error;
+  }
+
+  async reorder(userId: string, activityIds: string[]): Promise<void> {
+    const updates = activityIds.map((id, index) => ({
+      id,
+      display_order: index
+    }));
+
+    for (const update of updates) {
+      const updateData: ActivityUpdate = { display_order: update.display_order };
+
+      const { error } = await supabase
+        .from(TABLES.ACTIVITIES)
+        .update(updateData)
+        .eq('id', update.id)
+        .eq('user_id', userId);
+
+      if (error) throw error;
+    }
   }
 }

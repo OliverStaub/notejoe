@@ -54,7 +54,7 @@ export function MobileAddNoteSheet({ open, onOpenChange, onNoteAdded, editingNot
   // Filter selected collections to only allow user collections (not backlog or this_sprint)
   const filterUserCollections = (collectionIds: string[]) => {
     return collectionIds.filter(id => {
-      const collection = collections.find((c: import('@/types/collection').Collection) => c.$id === id);
+      const collection = collections.find((c: import('@/types/collection').Collection) => c.id === id);
       return collection && (collection.collection_type === 'user' || collection.collection_key === 'success');
     });
   };
@@ -68,7 +68,7 @@ export function MobileAddNoteSheet({ open, onOpenChange, onNoteAdded, editingNot
     const loadNoteCollections = async () => {
       if (open && editingNote) {
         try {
-          const collectionIds = await getNoteCollections(editingNote.$id);
+          const collectionIds = await getNoteCollections(editingNote.id);
           setSelectedCollections(collectionIds);
         } catch (error) {
           console.error('Failed to load note collections:', error);
@@ -84,7 +84,7 @@ export function MobileAddNoteSheet({ open, onOpenChange, onNoteAdded, editingNot
       resetForm();
       // Preselect the current collection if it's a user collection
       if (currentCollectionId) {
-        const collection = collections.find((c: import('@/types/collection').Collection) => c.$id === currentCollectionId);
+        const collection = collections.find((c: import('@/types/collection').Collection) => c.id === currentCollectionId);
         if (collection && (collection.collection_type === 'user' || collection.collection_key === 'success')) {
           setSelectedCollections([currentCollectionId]);
         } else {
@@ -109,10 +109,10 @@ export function MobileAddNoteSheet({ open, onOpenChange, onNoteAdded, editingNot
 
       if (editingNote) {
         // Update existing note
-        await updateNote(editingNote.$id, noteData);
+        await updateNote(editingNote.id, noteData);
 
         // Handle collection changes if needed
-        await addNoteToCollections(editingNote.$id, selectedCollections);
+        await addNoteToCollections(editingNote.id, selectedCollections);
       } else {
         // Create new note and add to collections
         await createNote(noteData, selectedCollections);

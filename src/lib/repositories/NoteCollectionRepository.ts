@@ -1,84 +1,72 @@
-import { databases, DATABASE_ID, TABLES } from '@/lib/appwrite';
+import { supabase, TABLES } from '@/lib/supabase';
 import { NoteCollection } from '@/types/note';
 import { INoteCollectionRepository } from './interfaces/INoteCollectionRepository';
-import { Query, ID } from 'appwrite';
 
 /**
- * NoteCollection Repository - Appwrite Implementation
+ * NoteCollection Repository - Supabase Implementation
  * Handles many-to-many relationships between notes and collections
  */
 export class NoteCollectionRepository implements INoteCollectionRepository {
   async findByCollectionId(collectionId: string, userId: string): Promise<NoteCollection[]> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.NOTE_COLLECTIONS,
-      [
-        Query.equal('collection_id', collectionId),
-        Query.equal('user_id', userId),
-        Query.orderAsc('display_order')
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.NOTE_COLLECTIONS)
+      .select('*')
+      .eq('collection_id', collectionId)
+      .eq('user_id', userId)
+      .order('display_order', { ascending: true });
 
-    return response.documents as unknown as NoteCollection[];
+    if (error) throw error;
+    return data as NoteCollection[];
   }
 
   async findByNoteId(noteId: string, userId: string): Promise<NoteCollection[]> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.NOTE_COLLECTIONS,
-      [
-        Query.equal('note_id', noteId),
-        Query.equal('user_id', userId)
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.NOTE_COLLECTIONS)
+      .select('*')
+      .eq('note_id', noteId)
+      .eq('user_id', userId);
 
-    return response.documents as unknown as NoteCollection[];
+    if (error) throw error;
+    return data as NoteCollection[];
   }
 
   async exists(noteId: string, collectionId: string): Promise<boolean> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.NOTE_COLLECTIONS,
-      [
-        Query.equal('note_id', noteId),
-        Query.equal('collection_id', collectionId),
-        Query.limit(1)
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.NOTE_COLLECTIONS)
+      .select('id')
+      .eq('note_id', noteId)
+      .eq('collection_id', collectionId)
+      .limit(1);
 
-    return response.total > 0;
+    if (error) throw error;
+    return (data?.length ?? 0) > 0;
   }
 
   async getMaxDisplayOrder(collectionId: string): Promise<number> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.NOTE_COLLECTIONS,
-      [
-        Query.equal('collection_id', collectionId),
-        Query.orderDesc('display_order'),
-        Query.limit(1)
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.NOTE_COLLECTIONS)
+      .select('display_order')
+      .eq('collection_id', collectionId)
+      .order('display_order', { ascending: false })
+      .limit(1);
 
-    if (response.documents.length === 0) {
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
       return -1; // No notes in collection yet
     }
 
-    const noteCollection = response.documents[0] as unknown as NoteCollection;
-    return noteCollection.display_order ?? 0;
+    return data[0].display_order ?? 0;
   }
 
   async countNotesInCollection(collectionId: string): Promise<number> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.NOTE_COLLECTIONS,
-      [
-        Query.equal('collection_id', collectionId),
-        Query.limit(1)
-      ]
-    );
+    const { count, error } = await supabase
+      .from(TABLES.NOTE_COLLECTIONS)
+      .select('*', { count: 'exact', head: true })
+      .eq('collection_id', collectionId);
 
-    return response.total;
+    if (error) throw error;
+    return count ?? 0;
   }
 
   async create(data: {
@@ -88,78 +76,56 @@ export class NoteCollectionRepository implements INoteCollectionRepository {
     display_order: number;
     added_at?: string;
   }): Promise<NoteCollection> {
-    const response = await databases.createDocument(
-      DATABASE_ID,
-      TABLES.NOTE_COLLECTIONS,
-      ID.unique(),
-      {
+    const { data: noteCollection, error } = await supabase
+      .from(TABLES.NOTE_COLLECTIONS)
+      .insert({
         ...data,
         added_at: data.added_at || new Date().toISOString()
-      }
-    );
+      })
+      .select()
+      .single();
 
-    return response as unknown as NoteCollection;
+    if (error) throw error;
+    return noteCollection as NoteCollection;
   }
 
   async updateDisplayOrder(noteCollectionId: string, displayOrder: number): Promise<NoteCollection> {
-    const response = await databases.updateDocument(
-      DATABASE_ID,
-      TABLES.NOTE_COLLECTIONS,
-      noteCollectionId,
-      { display_order: displayOrder }
-    );
+    const { data, error } = await supabase
+      .from(TABLES.NOTE_COLLECTIONS)
+      .update({ display_order: displayOrder })
+      .eq('id', noteCollectionId)
+      .select()
+      .single();
 
-    return response as unknown as NoteCollection;
+    if (error) throw error;
+    return data as NoteCollection;
   }
 
   async delete(noteId: string, collectionId: string): Promise<void> {
-    // Find the relationship first
-    const relationships = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.NOTE_COLLECTIONS,
-      [
-        Query.equal('note_id', noteId),
-        Query.equal('collection_id', collectionId),
-        Query.limit(1)
-      ]
-    );
+    const { error } = await supabase
+      .from(TABLES.NOTE_COLLECTIONS)
+      .delete()
+      .eq('note_id', noteId)
+      .eq('collection_id', collectionId);
 
-    if (relationships.documents.length > 0) {
-      await databases.deleteDocument(
-        DATABASE_ID,
-        TABLES.NOTE_COLLECTIONS,
-        relationships.documents[0].$id
-      );
-    }
+    if (error) throw error;
   }
 
   async deleteByNoteId(noteId: string): Promise<void> {
-    const relationships = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.NOTE_COLLECTIONS,
-      [Query.equal('note_id', noteId)]
-    );
+    const { error } = await supabase
+      .from(TABLES.NOTE_COLLECTIONS)
+      .delete()
+      .eq('note_id', noteId);
 
-    // Delete all relationships
-    await Promise.all(
-      relationships.documents.map(doc =>
-        databases.deleteDocument(DATABASE_ID, TABLES.NOTE_COLLECTIONS, doc.$id)
-      )
-    );
+    if (error) throw error;
   }
 
   async deleteByCollectionId(collectionId: string): Promise<void> {
-    const relationships = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.NOTE_COLLECTIONS,
-      [Query.equal('collection_id', collectionId)]
-    );
+    const { error } = await supabase
+      .from(TABLES.NOTE_COLLECTIONS)
+      .delete()
+      .eq('collection_id', collectionId);
 
-    // Delete all relationships
-    await Promise.all(
-      relationships.documents.map(doc =>
-        databases.deleteDocument(DATABASE_ID, TABLES.NOTE_COLLECTIONS, doc.$id)
-      )
-    );
+    if (error) throw error;
   }
 }

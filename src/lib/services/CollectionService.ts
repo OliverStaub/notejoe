@@ -34,12 +34,12 @@ export class CollectionService {
 
     // First pass: create all collections with children array
     collections.forEach(col => {
-      collectionMap.set(col.$id, { ...col, children: [] });
+      collectionMap.set(col.id, { ...col, children: [] });
     });
 
     // Second pass: organize into tree
     collections.forEach(col => {
-      const collection = collectionMap.get(col.$id)!;
+      const collection = collectionMap.get(col.id)!;
       if (col.parent_id) {
         const parent = collectionMap.get(col.parent_id);
         if (parent) {
@@ -199,7 +199,7 @@ export class CollectionService {
           await this.taskCollectionRepo.delete(taskId, collectionId);
           // Add to Backlog (if not already there)
           try {
-            await this.addTaskToCollection(taskId, backlogCollection.$id, userId);
+            await this.addTaskToCollection(taskId, backlogCollection.id, userId);
           } catch (err) {
             // Ignore if already in Backlog
             if (err instanceof Error && !err.message.includes('already in this collection')) {
@@ -286,7 +286,7 @@ export class CollectionService {
     const updates = taskIds.map(async (taskId, index) => {
       const tc = tcMap.get(taskId);
       if (tc) {
-        await this.taskCollectionRepo.updateDisplayOrder(tc.$id, index);
+        await this.taskCollectionRepo.updateDisplayOrder(tc.id, index);
       }
     });
 

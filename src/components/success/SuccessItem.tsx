@@ -29,7 +29,7 @@ export function SuccessItem({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: success.$id });
+  } = useSortable({ id: success.id });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -90,7 +90,7 @@ export function SuccessItem({
           size="icon"
           onClick={(e) => {
             e.stopPropagation();
-            onDelete(success.$id);
+            onDelete(success.id);
           }}
           className="h-8 w-8 text-muted-foreground hover:text-destructive"
         >

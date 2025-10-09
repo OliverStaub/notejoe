@@ -4,11 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Task } from '@/types/task';
 import { getTagColor, parseTagsString } from '../tags/tag-utils';
-import { databases, DATABASE_ID, COLLECTIONS } from '@/lib/appwrite';
+import { supabase, TABLES } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
-import { Query } from 'appwrite';
 
 interface TagSelectorProps {
   value: string[];
@@ -27,16 +25,16 @@ export function TagSelector({ value, onChange, placeholder = 'Tags' }: TagSelect
     if (!user) return;
 
     try {
-      const response = await databases.listDocuments(
-        DATABASE_ID,
-        COLLECTIONS.TASKS,
-        [Query.equal('user_id', user.$id)]
-      );
+      const { data, error } = await supabase
+        .from(TABLES.TASKS)
+        .select('tags')
+        .eq('user_id', user.id);
+
+      if (error) throw error;
 
       // Extract unique tags from all tasks
       const allTags = new Set<string>();
-      response.documents.forEach((doc) => {
-        const task = doc as unknown as Task;
+      (data as { tags?: string | null }[])?.forEach((task) => {
         if (task.tags && typeof task.tags === 'string') {
           const tagArray = parseTagsString(task.tags);
           tagArray.forEach((tag: string) => {

@@ -1,67 +1,66 @@
-import { databases, DATABASE_ID, TABLES } from '@/lib/appwrite';
+import { supabase, TABLES } from '@/lib/supabase';
 import { Note } from '@/types/note';
 import { INoteRepository } from './interfaces/INoteRepository';
-import { Query } from 'appwrite';
 
 /**
- * Note Repository - Appwrite Implementation
+ * Note Repository - Supabase Implementation
  * Handles all database operations for notes
  */
 export class NoteRepository implements INoteRepository {
   async findById(noteId: string): Promise<Note> {
-    const response = await databases.getDocument(
-      DATABASE_ID,
-      TABLES.NOTES,
-      noteId
-    );
-    return response as unknown as Note;
+    const { data, error } = await supabase
+      .from(TABLES.NOTES)
+      .select('*')
+      .eq('id', noteId)
+      .single();
+
+    if (error) throw error;
+    return data as Note;
   }
 
   async findByUser(userId: string): Promise<Note[]> {
-    const queries = [
-      Query.equal('user_id', userId),
-      Query.orderDesc('$createdAt')
-    ];
+    const { data, error } = await supabase
+      .from(TABLES.NOTES)
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
 
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.NOTES,
-      queries
-    );
-
-    return response.documents as unknown as Note[];
+    if (error) throw error;
+    return data as Note[];
   }
 
   async create(data: {
     content: string;
     user_id: string;
   }): Promise<Note> {
-    const response = await databases.createDocument(
-      DATABASE_ID,
-      TABLES.NOTES,
-      'unique()',
-      data
-    );
+    const { data: note, error } = await supabase
+      .from(TABLES.NOTES)
+      .insert(data)
+      .select()
+      .single();
 
-    return response as unknown as Note;
+    if (error) throw error;
+    return note as Note;
   }
 
   async update(noteId: string, updates: Partial<Note>): Promise<Note> {
-    const response = await databases.updateDocument(
-      DATABASE_ID,
-      TABLES.NOTES,
-      noteId,
-      updates
-    );
+    const { data, error } = await supabase
+      .from(TABLES.NOTES)
+      .update(updates)
+      .eq('id', noteId)
+      .select()
+      .single();
 
-    return response as unknown as Note;
+    if (error) throw error;
+    return data as Note;
   }
 
   async delete(noteId: string): Promise<void> {
-    await databases.deleteDocument(
-      DATABASE_ID,
-      TABLES.NOTES,
-      noteId
-    );
+    const { error } = await supabase
+      .from(TABLES.NOTES)
+      .delete()
+      .eq('id', noteId);
+
+    if (error) throw error;
   }
 }

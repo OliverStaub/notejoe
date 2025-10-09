@@ -134,7 +134,7 @@ export function ActivityPlanning({ refreshKey }: ActivityPlanningProps) {
             </SelectTrigger>
             <SelectContent>
               {activities.map((activity) => (
-                <SelectItem key={activity.$id} value={activity.$id}>
+                <SelectItem key={activity.id} value={activity.id}>
                   {activity.title}
                 </SelectItem>
               ))}
@@ -157,7 +157,7 @@ export function ActivityPlanning({ refreshKey }: ActivityPlanningProps) {
             <div className="space-y-2">
               {activitiesForDate.map((activity) => (
                 <div
-                  key={activity.$id}
+                  key={activity.id}
                   className="flex items-center justify-between p-3 bg-muted/20 rounded-md"
                 >
                   <div>
@@ -171,7 +171,7 @@ export function ActivityPlanning({ refreshKey }: ActivityPlanningProps) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => handleUnplanActivity(activity.$id)}
+                    onClick={() => handleUnplanActivity(activity.id)}
                     className="h-8 w-8 text-muted-foreground hover:text-destructive"
                   >
                     <X className="h-4 w-4" />
@@ -202,7 +202,7 @@ export function ActivityPlanning({ refreshKey }: ActivityPlanningProps) {
                 <div className="space-y-1 pl-4">
                   {activitiesForDay.map((activity) => (
                     <div
-                      key={activity.$id}
+                      key={activity.id}
                       className="text-sm p-2 bg-muted/10 rounded"
                     >
                       {activity.title}

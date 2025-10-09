@@ -1,84 +1,72 @@
-import { databases, DATABASE_ID, TABLES } from '@/lib/appwrite';
+import { supabase, TABLES } from '@/lib/supabase';
 import { TaskCollection } from '@/types/collection';
 import { ITaskCollectionRepository } from './interfaces/ITaskCollectionRepository';
-import { Query, ID } from 'appwrite';
 
 /**
- * TaskCollection Repository - Appwrite Implementation
+ * TaskCollection Repository - Supabase Implementation
  * Handles many-to-many relationships between tasks and collections
  */
 export class TaskCollectionRepository implements ITaskCollectionRepository {
   async findByCollectionId(collectionId: string, userId: string): Promise<TaskCollection[]> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.TASK_COLLECTIONS,
-      [
-        Query.equal('collection_id', collectionId),
-        Query.equal('user_id', userId),
-        Query.orderAsc('display_order')
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.TASK_COLLECTIONS)
+      .select('*')
+      .eq('collection_id', collectionId)
+      .eq('user_id', userId)
+      .order('display_order', { ascending: true });
 
-    return response.documents as unknown as TaskCollection[];
+    if (error) throw error;
+    return data as TaskCollection[];
   }
 
   async findByTaskId(taskId: string, userId: string): Promise<TaskCollection[]> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.TASK_COLLECTIONS,
-      [
-        Query.equal('task_id', taskId),
-        Query.equal('user_id', userId)
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.TASK_COLLECTIONS)
+      .select('*')
+      .eq('task_id', taskId)
+      .eq('user_id', userId);
 
-    return response.documents as unknown as TaskCollection[];
+    if (error) throw error;
+    return data as TaskCollection[];
   }
 
   async exists(taskId: string, collectionId: string): Promise<boolean> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.TASK_COLLECTIONS,
-      [
-        Query.equal('task_id', taskId),
-        Query.equal('collection_id', collectionId),
-        Query.limit(1)
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.TASK_COLLECTIONS)
+      .select('id')
+      .eq('task_id', taskId)
+      .eq('collection_id', collectionId)
+      .limit(1);
 
-    return response.total > 0;
+    if (error) throw error;
+    return (data?.length ?? 0) > 0;
   }
 
   async getMaxDisplayOrder(collectionId: string): Promise<number> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.TASK_COLLECTIONS,
-      [
-        Query.equal('collection_id', collectionId),
-        Query.orderDesc('display_order'),
-        Query.limit(1)
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.TASK_COLLECTIONS)
+      .select('display_order')
+      .eq('collection_id', collectionId)
+      .order('display_order', { ascending: false })
+      .limit(1);
 
-    if (response.documents.length === 0) {
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
       return -1; // No tasks in collection yet
     }
 
-    const taskCollection = response.documents[0] as unknown as TaskCollection;
-    return taskCollection.display_order ?? 0;
+    return data[0].display_order ?? 0;
   }
 
   async countTasksInCollection(collectionId: string): Promise<number> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.TASK_COLLECTIONS,
-      [
-        Query.equal('collection_id', collectionId),
-        Query.limit(1)
-      ]
-    );
+    const { count, error } = await supabase
+      .from(TABLES.TASK_COLLECTIONS)
+      .select('*', { count: 'exact', head: true })
+      .eq('collection_id', collectionId);
 
-    return response.total;
+    if (error) throw error;
+    return count ?? 0;
   }
 
   async create(data: {
@@ -88,78 +76,56 @@ export class TaskCollectionRepository implements ITaskCollectionRepository {
     display_order: number;
     added_at?: string;
   }): Promise<TaskCollection> {
-    const response = await databases.createDocument(
-      DATABASE_ID,
-      TABLES.TASK_COLLECTIONS,
-      ID.unique(),
-      {
+    const { data: taskCollection, error } = await supabase
+      .from(TABLES.TASK_COLLECTIONS)
+      .insert({
         ...data,
         added_at: data.added_at || new Date().toISOString()
-      }
-    );
+      })
+      .select()
+      .single();
 
-    return response as unknown as TaskCollection;
+    if (error) throw error;
+    return taskCollection as TaskCollection;
   }
 
   async updateDisplayOrder(taskCollectionId: string, displayOrder: number): Promise<TaskCollection> {
-    const response = await databases.updateDocument(
-      DATABASE_ID,
-      TABLES.TASK_COLLECTIONS,
-      taskCollectionId,
-      { display_order: displayOrder }
-    );
+    const { data, error } = await supabase
+      .from(TABLES.TASK_COLLECTIONS)
+      .update({ display_order: displayOrder })
+      .eq('id', taskCollectionId)
+      .select()
+      .single();
 
-    return response as unknown as TaskCollection;
+    if (error) throw error;
+    return data as TaskCollection;
   }
 
   async delete(taskId: string, collectionId: string): Promise<void> {
-    // Find the relationship first
-    const relationships = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.TASK_COLLECTIONS,
-      [
-        Query.equal('task_id', taskId),
-        Query.equal('collection_id', collectionId),
-        Query.limit(1)
-      ]
-    );
+    const { error } = await supabase
+      .from(TABLES.TASK_COLLECTIONS)
+      .delete()
+      .eq('task_id', taskId)
+      .eq('collection_id', collectionId);
 
-    if (relationships.documents.length > 0) {
-      await databases.deleteDocument(
-        DATABASE_ID,
-        TABLES.TASK_COLLECTIONS,
-        relationships.documents[0].$id
-      );
-    }
+    if (error) throw error;
   }
 
   async deleteByTaskId(taskId: string): Promise<void> {
-    const relationships = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.TASK_COLLECTIONS,
-      [Query.equal('task_id', taskId)]
-    );
+    const { error } = await supabase
+      .from(TABLES.TASK_COLLECTIONS)
+      .delete()
+      .eq('task_id', taskId);
 
-    // Delete all relationships
-    await Promise.all(
-      relationships.documents.map(doc =>
-        databases.deleteDocument(DATABASE_ID, TABLES.TASK_COLLECTIONS, doc.$id)
-      )
-    );
+    if (error) throw error;
   }
 
   async deleteByCollectionId(collectionId: string): Promise<void> {
-    const relationships = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.TASK_COLLECTIONS,
-      [Query.equal('collection_id', collectionId)]
-    );
+    const { error } = await supabase
+      .from(TABLES.TASK_COLLECTIONS)
+      .delete()
+      .eq('collection_id', collectionId);
 
-    // Delete all relationships
-    await Promise.all(
-      relationships.documents.map(doc =>
-        databases.deleteDocument(DATABASE_ID, TABLES.TASK_COLLECTIONS, doc.$id)
-      )
-    );
+    if (error) throw error;
   }
 }

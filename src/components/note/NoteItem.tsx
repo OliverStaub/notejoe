@@ -35,7 +35,7 @@ export function NoteItem({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: `note-${note.$id}` });
+  } = useSortable({ id: `note-${note.id}` });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -92,7 +92,7 @@ export function NoteItem({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem
-              onClick={() => onDelete(note.$id)}
+              onClick={() => onDelete(note.id)}
               className="text-destructive focus:text-destructive"
             >
               Delete

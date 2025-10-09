@@ -29,7 +29,7 @@ export function useActivityOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await activityService.getUserActivities(user.$id);
+      return await activityService.getUserActivities(user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch activities';
       setError(errorMessage);
@@ -48,7 +48,7 @@ export function useActivityOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await activityService.getActivitiesForDate(user.$id, date);
+      return await activityService.getActivitiesForDate(user.id, date);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch activities for date';
       setError(errorMessage);
@@ -67,7 +67,7 @@ export function useActivityOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await activityService.getAllPlannedActivities(user.$id);
+      return await activityService.getAllPlannedActivities(user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch planned activities';
       setError(errorMessage);
@@ -86,7 +86,7 @@ export function useActivityOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await activityService.createActivity(activityData, user.$id);
+      return await activityService.createActivity(activityData, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create activity';
       setError(errorMessage);
@@ -150,7 +150,7 @@ export function useActivityOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await activityService.planActivity(activityId, date, user.$id);
+      return await activityService.planActivity(activityId, date, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to plan activity';
       setError(errorMessage);

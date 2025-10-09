@@ -31,7 +31,7 @@ export function AddSuccessPopup({
 
       if (editingSuccess) {
         // Update existing success
-        await updateSuccess(editingSuccess.$id, {
+        await updateSuccess(editingSuccess.id, {
           title: data.title,
           tags: data.tags,
           success_date: data.success_date,

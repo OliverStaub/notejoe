@@ -1,5 +1,5 @@
 export interface Collection {
-  $id: string;
+  id: string;
   name: string;
   user_id: string;
   parent_id?: string;
@@ -9,19 +9,19 @@ export interface Collection {
   color?: string;
   icon?: string;
   is_expanded: boolean;
-  $createdAt: string;
-  $updatedAt: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface TaskCollection {
-  $id: string;
+  id: string;
   task_id: string;
   collection_id: string;
   display_order: number;
   user_id: string;
   added_at?: string;
-  $createdAt: string;
-  $updatedAt: string;
+  created_at: string;
+  updated_at: string;
 }
 
 // Helper type for collection with its subcollections

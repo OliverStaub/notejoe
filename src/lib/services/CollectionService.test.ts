@@ -56,7 +56,7 @@ describe('CollectionService', () => {
       // Mock: highest display_order is 11
       vi.mocked(mockCollectionRepo.getMaxDisplayOrder).mockResolvedValue(11);
       vi.mocked(mockCollectionRepo.create).mockResolvedValue({
-        $id: 'col123',
+        id: 'col123',
         name: 'My Projects',
         user_id: userId,
         collection_type: 'user',
@@ -64,8 +64,8 @@ describe('CollectionService', () => {
         color: 'blue',
         icon: 'folder',
         is_expanded: true,
-        $createdAt: '2025-10-03',
-        $updatedAt: '2025-10-03',
+        created_at: '2025-10-03',
+        updated_at: '2025-10-03',
       } as Collection);
 
       // Act
@@ -107,15 +107,15 @@ describe('CollectionService', () => {
     it('should prevent deletion of system collections', async () => {
       // Arrange
       const systemCollection: Collection = {
-        $id: 'col123',
+        id: 'col123',
         name: 'Backlog',
         user_id: 'user123',
         collection_type: 'system', // System collection!
         collection_key: 'backlog',
         display_order: 0,
         is_expanded: true,
-        $createdAt: '2025-10-03',
-        $updatedAt: '2025-10-03',
+        created_at: '2025-10-03',
+        updated_at: '2025-10-03',
       };
 
       vi.mocked(mockCollectionRepo.findById).mockResolvedValue(systemCollection);
@@ -132,14 +132,14 @@ describe('CollectionService', () => {
     it('should prevent deletion of collection with tasks', async () => {
       // Arrange
       const userCollection: Collection = {
-        $id: 'col123',
+        id: 'col123',
         name: 'My Collection',
         user_id: 'user123',
         collection_type: 'user',
         display_order: 10,
         is_expanded: true,
-        $createdAt: '2025-10-03',
-        $updatedAt: '2025-10-03',
+        created_at: '2025-10-03',
+        updated_at: '2025-10-03',
       };
 
       vi.mocked(mockCollectionRepo.findById).mockResolvedValue(userCollection);
@@ -156,14 +156,14 @@ describe('CollectionService', () => {
     it('should successfully delete empty user collection', async () => {
       // Arrange
       const userCollection: Collection = {
-        $id: 'col123',
+        id: 'col123',
         name: 'Empty Collection',
         user_id: 'user123',
         collection_type: 'user',
         display_order: 10,
         is_expanded: true,
-        $createdAt: '2025-10-03',
-        $updatedAt: '2025-10-03',
+        created_at: '2025-10-03',
+        updated_at: '2025-10-03',
       };
 
       vi.mocked(mockCollectionRepo.findById).mockResolvedValue(userCollection);
@@ -204,10 +204,10 @@ describe('CollectionService', () => {
       // Mock: no existing system collections
       vi.mocked(mockCollectionRepo.findSystemCollection).mockResolvedValue(null);
       vi.mocked(mockCollectionRepo.create).mockImplementation(async (data) => ({
-        $id: 'col_' + data.collection_key,
+        id: 'col_' + data.collection_key,
         ...data,
-        $createdAt: '2025-10-03',
-        $updatedAt: '2025-10-03',
+        created_at: '2025-10-03',
+        updated_at: '2025-10-03',
       } as Collection));
 
       // Act
@@ -259,28 +259,28 @@ describe('CollectionService', () => {
         async (uid, key) => {
           if (key === 'backlog') {
             return {
-              $id: 'col_backlog',
+              id: 'col_backlog',
               name: 'Backlog',
               user_id: uid,
               collection_type: 'system',
               collection_key: 'backlog',
               display_order: 0,
               is_expanded: true,
-              $createdAt: '2025-10-03',
-              $updatedAt: '2025-10-03',
+              created_at: '2025-10-03',
+              updated_at: '2025-10-03',
             } as Collection;
           }
           if (key === 'this_sprint') {
             return {
-              $id: 'col_sprint',
+              id: 'col_sprint',
               name: 'This Sprint',
               user_id: uid,
               collection_type: 'system',
               collection_key: 'this_sprint',
               display_order: 1,
               is_expanded: true,
-              $createdAt: '2025-10-03',
-              $updatedAt: '2025-10-03',
+              created_at: '2025-10-03',
+              updated_at: '2025-10-03',
             } as Collection;
           }
           // Success doesn't exist
@@ -289,10 +289,10 @@ describe('CollectionService', () => {
       );
 
       vi.mocked(mockCollectionRepo.create).mockImplementation(async (data) => ({
-        $id: 'col_' + data.collection_key,
+        id: 'col_' + data.collection_key,
         ...data,
-        $createdAt: '2025-10-03',
-        $updatedAt: '2025-10-03',
+        created_at: '2025-10-03',
+        updated_at: '2025-10-03',
       } as Collection));
 
       // Act
@@ -323,15 +323,15 @@ describe('CollectionService', () => {
       // Mock: all system collections already exist
       vi.mocked(mockCollectionRepo.findSystemCollection).mockImplementation(
         async (uid, key) => ({
-          $id: 'col_' + key,
+          id: 'col_' + key,
           name: key,
           user_id: uid,
           collection_type: 'system',
           collection_key: key,
           display_order: 0,
           is_expanded: true,
-          $createdAt: '2025-10-03',
-          $updatedAt: '2025-10-03',
+          created_at: '2025-10-03',
+          updated_at: '2025-10-03',
         } as Collection)
       );
 

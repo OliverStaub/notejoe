@@ -71,7 +71,7 @@ export function SuccessList({ onEditSuccess, refreshKey }: SuccessListProps) {
     try {
       await deleteSuccess(successId);
       // Remove from local state immediately for better UX
-      setSuccesses(prevSuccesses => prevSuccesses.filter(s => s.$id !== successId));
+      setSuccesses(prevSuccesses => prevSuccesses.filter(s => s.id !== successId));
     } catch (err) {
       console.error('Error deleting success:', err);
       alert('Failed to delete success. Please try again.');
@@ -95,8 +95,8 @@ export function SuccessList({ onEditSuccess, refreshKey }: SuccessListProps) {
       return;
     }
 
-    const oldIndex = successes.findIndex((s) => s.$id === active.id);
-    const newIndex = successes.findIndex((s) => s.$id === over.id);
+    const oldIndex = successes.findIndex((s) => s.id === active.id);
+    const newIndex = successes.findIndex((s) => s.id === over.id);
 
     if (oldIndex === -1 || newIndex === -1) {
       return;
@@ -108,7 +108,7 @@ export function SuccessList({ onEditSuccess, refreshKey }: SuccessListProps) {
 
     try {
       // Reorder successes for this date
-      const successIds = newSuccesses.map(s => s.$id);
+      const successIds = newSuccesses.map(s => s.id);
       await reorderSuccesses(selectedDate.toISOString(), successIds);
     } catch (error) {
       console.error('Error reordering successes:', error);
@@ -169,13 +169,13 @@ export function SuccessList({ onEditSuccess, refreshKey }: SuccessListProps) {
             onDragEnd={handleDragEnd}
           >
             <SortableContext
-              items={successes.map(s => s.$id)}
+              items={successes.map(s => s.id)}
               strategy={verticalListSortingStrategy}
             >
               <div className="divide-y divide-border" role="list">
                 {successes.map((success) => (
                   <SuccessItem
-                    key={success.$id}
+                    key={success.id}
                     success={success}
                     onDelete={handleDelete}
                     onEdit={handleEdit}

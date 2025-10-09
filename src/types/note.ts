@@ -5,14 +5,14 @@ export interface Note extends NotejoeItem {
 }
 
 export interface NoteCollection {
-  $id: string;
+  id: string;
   note_id: string;
   collection_id: string;
   display_order: number;
   user_id: string;
   added_at?: string;
-  $createdAt: string;
-  $updatedAt: string;
+  created_at: string;
+  updated_at: string;
 }
 
 // Helper type for note with its position in a specific collection

@@ -1,39 +1,43 @@
-import { databases, DATABASE_ID, TABLES } from '@/lib/appwrite';
+import { supabase, TABLES } from '@/lib/supabase';
 import { Task } from '@/types/task';
 import { ITaskRepository } from './interfaces/ITaskRepository';
-import { Query } from 'appwrite';
+import { taskCreateSchema, taskUpdateSchema, validateInput } from '@/lib/validation/schemas';
+import { sanitizeTags } from '@/lib/security/sanitization';
+import type { Database } from '@/types/supabase';
+
+type TaskInsert = Database['public']['Tables']['tasks']['Insert'];
+type TaskUpdate = Database['public']['Tables']['tasks']['Update'];
 
 /**
- * Task Repository - Appwrite Implementation
- * Handles all database operations for tasks
+ * Task Repository - Supabase Implementation
+ * Handles all database operations for tasks with input validation and sanitization
  */
 export class TaskRepository implements ITaskRepository {
   async findById(taskId: string): Promise<Task> {
-    const response = await databases.getDocument(
-      DATABASE_ID,
-      TABLES.TASKS,
-      taskId
-    );
-    return response as unknown as Task;
+    const { data, error } = await supabase
+      .from(TABLES.TASKS)
+      .select('*')
+      .eq('id', taskId)
+      .single();
+
+    if (error) throw error;
+    return data as Task;
   }
 
   async findByUserId(userId: string, state?: 'new' | 'done'): Promise<Task[]> {
-    const queries = [
-      Query.equal('user_id', userId),
-      Query.orderAsc('global_order')
-    ];
+    let query = supabase
+      .from(TABLES.TASKS)
+      .select('*')
+      .eq('user_id', userId)
+      .order('global_order', { ascending: true });
 
     if (state) {
-      queries.push(Query.equal('state', state));
+      query = query.eq('state', state);
     }
 
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.TASKS,
-      queries
-    );
-
-    return response.documents as unknown as Task[];
+    const { data, error } = await query;
+    if (error) throw error;
+    return data as Task[];
   }
 
   async findByIds(taskIds: string[], userId: string, state?: 'new' | 'done'): Promise<Task[]> {
@@ -41,42 +45,37 @@ export class TaskRepository implements ITaskRepository {
       return [];
     }
 
-    const queries = [
-      Query.equal('$id', taskIds),
-      Query.equal('user_id', userId)
-    ];
+    let query = supabase
+      .from(TABLES.TASKS)
+      .select('*')
+      .in('id', taskIds)
+      .eq('user_id', userId);
 
     if (state) {
-      queries.push(Query.equal('state', state));
+      query = query.eq('state', state);
     }
 
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.TASKS,
-      queries
-    );
-
-    return response.documents as unknown as Task[];
+    const { data, error } = await query;
+    if (error) throw error;
+    return data as Task[];
   }
 
   async getMaxGlobalOrder(userId: string): Promise<number> {
-    const response = await databases.listDocuments(
-      DATABASE_ID,
-      TABLES.TASKS,
-      [
-        Query.equal('user_id', userId),
-        Query.equal('state', 'new'),
-        Query.orderDesc('global_order'),
-        Query.limit(1)
-      ]
-    );
+    const { data, error } = await supabase
+      .from(TABLES.TASKS)
+      .select('global_order')
+      .eq('user_id', userId)
+      .eq('state', 'new')
+      .order('global_order', { ascending: false })
+      .limit(1);
 
-    if (response.documents.length === 0) {
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
       return -1; // No tasks yet, next order will be 0
     }
 
-    const task = response.documents[0] as unknown as Task;
-    return task.global_order ?? 0;
+    return data[0].global_order ?? 0;
   }
 
   async create(data: {
@@ -89,32 +88,56 @@ export class TaskRepository implements ITaskRepository {
     user_id: string;
     global_order: number;
   }): Promise<Task> {
-    const response = await databases.createDocument(
-      DATABASE_ID,
-      TABLES.TASKS,
-      'unique()',
-      data
-    );
+    // Sanitize tags before validation
+    const sanitizedData = {
+      ...data,
+      tags: data.tags ? sanitizeTags(data.tags) : undefined,
+    };
 
-    return response as unknown as Task;
+    // Validate input
+    const validatedData = validateInput(taskCreateSchema, sanitizedData);
+
+    const insertData: TaskInsert = validatedData as TaskInsert;
+
+    const { data: task, error } = await supabase
+      .from(TABLES.TASKS)
+      .insert(insertData)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return task as Task;
   }
 
   async update(taskId: string, updates: Partial<Task>): Promise<Task> {
-    const response = await databases.updateDocument(
-      DATABASE_ID,
-      TABLES.TASKS,
-      taskId,
-      updates
-    );
+    // Sanitize tags if present
+    const sanitizedUpdates = {
+      ...updates,
+      tags: updates.tags ? sanitizeTags(updates.tags) : undefined,
+    };
 
-    return response as unknown as Task;
+    // Validate input
+    const validatedUpdates = validateInput(taskUpdateSchema, sanitizedUpdates);
+
+    const updateData: TaskUpdate = validatedUpdates as TaskUpdate;
+
+    const { data, error } = await supabase
+      .from(TABLES.TASKS)
+      .update(updateData)
+      .eq('id', taskId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data as Task;
   }
 
   async delete(taskId: string): Promise<void> {
-    await databases.deleteDocument(
-      DATABASE_ID,
-      TABLES.TASKS,
-      taskId
-    );
+    const { error } = await supabase
+      .from(TABLES.TASKS)
+      .delete()
+      .eq('id', taskId);
+
+    if (error) throw error;
   }
 }

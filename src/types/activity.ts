@@ -10,12 +10,12 @@ export interface Activity extends NotejoeItem {
 }
 
 export interface ActivityPlan {
-  $id: string;
+  id: string;
   activity_id: string;
   planned_date: string; // ISO date string
   user_id: string;
-  $createdAt: string;
-  $updatedAt: string;
+  created_at: string;
+  updated_at: string;
 }
 
 // Helper type for activity with its planned dates

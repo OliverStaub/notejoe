@@ -61,13 +61,13 @@ describe('TaskService', () => {
       // Mock repository methods
       vi.mocked(mockTaskRepo.getMaxGlobalOrder).mockResolvedValue(5); // Current max order is 5
       vi.mocked(mockTaskRepo.create).mockResolvedValue({
-        $id: 'task123',
+        id: 'task123',
         ...taskData,
         state: 'new',
         user_id: userId,
         global_order: 6,
-        $createdAt: '2025-10-03',
-        $updatedAt: '2025-10-03',
+        created_at: '2025-10-03',
+        updated_at: '2025-10-03',
       } as Task);
 
       // Act - call the method we're testing
@@ -127,26 +127,26 @@ describe('TaskService', () => {
       const userId = 'user123';
       const mockTasks: Task[] = [
         {
-          $id: 'task1',
+          id: 'task1',
           title: 'Task 1',
           estimated_time: 30,
           deadline: '2025-10-10',
           state: 'new',
           user_id: userId,
           global_order: 0,
-          $createdAt: '2025-10-03',
-          $updatedAt: '2025-10-03',
+          created_at: '2025-10-03',
+          updated_at: '2025-10-03',
         },
         {
-          $id: 'task2',
+          id: 'task2',
           title: 'Task 2',
           estimated_time: 60,
           deadline: '2025-10-11',
           state: 'new',
           user_id: userId,
           global_order: 1,
-          $createdAt: '2025-10-03',
-          $updatedAt: '2025-10-03',
+          created_at: '2025-10-03',
+          updated_at: '2025-10-03',
         },
       ];
 
@@ -167,15 +167,15 @@ describe('TaskService', () => {
       // Arrange
       const taskId = 'task123';
       const updatedTask: Task = {
-        $id: taskId,
+        id: taskId,
         title: 'Completed Task',
         estimated_time: 30,
         deadline: '2025-10-10',
         state: 'done',
         user_id: 'user123',
         global_order: 0,
-        $createdAt: '2025-10-03',
-        $updatedAt: '2025-10-03',
+        created_at: '2025-10-03',
+        updated_at: '2025-10-03',
       };
 
       vi.mocked(mockTaskRepo.update).mockResolvedValue(updatedTask);

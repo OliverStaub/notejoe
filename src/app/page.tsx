@@ -95,7 +95,7 @@ export default function TasksPage() {
   };
 
   // Determine if we're in the success or activity collections
-  const selectedCollection = collections.find(c => c.$id === selectedCollectionId);
+  const selectedCollection = collections.find(c => c.id === selectedCollectionId);
   const isSuccessCollection = selectedCollection?.collection_key === 'success';
   const isActivityCollection = selectedCollection?.collection_key === 'activity';
 
@@ -121,9 +121,9 @@ export default function TasksPage() {
           const sprintCollection = cols.find(c => c.collection_key === 'this_sprint');
           const backlogCollection = cols.find(c => c.collection_key === 'backlog');
           if (sprintCollection) {
-            setSelectedCollectionId(sprintCollection.$id);
+            setSelectedCollectionId(sprintCollection.id);
           } else if (backlogCollection) {
-            setSelectedCollectionId(backlogCollection.$id);
+            setSelectedCollectionId(backlogCollection.id);
           }
         }
       } catch (error) {
@@ -240,7 +240,7 @@ export default function TasksPage() {
   };
 
   const handleToggleExpanded = async (collectionId: string) => {
-    const collection = collections.find(c => c.$id === collectionId);
+    const collection = collections.find(c => c.id === collectionId);
     if (!collection) return;
 
     try {
@@ -257,19 +257,19 @@ export default function TasksPage() {
     if (!collectionToDelete) return;
 
     try {
-      await deleteCollectionWithTasks(collectionToDelete.$id, moveToBacklog);
+      await deleteCollectionWithTasks(collectionToDelete.id, moveToBacklog);
 
       // Reload collections
       const cols = await fetchCollections();
       setCollections(cols);
 
       // If the deleted collection was selected, select the first collection
-      if (selectedCollectionId === collectionToDelete.$id) {
+      if (selectedCollectionId === collectionToDelete.id) {
         const sprintCollection = cols.find(c => c.collection_key === 'this_sprint');
         if (sprintCollection) {
-          setSelectedCollectionId(sprintCollection.$id);
+          setSelectedCollectionId(sprintCollection.id);
         } else if (cols.length > 0) {
-          setSelectedCollectionId(cols[0].$id);
+          setSelectedCollectionId(cols[0].id);
         } else {
           setSelectedCollectionId(undefined);
         }
@@ -303,7 +303,7 @@ export default function TasksPage() {
     // Check if we're dropping onto a collection
     if (overId.startsWith('collection-')) {
       const targetCollectionId = overId.replace('collection-', '');
-      const targetCollection = collections.find(c => c.$id === targetCollectionId);
+      const targetCollection = collections.find(c => c.id === targetCollectionId);
 
       // Validate drop target
       if (targetCollection?.collection_key === 'success' || targetCollection?.collection_key === 'activity') {
@@ -351,13 +351,13 @@ export default function TasksPage() {
       // The reorderTasks method now expects prefixed IDs
       try {
         const tasks = taskListRef.current.getTasks();
-        const oldIndex = tasks.findIndex(t => `task-${t.$id}` === activeId);
-        const newIndex = tasks.findIndex(t => `task-${t.$id}` === overId || `note-${t.$id}` === overId);
+        const oldIndex = tasks.findIndex(t => `task-${t.id}` === activeId);
+        const newIndex = tasks.findIndex(t => `task-${t.id}` === overId || `note-${t.id}` === overId);
 
         if (oldIndex !== -1 && newIndex !== -1) {
           const newTasks = arrayMove(tasks, oldIndex, newIndex);
           // Convert back to prefixed IDs for reorderTasks
-          const taskIds = newTasks.map(t => `task-${t.$id}`);
+          const taskIds = newTasks.map(t => `task-${t.id}`);
           await taskListRef.current.reorderTasks(taskIds);
         } else {
           // Try to reorder using the active and over IDs directly
@@ -378,10 +378,10 @@ export default function TasksPage() {
 
   // Get the active task for the drag overlay
   const activeTask = activeTaskId && taskListRef.current
-    ? taskListRef.current.getTasks().find(t => t.$id === activeTaskId)
+    ? taskListRef.current.getTasks().find(t => t.id === activeTaskId)
     : null;
 
-  const welcomeMessage = user ? `Welcome back, ${user.name || user.email}!` : undefined;
+  const welcomeMessage = user ? `Welcome back, ${user.user_metadata?.full_name || user.email}!` : undefined;
 
   return (
     <DndContext

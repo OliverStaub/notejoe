@@ -46,7 +46,7 @@ export class NoteService {
     );
 
     // Sort notes by display_order from note_collections
-    const noteMap = new Map(notes.map(note => [note.$id, note]));
+    const noteMap = new Map(notes.map(note => [note.id, note]));
     const orderedNotes = noteCollections
       .map(nc => noteMap.get(nc.note_id))
       .filter((note): note is Note => note !== undefined);
@@ -82,7 +82,7 @@ export class NoteService {
 
     // Add to collections if specified
     if (collectionIds && collectionIds.length > 0) {
-      await this.addNoteToCollections(note.$id, collectionIds, userId);
+      await this.addNoteToCollections(note.id, collectionIds, userId);
     }
 
     return note;
@@ -169,7 +169,7 @@ export class NoteService {
 
     // Create a map of note_id to note-collection ID
     const ncMap = new Map(
-      noteCollections.map(nc => [nc.note_id, nc.$id])
+      noteCollections.map(nc => [nc.note_id, nc.id])
     );
 
     // Update display_order for each note

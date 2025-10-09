@@ -36,7 +36,7 @@ export class ActivityService {
     const activitiesWithPlans: ActivityWithPlans[] = [];
 
     for (const activity of activities) {
-      const plans = await this.activityPlanRepo.findByActivityId(activity.$id);
+      const plans = await this.activityPlanRepo.findByActivityId(activity.id);
       activitiesWithPlans.push({
         ...activity,
         plans
@@ -92,7 +92,7 @@ export class ActivityService {
   async deleteActivity(activityId: string): Promise<void> {
     // Delete all plans for this activity
     const plans = await this.activityPlanRepo.findByActivityId(activityId);
-    await Promise.all(plans.map(plan => this.activityPlanRepo.delete(plan.$id)));
+    await Promise.all(plans.map(plan => this.activityPlanRepo.delete(plan.id)));
 
     // Delete the activity itself
     await this.activityRepo.delete(activityId);

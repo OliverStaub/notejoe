@@ -9,18 +9,3 @@ export interface Task extends NotejoeItem {
   state: 'new' | 'done';
   global_order: number; // Global order for drag and drop sorting
 }
-
-// For backward compatibility during migration
-export interface TaskOld {
-  $id: string;
-  title: string;
-  description?: string;
-  estimatedTime: number;
-  deadline: string;
-  tags?: string;
-  state: 'new' | 'done';
-  userId: string;
-  order: number;
-  $createdAt: string;
-  $updatedAt: string;
-}

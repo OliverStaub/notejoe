@@ -1,11 +1,11 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { account } from '@/lib/appwrite';
-import { Models, OAuthProvider } from 'appwrite';
+import { supabase } from '@/lib/supabase';
+import type { User } from '@supabase/supabase-js';
 
 interface AuthContextType {
-  user: Models.User<Models.Preferences> | null;
+  user: User | null;
   loading: boolean;
   login: () => Promise<void>;
   loginWithEmail: (email: string, password: string) => Promise<void>;
@@ -16,20 +16,28 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<Models.User<Models.Preferences> | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Check if user is logged in on app start
   useEffect(() => {
     checkAuthStatus();
+
+    // Subscribe to auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
   const checkAuthStatus = async () => {
     try {
-      const currentUser = await account.get();
-      setUser(currentUser);
+      const { data: { session } } = await supabase.auth.getSession();
+      setUser(session?.user ?? null);
     } catch {
-      // User is not logged in
       setUser(null);
     } finally {
       setLoading(false);
@@ -39,11 +47,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async () => {
     try {
       // Use Google OAuth
-      await account.createOAuth2Session(
-        OAuthProvider.Google,
-        `${window.location.origin}/auth/success`, // success redirect
-        `${window.location.origin}/auth/failure`, // failure redirect
-      );
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/success`,
+        },
+      });
+
+      if (error) throw error;
     } catch (error) {
       console.error('Google OAuth failed:', error);
       throw error;
@@ -52,10 +63,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginWithEmail = async (email: string, password: string) => {
     try {
-      await account.createEmailPasswordSession(email, password);
-      // Refresh user state
-      const currentUser = await account.get();
-      setUser(currentUser);
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) throw error;
+      setUser(data.user);
     } catch (error) {
       console.error('Email login failed:', error);
       throw error;
@@ -64,9 +78,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signup = async (email: string, password: string, name: string) => {
     try {
-      await account.create('unique()', email, password, name);
-      // Automatically log in after signup
-      await loginWithEmail(email, password);
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: name,
+          },
+        },
+      });
+
+      if (error) throw error;
+
+      // Automatically log in after signup if email confirmation is not required
+      if (data.user && data.session) {
+        setUser(data.user);
+      }
     } catch (error) {
       console.error('Signup failed:', error);
       throw error;
@@ -75,7 +102,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     try {
-      await account.deleteSession('current');
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
       setUser(null);
     } catch (error) {
       console.error('Logout failed:', error);

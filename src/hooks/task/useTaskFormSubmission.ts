@@ -37,10 +37,10 @@ export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, selec
       if (editingTask) {
         // Update existing task
         const taskData = getFormDataForSubmit();
-        await updateTask(editingTask.$id, taskData);
+        await updateTask(editingTask.id, taskData);
 
         // Sync collections for the edited task
-        await syncTaskCollections(editingTask.$id, selectedCollections);
+        await syncTaskCollections(editingTask.id, selectedCollections);
       } else {
         // Create new task
         const taskData = getFormDataForSubmit();
@@ -48,7 +48,7 @@ export function useTaskFormSubmission({ onTaskAdded, onClose, editingTask, selec
 
         // Add task to selected collections only
         for (const collectionId of selectedCollections) {
-          await addTaskToCollection(newTask.$id, collectionId);
+          await addTaskToCollection(newTask.id, collectionId);
         }
       }
 

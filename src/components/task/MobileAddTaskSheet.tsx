@@ -85,7 +85,7 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
     const loadTaskCollections = async () => {
       if (open && editingTask) {
         try {
-          const collections = await getTaskCollections(editingTask.$id);
+          const collections = await getTaskCollections(editingTask.id);
           setSelectedCollections(collections);
         } catch (error) {
           console.error('Failed to load task collections:', error);
@@ -114,13 +114,13 @@ export function MobileAddTaskSheet({ open, onOpenChange, onTaskAdded, editingTas
   // Filter collections for notes (only user collections)
   const filterUserCollections = (collectionIds: string[]) => {
     return collectionIds.filter(id => {
-      const collection = collections.find((c: import('@/types/collection').Collection) => c.$id === id);
+      const collection = collections.find((c: import('@/types/collection').Collection) => c.id === id);
       return collection && (collection.collection_type === 'user' || collection.collection_key === 'success');
     });
   };
 
   // Check if current collection allows notes (not backlog, this_sprint, or success)
-  const currentCollection = collections.find(c => c.$id === currentCollectionId);
+  const currentCollection = collections.find(c => c.id === currentCollectionId);
   const isSystemCollection = currentCollection?.collection_key === 'backlog' ||
                              currentCollection?.collection_key === 'this_sprint' ||
                              currentCollection?.collection_key === 'success';

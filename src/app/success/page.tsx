@@ -34,7 +34,7 @@ export default function SuccessPage() {
     }
   };
 
-  const welcomeMessage = user ? `Track your wins, ${user.name || user.email}!` : undefined;
+  const welcomeMessage = user ? `Track your wins, ${user.user_metadata?.full_name || user.email}!` : undefined;
 
   return (
     <AuthenticatedLayout

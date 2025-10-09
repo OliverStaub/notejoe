@@ -93,7 +93,7 @@ export function CollectionDialog({
       setIsSubmitting(true);
       
       if (isEditing) {
-        await updateCollection(collection.$id, values);
+        await updateCollection(collection.id, values);
       } else {
         await createCollection(values);
       }
@@ -112,7 +112,7 @@ export function CollectionDialog({
   // Get available parent collections (exclude system collections and current collection if editing)
   const availableParents = collections.filter(col => {
     // Can't be a parent of itself
-    if (collection && col.$id === collection.$id) return false;
+    if (collection && col.id === collection.id) return false;
     // Can't have system collections as parents
     if (col.collection_type === 'system') return false;
     // Can't have subcollections as parents (only one level deep)
@@ -172,7 +172,7 @@ export function CollectionDialog({
                     <SelectContent>
                       <SelectItem value="none">None (Top level)</SelectItem>
                       {availableParents.map((parent) => (
-                        <SelectItem key={parent.$id} value={parent.$id}>
+                        <SelectItem key={parent.id} value={parent.id}>
                           {parent.name}
                         </SelectItem>
                       ))}

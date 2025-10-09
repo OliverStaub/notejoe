@@ -28,7 +28,7 @@ export function useSuccessOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await successService.getSuccessesForDate(user.$id, date);
+      return await successService.getSuccessesForDate(user.id, date);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch successes';
       setError(errorMessage);
@@ -47,7 +47,7 @@ export function useSuccessOperations() {
         throw new Error('User not authenticated');
       }
 
-      return await successService.createSuccess(successData, user.$id);
+      return await successService.createSuccess(successData, user.id);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create success';
       setError(errorMessage);
@@ -96,7 +96,7 @@ export function useSuccessOperations() {
         throw new Error('User not authenticated');
       }
 
-      await successService.reorderSuccesses(user.$id, date, successIds);
+      await successService.reorderSuccesses(user.id, date, successIds);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to reorder successes';
       setError(errorMessage);

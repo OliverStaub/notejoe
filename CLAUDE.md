@@ -2,7 +2,16 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Important Instructions fom the human.
+## ⚠️ CRITICAL DATABASE RULES ⚠️
+
+**NEVER PUSH TO PRODUCTION DATABASE:**
+- NEVER run `npx supabase db push` without explicit user approval
+- NEVER run `npx supabase db push` without `--dry-run` first
+- NEVER modify production data
+- ALWAYS use local database for development: `npx supabase db reset`
+- Production database changes are ONLY done by the human
+
+## Important Instructions from the human
 
 # Digital Bullet Journal Project
 
@@ -27,23 +36,24 @@ Example: `npm run capture -- http://localhost:3000 --duration 3000`
 ## Tech Stack
 
 - Next.js (App Router)
-- Appwrite Database (direct frontend access)
+- Supabase (PostgreSQL) - direct frontend access with RLS
 - shadcn/ui components ONLY
 - No custom CSS unless explicitly discussed
-- Deployment: Appwrite Sites
+- Deployment: Vercel
 
 ## Important Rules
 
 - NEVER add features without explicit agreement
 - NEVER use custom CSS - only shadcn components
-- Inform user before modifying appwrite.config.json
+- NEVER push to production database (see CRITICAL DATABASE RULES above)
 - Use git - free to delete unused files
 - Do NOT change / edit tests unless explicitly prompted! i want the tests to keep the llms from doing unwanted stuff.
 
 ## Database
 
-Schema managed in appwrite.config.json
-Collections: tasks, notes, goals, daily_capacity, free_time_activities
+Schema managed in `supabase/migrations/*.sql`
+Tables: tasks, collections, task_collections, notes, note_collections, successes, activities, activity_plans
+See SUPABASE_CHEATSHEET.md for detailed commands
 
 ### Development
 
@@ -70,18 +80,30 @@ npm run lint:fix           # Auto-fix ESLint errors
 npm run check-all          # Run type-check + lint
 ```
 
-### Appwrite CLI
+### Supabase CLI (Local Development Only)
 
 ```bash
-# Always set project context first
-appwrite client --project-id 68d0124000216fb66c82  # DEV
-appwrite client --project-id 68cc06b0001b7d5f8bd2  # PROD
+# Start local Supabase (Docker)
+npx supabase start
 
-# Common operations
-appwrite client --debug    # Check current project
-appwrite push tables       # Deploy schema changes to Appwrite
-appwrite pull tables       # Pull latest schema from Appwrite
+# Apply new migrations
+npx supabase migration up
+
+# Reset local database (delete everything, reapply all migrations)
+npx supabase db reset
+
+# Generate types from database
+npx supabase gen types typescript --local > src/types/supabase.ts
+
+# View database in browser
+# Open http://localhost:54323
+
+# ⚠️ NEVER RUN THESE WITHOUT EXPLICIT APPROVAL:
+# npx supabase db push              # Pushes to PRODUCTION
+# npx supabase link                 # Links to PRODUCTION project
 ```
+
+See SUPABASE_CHEATSHEET.md for complete reference.
 
 ## Architecture Overview
 
@@ -89,26 +111,22 @@ appwrite pull tables       # Pull latest schema from Appwrite
 
 - **Frontend**: Next.js 15.5 (App Router), React 19, TypeScript
 - **Styling**: Tailwind CSS v4, Shadcn/ui components only
-- **Backend**: Appwrite (BaaS) - authentication, database
+- **Backend**: Supabase (PostgreSQL) - authentication, database, RLS
 - **Testing**: Vitest with @testing-library/react
 - **Drag & Drop**: @dnd-kit
 - **State**: React Context (auth), custom hooks (data fetching)
 
-### 3-Layer Architecture (Refactoring in Progress)
-
-**Current State**: Hooks directly access Appwrite database.
-
-**Target State** (see `docs/REFACTORING_PLAN.md`):
+### 3-Layer Architecture
 
 ```
 UI/Hooks → Services (business logic) → Repositories (database access)
 ```
 
 - **Presentation Layer**: React components + hooks (useTaskOperations, useCollections)
-- **Business Logic Layer**: TaskService, CollectionService (will contain validation, ordering logic)
-- **Data Access Layer**: Repository interfaces + Appwrite implementations (pure CRUD)
+- **Business Logic Layer**: TaskService, CollectionService (validation, ordering logic)
+- **Data Access Layer**: Repository interfaces + Supabase implementations (pure CRUD)
 
-When making changes, follow the target architecture pattern. Services should be unit tested with mocked repositories. Repositories should be integration tested.
+Services are unit tested with mocked repositories. Repositories use Supabase client directly.
 
 ### Next.js App Router Patterns
 
@@ -169,12 +187,16 @@ When creating a task, calculate the next `global_order` by querying max order + 
 
 ### Collection Initialization
 
-New users get 2 system collections auto-created:
+New users get 4 system collections auto-created by database trigger:
 
 - Backlog (order: 0, key: 'backlog')
 - This Sprint (order: 1, key: 'this_sprint')
+- Success (order: 2, key: 'success')
+- Activity (order: 3, key: 'activity')
 
 User-created collections start at order: 10+
+
+Collections are created automatically via PostgreSQL trigger when user signs up (see migration 20250109000000_auto_initialize_collections.sql)
 
 ### Drag & Drop Implementation
 
@@ -199,17 +221,22 @@ Uses @dnd-kit with:
 
 ### Environment Variables
 
+**Local (.env.local):**
 ```
-NEXT_PUBLIC_APPWRITE_ENDPOINT       # Appwrite API endpoint
-NEXT_PUBLIC_APPWRITE_PROJECT_ID     # Project ID (dev: 68d0124000216fb66c82)
-ANTHROPIC_API_KEY                   # For AI features (optional)
-APPWRITE_API_KEY                    # Server-side Appwrite API key
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGc...  # From npx supabase status
 ```
 
-### Project IDs
+**Production (.env.production.local):**
+```
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-prod-anon-key  # From Supabase dashboard
+```
 
-- **DEV**: 68d0124000216fb66c82
-- **PROD**: 68cc06b0001b7d5f8bd2
+**Optional:**
+```
+ANTHROPIC_API_KEY  # For AI features (future)
+```
 
 ### TypeScript Configuration
 
@@ -223,7 +250,7 @@ APPWRITE_API_KEY                    # Server-side Appwrite API key
 ### Vitest Setup
 
 - Test files: `__tests__/*.test.ts`
-- Mock Appwrite SDK for unit tests
+- Mock Supabase client for unit tests
 - Use @testing-library/react for component tests
 - Target 80%+ coverage on services layer
 
@@ -231,7 +258,7 @@ APPWRITE_API_KEY                    # Server-side Appwrite API key
 
 - Test behavior, not implementation
 - Mock repositories when testing services
-- Mock Appwrite SDK when testing repositories
+- Mock Supabase client when testing repositories
 - Test business rules and edge cases
 
 ## Important Constraints
@@ -247,14 +274,16 @@ APPWRITE_API_KEY                    # Server-side Appwrite API key
 - Tasks must have minimum 5 minutes estimated_time
 - Tags stored as comma-separated string (not array)
 - All operations require user authentication
-- User-level permissions on all database operations
+- Row Level Security (RLS) enforces user-level permissions
+- Input sanitization via Zod schemas (see `src/lib/validation/schemas.ts`)
 
 ### Authentication
 
-- OAuth flow via Appwrite
-- Session managed in AuthContext
+- Email/password auth via Supabase
+- Login page: `/login`
+- Session managed in AuthContext (Supabase JWT tokens)
 - Protected routes wrapped in AuthenticatedLayout
-- Success/failure redirects: `/auth/success`, `/auth/failure`
+- RLS policies automatically enforce `auth.uid() = user_id`
 
 ## Keyboard Shortcuts
 
@@ -262,23 +291,29 @@ APPWRITE_API_KEY                    # Server-side Appwrite API key
 
 ## Common Pitfalls
 
-1. **Don't access database directly from hooks** - use services (after refactoring)
-2. **Don't forget both ordering systems** - global_order AND display_order
-3. **Don't delete system collections** - check collection_key before delete
-4. **Don't remove tasks from Backlog** - it's the default collection
+1. **Don't push to production database** - NEVER run `npx supabase db push` without approval
+2. **Don't access database directly from hooks** - use services pattern
+3. **Don't forget both ordering systems** - global_order AND display_order
+4. **Don't delete system collections** - check collection_key before delete
 5. **Don't use Next.js Pages Router patterns** - this uses App Router
 6. **Don't add custom CSS** - use Shadcn/ui + Tailwind only
 7. **Don't store tags as arrays** - they're comma-separated strings
-8. **Don't set project context** - always run `appwrite client --project-id` first
+8. **Don't use Appwrite field names** - use Supabase conventions (id, created_at, updated_at)
+9. **Don't bypass RLS** - use SECURITY DEFINER only when necessary (like triggers)
+10. **Don't manually create collections** - they're auto-created by database trigger on signup
 
 ## File Locations Reference
 
-- Appwrite config: `src/lib/appwrite.ts` (DATABASE_ID, TABLES constants)
-- Database constants: `src/lib/constants.ts`
-- Type definitions: `src/types/task.ts`, `src/types/collection.ts`
-- Task operations: `src/hooks/task/useTaskOperations.ts` (old), will move to services
-- Collection operations: `src/hooks/useCollections.ts` (old), will move to services
+- Supabase client: `src/lib/supabase.ts` (client, TABLES constants)
+- Database migrations: `supabase/migrations/*.sql`
+- Generated types: `src/types/supabase.ts` (auto-generated, don't edit manually)
+- App types: `src/types/task.ts`, `src/types/collection.ts`, etc.
+- Repositories: `src/lib/repositories/*.ts`
+- Services: `src/lib/services/*.ts`
+- Validation: `src/lib/validation/schemas.ts`
+- Security: `src/lib/security/sanitization.ts`
 - Authentication: `src/contexts/AuthContext.tsx`
+- Login page: `src/app/login/page.tsx`
 - Main task page: `src/app/page.tsx`
 
 ## Development Workflow
@@ -288,12 +323,24 @@ APPWRITE_API_KEY                    # Server-side Appwrite API key
 3. Run `npm run build` before committing (catches all errors)
 4. Test manually in dev server (`npm run dev`)
 5. Write tests for business logic in services layer
-6. Use Appwrite CLI for schema changes (never manual edits)
-7. Keep dev/prod projects in sync
+6. For database changes:
+   - Create new migration: `npx supabase migration new migration_name`
+   - Edit the `.sql` file in `supabase/migrations/`
+   - Apply locally: `npx supabase db reset`
+   - Regenerate types: `npx supabase gen types typescript --local > src/types/supabase.ts`
+   - Test thoroughly
+   - ⚠️ NEVER push to prod without explicit approval
 
 ## Git Notes
 
 - Main branch: `main`
 - Current branch: `develop`
 - Feel free to delete unused files (git history preserved)
-- Recent work: Removing budget feature, refactoring to 3-layer architecture
+- Recent work: Migrated from Appwrite to Supabase
+
+## Additional Documentation
+
+- `SUPABASE_CHEATSHEET.md` - Quick reference for Supabase CLI commands
+- `SUPABASE_SETUP.md` - Complete setup guide for local and production
+- `SECURITY.md` - Security features and RLS policies
+- `docs/REFACTORING_PLAN.md` - Architecture refactoring notes (may be outdated)
