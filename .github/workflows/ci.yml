@@ -106,6 +106,9 @@ jobs:
     - name: Stop Supabase
       if: always()
       run: npx supabase stop
+      env:
+        GOOGLE_CLIENT_ID: dummy
+        GOOGLE_SECRET: dummy
 
   deploy:
     name: Deploy to Production
